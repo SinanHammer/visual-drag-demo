@@ -28,6 +28,7 @@ import { storeToRefs } from 'pinia'
 import calculateComponentPositonAndSize from '@/utils/calculateComponentPositonAndSize'
 import { mod360 } from '@/utils/translate'
 import { isPreventDrop } from '@/utils/utils'
+import { MoveCommand, ResizeCommand, RotateCommand } from '@/utils/history'
 
 const props = defineProps({
     active: {
@@ -120,7 +121,14 @@ const handleRotate = (e) => {
     }
 
     const up = () => {
-        hasMove && store.recordSnapshot()
+        if (hasMove) {
+            const command = new RotateCommand({
+                componentId: props.element.id,
+                prevRotate: startRotate,
+                newRotate: pos.rotate,
+            })
+            store.recordSnapshot(command)
+        }
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
         cursors.value = getCursor() // 根据旋转角度获取光标位置
@@ -243,7 +251,16 @@ const handleMouseDownOnShape = (e) => {
     }
 
     const up = () => {
-        hasMove && store.recordSnapshot()
+        if (hasMove) {
+            const command = new MoveCommand({
+                componentId: props.element.id,
+                prevTop: startTop,
+                prevLeft: startLeft,
+                newTop: pos.top,
+                newLeft: pos.left,
+            })
+            store.recordSnapshot(command)
+        }
         // 触发元素停止移动事件，用于隐藏标线
         eventBus.emit('unmove')
         document.removeEventListener('mousemove', move)
@@ -272,6 +289,7 @@ const handleMouseDownOnPoint = (point, e) => {
     e.preventDefault()
 
     const style = { ...props.defaultStyle }
+    const prevStyle = { ...props.defaultStyle }
 
     // 组件宽高比
     const proportion = style.width / style.height
@@ -331,7 +349,20 @@ const handleMouseDownOnPoint = (point, e) => {
     const up = () => {
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
-        needSave && store.recordSnapshot()
+        if (needSave) {
+            const command = new ResizeCommand({
+                componentId: props.element.id,
+                prevWidth: prevStyle.width,
+                prevHeight: prevStyle.height,
+                prevTop: prevStyle.top,
+                prevLeft: prevStyle.left,
+                newWidth: style.width,
+                newHeight: style.height,
+                newTop: style.top,
+                newLeft: style.left,
+            })
+            store.recordSnapshot(command)
+        }
     }
 
     document.addEventListener('mousemove', move)

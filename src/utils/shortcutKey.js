@@ -1,5 +1,8 @@
 import { useMainStore } from '@/store'
 import eventBus from '@/utils/eventBus'
+import { DeleteCommand, AddCommand } from '@/utils/history'
+import { deepCopy } from '@/utils/utils'
+import generateID from '@/utils/generateID'
 
 const ctrlKey = 17,
     commandKey = 91,
@@ -58,8 +61,12 @@ export function listenGlobalKeyDown() {
         if (keyCode === ctrlKey || keyCode === commandKey) {
             isCtrlOrCommandDown = true
         } else if (keyCode == deleteKey && curComponent) {
-            store.deleteComponent()
-            store.recordSnapshot()
+            const command = new DeleteCommand({
+                componentId: curComponent.id,
+                component: curComponent,
+                index: store.curComponentIndex,
+            })
+            store.recordSnapshot(command)
         } else if (isCtrlOrCommandDown) {
             if (unlockMap[keyCode] && (!curComponent || !curComponent.isLock)) {
                 e.preventDefault()
@@ -89,8 +96,25 @@ function copy() {
 
 function paste() {
     const store = useMainStore()
-    store.paste()
-    store.recordSnapshot()
+    const copyDataValue = store.copyData
+    if (!copyDataValue) return
+    
+    const data = deepCopy(copyDataValue.data)
+    data.id = generateID()
+    if (data.component === 'Group') {
+        data.propValue.forEach((component, i) => {
+            data.propValue[i] = deepCopy(data.propValue[i])
+            data.propValue[i].id = generateID()
+        })
+    }
+    data.style.top += 10
+    data.style.left += 10
+    
+    const command = new AddCommand({
+        component: data,
+        index: undefined,
+    })
+    store.recordSnapshot(command)
 }
 
 function cut() {
@@ -136,8 +160,12 @@ function preview() {
 function deleteComponent() {
     const store = useMainStore()
     if (store.curComponent) {
-        store.deleteComponent()
-        store.recordSnapshot()
+        const command = new DeleteCommand({
+            componentId: store.curComponent.id,
+            component: store.curComponent,
+            index: store.curComponentIndex,
+        })
+        store.recordSnapshot(command)
     }
 }
 

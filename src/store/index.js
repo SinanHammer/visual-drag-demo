@@ -9,6 +9,7 @@ import { $ } from '@/utils/utils'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import { createGroupStyle } from '@/utils/style'
 import changeComponentsSizeWithScale from '@/utils/changeComponentsSizeWithScale'
+import { HistoryManager, CompositeCommand } from '@/utils/history'
 
 let defaultcomponentData = []
 
@@ -38,6 +39,9 @@ export const useMainStore = defineStore('main', () => {
 
     const snapshotData = ref([])
     const snapshotIndex = ref(-1)
+
+    const historyManager = new HistoryManager({ maxSize: 50 })
+    const useHistoryMode = ref(true)
 
     const areaData = ref({
         style: { top: 0, left: 0, width: 0, height: 0 },
@@ -142,7 +146,13 @@ export const useMainStore = defineStore('main', () => {
     }
 
     const undo = () => {
-        if (snapshotIndex.value >= 0) {
+        if (useHistoryMode.value && historyManager.canUndo()) {
+            historyManager.undo()
+            const currentComponent = componentData.value.find(c => c.id === curComponent.value?.id)
+            if (curComponent.value && !currentComponent) {
+                setCurComponent({ component: null, index: null })
+            }
+        } else if (snapshotIndex.value >= 0) {
             snapshotIndex.value--
             let data = deepCopy(snapshotData.value[snapshotIndex.value]) || JSON.parse(JSON.stringify(defaultcomponentData))
             if (curComponent.value) {
@@ -157,19 +167,108 @@ export const useMainStore = defineStore('main', () => {
     }
 
     const redo = () => {
-        if (snapshotIndex.value < snapshotData.value.length - 1) {
+        if (useHistoryMode.value && historyManager.canRedo()) {
+            historyManager.redo()
+        } else if (snapshotIndex.value < snapshotData.value.length - 1) {
             snapshotIndex.value++
             const data = changeComponentsSizeWithScale(lastScale.value, deepCopy(snapshotData.value[snapshotIndex.value]))
             setComponentData(data)
         }
     }
 
-    const recordSnapshot = () => {
+    const executeCommand = (command) => {
+        if (useHistoryMode.value) {
+            historyManager.executeCommand(command)
+        } else {
+            command.execute()
+            recordSnapshot()
+        }
+    }
+
+    const executeComposite = (commands) => {
+        const composite = new CompositeCommand({ commands })
+        executeCommand(composite)
+    }
+
+    const recordSnapshot = (command) => {
+        if (command && useHistoryMode.value) {
+            executeCommand(command)
+            return
+        }
         let copyData = deepCopy(componentData.value)
         copyData.forEach(v => v.lastScale = lastScale.value)
         snapshotData.value[++snapshotIndex.value] = copyData
         if (snapshotIndex.value < snapshotData.value.length - 1) {
             snapshotData.value = snapshotData.value.slice(0, snapshotIndex.value + 1)
+        }
+    }
+
+    const updateComponentPosition = (componentId, position) => {
+        const component = componentData.value.find(c => c.id === componentId)
+        if (component) {
+            if (position.top !== undefined) component.style.top = Math.round(position.top)
+            if (position.left !== undefined) component.style.left = Math.round(position.left)
+        }
+    }
+
+    const updateComponentStyle = (componentId, style) => {
+        const component = componentData.value.find(c => c.id === componentId)
+        if (component) {
+            Object.keys(style).forEach(key => {
+                if (style[key] !== undefined) {
+                    component.style[key] = Math.round(style[key])
+                }
+            })
+        }
+    }
+
+    const getComponentById = (componentId) => {
+        return componentData.value.find(c => c.id === componentId)
+    }
+
+    const getComponentIndexById = (componentId) => {
+        return componentData.value.findIndex(c => c.id === componentId)
+    }
+
+    const deleteComponentById = (componentId) => {
+        const index = componentData.value.findIndex(c => c.id === componentId)
+        if (index !== -1) {
+            if (curComponent.value && curComponent.value.id === componentId) {
+                curComponent.value = null
+                curComponentIndex.value = null
+            }
+            componentData.value.splice(index, 1)
+        }
+    }
+
+    const deleteComponentByIndex = (index) => {
+        if (index >= 0 && index < componentData.value.length) {
+            if (curComponentIndex.value === index) {
+                curComponent.value = null
+                curComponentIndex.value = null
+            } else if (curComponentIndex.value > index) {
+                curComponentIndex.value--
+            }
+            componentData.value.splice(index, 1)
+        }
+    }
+
+    const addComponentAtIndex = ({ component, index }) => {
+        if (index !== undefined && index >= 0) {
+            componentData.value.splice(index, 0, component)
+        } else {
+            componentData.value.push(component)
+        }
+    }
+
+    const setComponentIndex = (componentId, newIndex) => {
+        const currentIndex = componentData.value.findIndex(c => c.id === componentId)
+        if (currentIndex !== -1 && newIndex >= 0 && newIndex < componentData.value.length) {
+            const [component] = componentData.value.splice(currentIndex, 1)
+            componentData.value.splice(newIndex, 0, component)
+            if (curComponent.value && curComponent.value.id === componentId) {
+                curComponentIndex.value = newIndex
+            }
         }
     }
 
@@ -436,6 +535,18 @@ export const useMainStore = defineStore('main', () => {
         undo,
         redo,
         recordSnapshot,
+        executeCommand,
+        executeComposite,
+        updateComponentPosition,
+        updateComponentStyle,
+        getComponentById,
+        getComponentIndexById,
+        deleteComponentById,
+        deleteComponentByIndex,
+        addComponentAtIndex,
+        setComponentIndex,
+        historyManager,
+        useHistoryMode,
         addAnimation,
         removeAnimation,
         alterAnimation,

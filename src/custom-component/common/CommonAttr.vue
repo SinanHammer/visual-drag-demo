@@ -1,5 +1,5 @@
 <template>
-    <div class="v-common-attr" @mousedown="setInitial(curComponent.style)">
+    <div class="v-common-attr" @mousedown="setInitial(curComponent.style)" @mouseup="handleStyleChange">
         <el-collapse v-model="activeName" accordion @change="onChange">
             <el-collapse-item title="通用样式" name="style">
                 <el-form>
@@ -39,6 +39,7 @@ import { useMainStore } from '@/store'
 import { styleData, textAlignOptions, borderStyleOptions, verticalAlignOptions, selectKey, optionMap } from '@/utils/attr'
 import Request from './Request.vue'
 import Linkage from './Linkage.vue'
+import { StyleCommand } from '@/utils/history'
 
 const store = useMainStore()
 const curComponent = computed(() => store.curComponent)
@@ -66,6 +67,34 @@ const setInitial = (style) => {
     initialStyle = JSON.parse(JSON.stringify(style))
 }
 
+const handleStyleChange = () => {
+    if (!curComponent.value || !initialStyle) return
+    
+    const currentStyle = curComponent.value.style
+    const changedKeys = []
+    const prevStyle = {}
+    const newStyle = {}
+    
+    Object.keys(currentStyle).forEach(key => {
+        if (initialStyle[key] !== currentStyle[key]) {
+            changedKeys.push(key)
+            prevStyle[key] = initialStyle[key]
+            newStyle[key] = currentStyle[key]
+        }
+    })
+    
+    if (changedKeys.length > 0) {
+        const command = new StyleCommand({
+            componentId: curComponent.value.id,
+            prevStyle,
+            newStyle,
+        })
+        store.recordSnapshot(command)
+    }
+    
+    initialStyle = JSON.parse(JSON.stringify(currentStyle))
+}
+
 const setFontSize = () => {
     const proportion = curComponent.value.style.fontSize / initialStyle.fontSize
     const updatedStyle = {
@@ -73,9 +102,22 @@ const setFontSize = () => {
         height: (proportion * initialStyle.height).toFixed(4),
         padding: (proportion * initialStyle.padding).toFixed(4),
     }
+    
+    const prevStyle = {
+        width: curComponent.value.style.width,
+        height: curComponent.value.style.height,
+        padding: curComponent.value.style.padding,
+    }
+    
     curComponent.value.style = { ...curComponent.value.style, ...updatedStyle }
     store.setShapeStyle(curComponent.value.style)
-    store.recordSnapshot()
+    
+    const command = new StyleCommand({
+        componentId: curComponent.value.id,
+        prevStyle,
+        newStyle: updatedStyle,
+    })
+    store.recordSnapshot(command)
 }
 
 const onChange = () => {
