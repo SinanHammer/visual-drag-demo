@@ -282,6 +282,8 @@ const getTextareaHeight = (element, text) => {
     position: relative;
     background: #fff;
     margin: auto;
+    contain: layout style paint;
+    isolation: isolate;
 
     .lock {
         opacity: .5;

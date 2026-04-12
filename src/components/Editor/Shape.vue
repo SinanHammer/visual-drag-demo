@@ -1,14 +1,15 @@
 <template>
     <div
         class="shape"
-        :class="{ active }"
+        :class="{ active, dragging: isDragging }"
+        :data-component-id="element.id"
         @click="selectCurComponent"
         @mousedown="handleMouseDownOnShape"
     >
-        <span v-show="isActive()" class="iconfont icon-xiangyouxuanzhuan" @mousedown="handleRotate"></span>
-        <span v-show="element.isLock" class="iconfont icon-suo"></span>
+        <span v-show="isActive() && !isDragging" class="iconfont icon-xiangyouxuanzhuan" @mousedown="handleRotate"></span>
+        <span v-show="element.isLock && !isDragging" class="iconfont icon-suo"></span>
         <div
-            v-for="item in (isActive()? getPointList() : [])"
+            v-for="item in (isActive() && !isDragging ? getPointList() : [])"
             :key="item"
             class="shape-point"
             :style="getPointStyle(item)"
@@ -29,6 +30,7 @@ import calculateComponentPositonAndSize from '@/utils/calculateComponentPositonA
 import { mod360 } from '@/utils/translate'
 import { isPreventDrop } from '@/utils/utils'
 import { MoveCommand, ResizeCommand, RotateCommand } from '@/utils/history'
+import { useDragState } from '@/composables/useDragState'
 
 const props = defineProps({
     active: {
@@ -55,9 +57,9 @@ const props = defineProps({
 const store = useMainStore()
 const { curComponent, editor, showRight } = storeToRefs(store)
 
-const pointList = ['lt', 't', 'rt', 'r', 'rb', 'b', 'lb', 'l'] // 八个方向
-const pointList2 = ['r', 'l'] // 左右两个方向
-const initialAngle = { // 每个点对应的初始角度
+const pointList = ['lt', 't', 'rt', 'r', 'rb', 'b', 'lb', 'l']
+const pointList2 = ['r', 'l']
+const initialAngle = {
     lt: 0,
     t: 45,
     rt: 90,
@@ -67,7 +69,7 @@ const initialAngle = { // 每个点对应的初始角度
     lb: 270,
     l: 315,
 }
-const angleToCursor = [ // 每个范围的角度对应的光标
+const angleToCursor = [
     { start: 338, end: 23, cursor: 'nw' },
     { start: 23, end: 68, cursor: 'n' },
     { start: 68, end: 113, cursor: 'ne' },
@@ -87,40 +89,101 @@ const isActive = () => {
     return props.active && !props.element.isLock
 }
 
-// 处理旋转
+const {
+    isDragging,
+    startDrag: handleDragStart,
+    onMove: handleDragMove,
+    endDrag: handleDragEnd
+} = useDragState({
+    componentId: props.element.id,
+    initialStyle: props.defaultStyle,
+
+    onDragStart: (e, state) => {
+        store.setInEditorStatus(true)
+        store.setClickComponentStatus(true)
+        store.setCurComponent({ component: props.element, index: props.index })
+
+        if (props.element.isLock) return false
+        cursors.value = getCursor()
+    },
+
+    onDragMove: (e, newPos, timestamp, dragState) => {
+        const shapeEl = document.querySelector(`[data-component-id="${props.element.id}"]`)
+        if (shapeEl) {
+            shapeEl.style.transform = `translate(${newPos.left}px, ${newPos.top}px)`
+        }
+
+        nextTick(() => {
+            eventBus.emit('move',
+                e.clientY - dragState.startY > 0,
+                e.clientX - dragState.startX > 0
+            )
+        })
+    },
+
+    onDragEnd: (e, finalStyle, dragState) => {
+        const shapeEl = document.querySelector(`[data-component-id="${props.element.id}"]`)
+        if (shapeEl) {
+            shapeEl.style.transform = ''
+        }
+
+        if (finalStyle) {
+            store.setShapeStyle(finalStyle)
+        }
+
+        const command = new MoveCommand({
+            componentId: props.element.id,
+            prevTop: dragState.startTop,
+            prevLeft: dragState.startLeft,
+            newTop: finalStyle?.top ?? dragState.startTop,
+            newLeft: finalStyle?.left ?? dragState.startLeft,
+        })
+        store.recordSnapshot(command)
+
+        eventBus.emit('unmove')
+    }
+})
+
 const handleRotate = (e) => {
     store.setClickComponentStatus(true)
     e.preventDefault()
     e.stopPropagation()
-    // 初始坐标和初始角度
+
     const pos = { ...props.defaultStyle }
     const startY = e.clientY
     const startX = e.clientX
     const startRotate = pos.rotate
 
-    // 获取元素中心点位置
     const rect = e.currentTarget.closest('.shape').getBoundingClientRect()
     const centerX = rect.left + rect.width / 2
     const centerY = rect.top + rect.height / 2
 
-    // 旋转前的角度
     const rotateDegreeBefore = Math.atan2(startY - centerY, startX - centerX) / (Math.PI / 180)
 
-    // 如果元素没有移动，则不保存快照
     let hasMove = false
+    let rafId = null
+
     const move = (moveEvent) => {
         hasMove = true
         const curX = moveEvent.clientX
         const curY = moveEvent.clientY
-        // 旋转后的角度
         const rotateDegreeAfter = Math.atan2(curY - centerY, curX - centerX) / (Math.PI / 180)
-        // 获取旋转的角度值
         pos.rotate = startRotate + rotateDegreeAfter - rotateDegreeBefore
-        // 修改当前组件样式
-        store.setShapeStyle(pos)
+
+        if (!rafId) {
+            rafId = requestAnimationFrame(() => {
+                rafId = null
+                store.setShapeStyle(pos)
+            })
+        }
     }
 
     const up = () => {
+        if (rafId) {
+            cancelAnimationFrame(rafId)
+            rafId = null
+        }
+
         if (hasMove) {
             const command = new RotateCommand({
                 componentId: props.element.id,
@@ -131,7 +194,7 @@ const handleRotate = (e) => {
         }
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
-        cursors.value = getCursor() // 根据旋转角度获取光标位置
+        cursors.value = getCursor()
     }
 
     document.addEventListener('mousemove', move)
@@ -147,18 +210,15 @@ const getPointStyle = (point) => {
     let newLeft = 0
     let newTop = 0
 
-    // 四个角的点
     if (point.length === 2) {
         newLeft = hasL ? 0 : width
         newTop = hasT ? 0 : height
     } else {
-        // 上下两点的点，宽度居中
         if (hasT || hasB) {
             newLeft = width / 2
             newTop = hasT ? 0 : height
         }
 
-        // 左右两边的点，高度居中
         if (hasL || hasR) {
             newLeft = hasL ? 0 : width
             newTop = Math.floor(height / 2)
@@ -177,9 +237,9 @@ const getPointStyle = (point) => {
 }
 
 const getCursor = () => {
-    const rotate = mod360(curComponent.value.style.rotate) // 取余 360
+    const rotate = mod360(curComponent.value.style.rotate)
     const result = {}
-    let lastMatchIndex = -1 // 从上一个命中的角度的索引开始匹配下一个，降低时间复杂度
+    let lastMatchIndex = -1
 
     pointList.forEach(point => {
         const angle = mod360(initialAngle[point] + rotate)
@@ -206,7 +266,6 @@ const getCursor = () => {
 }
 
 const handleMouseDownOnShape = (e) => {
-    // 将当前点击组件的事件传播出去，目前的消费是 VText 组件 https://github.com/woai3c/visual-drag-demo/issues/90
     nextTick(() => eventBus.emit('componentClick'))
 
     store.setInEditorStatus(true)
@@ -216,67 +275,22 @@ const handleMouseDownOnShape = (e) => {
     }
 
     e.stopPropagation()
-    store.setCurComponent({ component: props.element, index: props.index })
+    handleDragStart(e)
+
     if (props.element.isLock) return
 
-    cursors.value = getCursor() // 根据旋转角度获取光标位置
-
-    const pos = { ...props.defaultStyle }
-    const startY = e.clientY
-    const startX = e.clientX
-    // 如果直接修改属性，值的类型会变为字符串，所以要转为数值型
-    const startTop = Number(pos.top)
-    const startLeft = Number(pos.left)
-
-    // 如果元素没有移动，则不保存快照
-    let hasMove = false
-    const move = (moveEvent) => {
-        hasMove = true
-        const curX = moveEvent.clientX
-        const curY = moveEvent.clientY
-        pos.top = curY - startY + startTop
-        pos.left = curX - startX + startLeft
-
-        // 修改当前组件样式
-        store.setShapeStyle(pos)
-        // 等更新完当前组件的样式并绘制到屏幕后再判断是否需要吸附
-        // 如果不使用 nextTick，吸附后将无法移动
-        nextTick(() => {
-            // 触发元素移动事件，用于显示标线、吸附功能
-            // 后面两个参数代表鼠标移动方向
-            // curY - startY > 0 true 表示向下移动 false 表示向上移动
-            // curX - startX > 0 true 表示向右移动 false 表示向左移动
-            eventBus.emit('move', curY - startY > 0, curX - startX > 0)
-        })
-    }
-
-    const up = () => {
-        if (hasMove) {
-            const command = new MoveCommand({
-                componentId: props.element.id,
-                prevTop: startTop,
-                prevLeft: startLeft,
-                newTop: pos.top,
-                newLeft: pos.left,
-            })
-            store.recordSnapshot(command)
-        }
-        // 触发元素停止移动事件，用于隐藏标线
-        eventBus.emit('unmove')
-        document.removeEventListener('mousemove', move)
-        document.removeEventListener('mouseup', up)
-    }
-
-    document.addEventListener('mousemove', move)
-    document.addEventListener('mouseup', up)
+    document.addEventListener('mousemove', handleDragMove)
+    document.addEventListener('mouseup', (upEvent) => {
+        handleDragEnd(upEvent)
+        document.removeEventListener('mousemove', handleDragMove)
+        document.removeEventListener('mouseup', arguments.callee)
+    })
 }
 
 const selectCurComponent = (e) => {
-    // 阻止向父组件冒泡
     e.stopPropagation()
     e.preventDefault()
     store.hideContextMenu()
-    // 打开右侧组件列表
     if (!store.rightList) {
         store.isShowRightList()
     }
@@ -291,41 +305,32 @@ const handleMouseDownOnPoint = (point, e) => {
     const style = { ...props.defaultStyle }
     const prevStyle = { ...props.defaultStyle }
 
-    // 组件宽高比
     const proportion = style.width / style.height
 
-    // 组件中心点
     const center = {
         x: style.left + style.width / 2,
         y: style.top + style.height / 2,
     }
 
-    // 获取画布位移信息
     const editorRectInfo = editor.value.getBoundingClientRect()
 
-    // 获取 point 与实际拖动基准点的差值 @justJokee
-    // fix https://github.com/woai3c/visual-drag-demo/issues/26#issue-937686285 
     const pointRect = e.target.getBoundingClientRect()
-    // 当前点击圆点相对于画布的中心坐标
     const curPoint = {
         x: Math.round(pointRect.left - editorRectInfo.left + e.target.offsetWidth / 2),
         y: Math.round(pointRect.top - editorRectInfo.top + e.target.offsetHeight / 2),
     }
 
-    // 获取对称点的坐标
     const symmetricPoint = {
         x: center.x - (curPoint.x - center.x),
         y: center.y - (curPoint.y - center.y),
     }
 
-    // 是否需要保存快照
     let needSave = false
     let isFirst = true
+    let rafId = null
 
     const needLockProportion = isNeedLockProportion()
     const move = (moveEvent) => {
-        // 第一次点击时也会触发 move，所以会有"刚点击组件但未移动，组件的大小却改变了"的情况发生
-        // 因此第一次点击时不触发 move 事件
         if (isFirst) {
             isFirst = false
             return
@@ -343,10 +348,20 @@ const handleMouseDownOnPoint = (point, e) => {
             symmetricPoint,
         })
 
-        store.setShapeStyle(style)
+        if (!rafId) {
+            rafId = requestAnimationFrame(() => {
+                rafId = null
+                store.setShapeStyle(style)
+            })
+        }
     }
 
     const up = () => {
+        if (rafId) {
+            cancelAnimationFrame(rafId)
+            rafId = null
+        }
+
         document.removeEventListener('mousemove', move)
         document.removeEventListener('mouseup', up)
         if (needSave) {
@@ -382,9 +397,8 @@ const isNeedLockProportion = () => {
 }
 
 onMounted(() => {
-    // 用于 Group 组件
     if (curComponent.value) {
-        cursors.value = getCursor() // 根据旋转角度获取光标位置
+        cursors.value = getCursor()
     }
     eventBus.on('runAnimation', () => {
         if (props.element == curComponent.value) {
@@ -400,9 +414,18 @@ onMounted(() => {
 <style lang="scss" scoped>
 .shape {
     position: absolute;
+    will-change: transform;
+    contain: layout paint;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 
     &:hover {
         cursor: move;
+    }
+
+    &.dragging {
+        pointer-events: none;
+        z-index: 1000;
     }
 }
 
@@ -419,6 +442,7 @@ onMounted(() => {
     height: 8px;
     border-radius: 50%;
     z-index: 1;
+    will-change: transform;
 }
 
 .icon-xiangyouxuanzhuan {

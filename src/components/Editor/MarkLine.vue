@@ -225,14 +225,21 @@ const isNearly = (dragValue, targetValue) => {
     return Math.abs(dragValue - targetValue) <= diff
 }
 
+let lastShowTime = 0
+const THROTTLE_INTERVAL = 16 // 约 60fps
+
 onMounted(() => {
-    // 监听元素移动和不移动的事件
     eventBus.on('move', (isDownward, isRightward) => {
-        showLine(isDownward, isRightward)
+        const now = performance.now()
+        if (now - lastShowTime >= THROTTLE_INTERVAL) {
+            lastShowTime = now
+            showLine(isDownward, isRightward)
+        }
     })
 
     eventBus.on('unmove', () => {
         hideLine()
+        lastShowTime = 0
     })
 })
 </script>
