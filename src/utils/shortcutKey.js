@@ -148,24 +148,24 @@ function cut() {
 /**
  * 重做操作
  */
-function redo() {
-    const store = useMainStore()
-    store.redo()
+async function redo() {
+    const store = await useMainStore()
+    await store.redo()
 }
 
 /**
  * 撤销操作
  */
-function undo() {
-    const store = useMainStore()
-    store.undo()
+async function undo() {
+    const store = await useMainStore()
+    await store.undo()
 }
 
 /**
  * 组合选中的组件为分组
  */
-function compose() {
-    const store = useMainStore()
+async function compose() {
+    const store = await useMainStore()
     if (store.areaData.components.length) {
         store.compose()
         store.recordSnapshot()
@@ -175,8 +175,8 @@ function compose() {
 /**
  * 拆分选中的分组
  */
-function decompose() {
-    const store = useMainStore()
+async function decompose() {
+    const store = await useMainStore()
     const curComponent = store.curComponent
     if (curComponent && !curComponent.isLock && curComponent.component == 'Group') {
         store.decompose()
@@ -223,15 +223,15 @@ function clearCanvas() {
 /**
  * 锁定选中的组件
  */
-function lock() {
-    const store = useMainStore()
-    store.lock()
+async function lock() {
+    const store = await useMainStore()
+    await store.lock()
 }
 
 /**
  * 解锁选中的组件
  */
-function unlock() {
-    const store = useMainStore()
-    store.unlock()
+async function unlock() {
+    const store = await useMainStore()
+    await store.unlock()
 }

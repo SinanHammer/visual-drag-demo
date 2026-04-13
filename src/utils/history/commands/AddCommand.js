@@ -19,8 +19,8 @@ class AddCommand extends BaseCommand {
   /**
    * 执行添加命令 - 将组件添加到画布
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     const componentToAdd = deepCopy(this.component)
     
     if (!componentToAdd.id) {
@@ -34,8 +34,8 @@ class AddCommand extends BaseCommand {
   /**
    * 撤销添加 - 从画布删除刚才添加的组件
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     const idToRemove = this._addedId || this.component.id
     store.deleteComponentById(idToRemove)
   }
@@ -48,8 +48,8 @@ class AddCommand extends BaseCommand {
     return this._addedId || this.component.id
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

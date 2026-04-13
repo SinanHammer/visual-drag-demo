@@ -29,8 +29,8 @@ class BaseCommand {
   /**
    * 重做命令 - 默认执行 execute
    */
-  redo() {
-    return this.execute()
+  async redo() {
+    return await this.execute()
   }
 
   /**

@@ -17,9 +17,9 @@ class HistoryManager {
    * 执行命令 - 将命令压入撤销栈，并清空重做栈
    * @param command - 要执行的命令
    */
-  executeCommand(command) {
+  async executeCommand(command) {
     if (this._isUndoRedoing) {
-      command.execute()
+      await command.execute()
       return
     }
 
@@ -29,7 +29,7 @@ class HistoryManager {
     if (lastCommand && lastCommand.canMerge && lastCommand.canMerge(command)) {
       lastCommand.merge(command)
     } else {
-      command.execute()
+      await command.execute()
       this.undoStack.push(command)
       this.redoStack = []
       this.trimStack()
@@ -40,7 +40,7 @@ class HistoryManager {
    * 撤销操作 - 从撤销栈弹出命令并执行其 undo
    * @returns 是否撤销成功
    */
-  undo() {
+  async undo() {
     if (this.undoStack.length === 0) {
       return false
     }
@@ -48,7 +48,7 @@ class HistoryManager {
     this._isUndoRedoing = true
     try {
       const command = this.undoStack.pop()
-      command.undo()
+      await command.undo()
       this.redoStack.push(command)
       return true
     } finally {
@@ -60,7 +60,7 @@ class HistoryManager {
    * 重做操作 - 从重做栈弹出命令并执行其 redo
    * @returns 是否重做成功
    */
-  redo() {
+  async redo() {
     if (this.redoStack.length === 0) {
       return false
     }
@@ -68,7 +68,7 @@ class HistoryManager {
     this._isUndoRedoing = true
     try {
       const command = this.redoStack.pop()
-      command.redo()
+      await command.redo()
       this.undoStack.push(command)
       return true
     } finally {

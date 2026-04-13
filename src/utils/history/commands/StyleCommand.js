@@ -17,16 +17,16 @@ class StyleCommand extends BaseCommand {
   /**
    * 执行样式修改
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     store.updateComponentStyle(this.componentId, this.newStyle)
   }
 
   /**
    * 撤销样式修改
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     store.updateComponentStyle(this.componentId, this.prevStyle)
   }
 
@@ -58,8 +58,8 @@ class StyleCommand extends BaseCommand {
     return this
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

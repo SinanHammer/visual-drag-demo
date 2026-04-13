@@ -23,24 +23,28 @@ class CompositeCommand extends BaseCommand {
   /**
    * 执行所有子命令
    */
-  execute() {
-    this.commands.forEach(cmd => cmd.execute())
+  async execute() {
+    for (const cmd of this.commands) {
+      await cmd.execute()
+    }
   }
 
   /**
    * 逆向撤销所有子命令
    */
-  undo() {
+  async undo() {
     for (let i = this.commands.length - 1; i >= 0; i--) {
-      this.commands[i].undo()
+      await this.commands[i].undo()
     }
   }
 
   /**
    * 重做所有子命令
    */
-  redo() {
-    this.commands.forEach(cmd => cmd.redo())
+  async redo() {
+    for (const cmd of this.commands) {
+      await cmd.redo()
+    }
   }
 
   /**

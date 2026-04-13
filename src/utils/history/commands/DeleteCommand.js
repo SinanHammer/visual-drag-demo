@@ -18,22 +18,22 @@ class DeleteCommand extends BaseCommand {
   /**
    * 执行删除命令 - 从画布删除组件
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     store.deleteComponentById(this.componentId)
   }
 
   /**
    * 撤销删除 - 在原位置恢复被删除的组件
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     const componentToRestore = deepCopy(this.component)
     store.addComponentAtIndex({ component: componentToRestore, index: this.index })
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

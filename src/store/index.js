@@ -106,6 +106,7 @@ export const useMainStore = defineStore('main', () => {
     }
 
     const setShapeStyle = ({ top, left, width, height, rotate, padding }) => {
+        if (!curComponent.value) return
         if (top !== undefined) curComponent.value.style.top = Math.round(top)
         if (left !== undefined) curComponent.value.style.left = Math.round(left)
         if (width) curComponent.value.style.width = Math.round(width)
@@ -115,6 +116,7 @@ export const useMainStore = defineStore('main', () => {
     }
 
     const setShapeSingleStyle = ({ key, value }) => {
+        if (!curComponent.value) return
         curComponent.value.style[key] = value
     }
 
@@ -145,9 +147,9 @@ export const useMainStore = defineStore('main', () => {
         }
     }
 
-    const undo = () => {
+    const undo = async () => {
         if (useHistoryMode.value && historyManager.canUndo()) {
-            historyManager.undo()
+            await historyManager.undo()
             const currentComponent = componentData.value.find(c => c.id === curComponent.value?.id)
             if (curComponent.value && !currentComponent) {
                 setCurComponent({ component: null, index: null })
@@ -168,9 +170,9 @@ export const useMainStore = defineStore('main', () => {
         }
     }
 
-    const redo = () => {
+    const redo = async () => {
         if (useHistoryMode.value && historyManager.canRedo()) {
-            historyManager.redo()
+            await historyManager.redo()
         } else if (snapshotIndex.value < snapshotData.value.length - 1) {
             snapshotIndex.value++
             const data = changeComponentsSizeWithScale(lastScale.value, deepCopy(snapshotData.value[snapshotIndex.value]))
@@ -178,11 +180,11 @@ export const useMainStore = defineStore('main', () => {
         }
     }
 
-    const executeCommand = (command) => {
+    const executeCommand = async (command) => {
         if (useHistoryMode.value) {
-            historyManager.executeCommand(command)
+            await historyManager.executeCommand(command)
         } else {
-            command.execute()
+            await command.execute()
             recordSnapshot()
         }
     }

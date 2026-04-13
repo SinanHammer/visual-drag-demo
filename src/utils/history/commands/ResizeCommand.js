@@ -27,16 +27,16 @@ class ResizeCommand extends BaseCommand {
   /**
    * 执行调整 - 应用新的尺寸
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     store.updateComponentStyle(this.componentId, this.newStyle)
   }
 
   /**
    * 撤销调整 - 恢复原来的尺寸
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     store.updateComponentStyle(this.componentId, this.prevStyle)
   }
 
@@ -62,8 +62,8 @@ class ResizeCommand extends BaseCommand {
     return this
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

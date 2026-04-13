@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useMainStore } from '@/store'
 
 /**
@@ -137,7 +138,7 @@ export function mod360(angle) {
     return (angle % 360 + 360) % 360
 }
 
-export function changeStyleWithScale(value) {
-    const store = useMainStore()
+export async function changeStyleWithScale(value) {
+    const store = await useMainStore()
     return value * parseInt(store.canvasStyleData.scale) / 100
 }

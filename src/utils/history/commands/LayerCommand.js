@@ -32,21 +32,21 @@ class LayerCommand extends BaseCommand {
   /**
    * 执行图层调整
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     store.setComponentIndex(this.componentId, this.newIndex)
   }
 
   /**
    * 撤销图层调整
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     store.setComponentIndex(this.componentId, this.prevIndex)
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

@@ -21,8 +21,8 @@ class GroupCommand extends BaseCommand {
   /**
    * 执行命令 - 根据模式执行组合或拆分
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     if (this.mode === 'compose') {
       this._executeCompose(store)
     } else {
@@ -71,8 +71,8 @@ class GroupCommand extends BaseCommand {
   /**
    * 撤销命令 - 执行相反操作
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     if (this.mode === 'compose') {
       this._executeDecompose(store)
     } else {
@@ -80,8 +80,8 @@ class GroupCommand extends BaseCommand {
     }
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

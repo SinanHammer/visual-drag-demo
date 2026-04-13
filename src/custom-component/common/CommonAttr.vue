@@ -17,7 +17,7 @@
                             v-else-if="key=='fontSize' && curComponent.component=='VText'"
                             v-model.number="curComponent.style[key]"
                             type="number"
-                            @input="setFontSize(curComponent)"
+                            @input="async () => await setFontStyle(curComponent.value)"
                         />
                         <el-input 
                             v-else

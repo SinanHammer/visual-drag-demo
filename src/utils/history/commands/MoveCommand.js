@@ -23,16 +23,16 @@ class MoveCommand extends BaseCommand {
   /**
    * 执行移动 - 将组件移动到新位置
    */
-  execute() {
-    const store = this._getStore()
+  async execute() {
+    const store = await this._getStore()
     store.updateComponentPosition(this.componentId, this.newPosition)
   }
 
   /**
    * 撤销移动 - 将组件移回原位置
    */
-  undo() {
-    const store = this._getStore()
+  async undo() {
+    const store = await this._getStore()
     store.updateComponentPosition(this.componentId, this.prevPosition)
   }
 
@@ -59,8 +59,8 @@ class MoveCommand extends BaseCommand {
     return this
   }
 
-  _getStore() {
-    const { useMainStore } = require('@/store')
+  async _getStore() {
+    const { useMainStore } = await import('@/store')
     return useMainStore()
   }
 }

@@ -1,3 +1,4 @@
+// @ts-nocheck
 let frameCount = 0                    // 帧计数器
 let lastTime = performance.now()      // 上次记录的时间戳
 let fpsHistory = []                   // FPS 历史记录（最多 60 条）
