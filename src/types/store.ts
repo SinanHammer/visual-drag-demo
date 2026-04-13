@@ -1,3 +1,5 @@
+// Store 状态管理相关类型定义 - 定义 Pinia Store 的状态和操作类型
+
 import type { CanvasComponent, ComponentStyle } from './component'
 import type { CanvasStyle, AreaData, CopyData } from './canvas'
 

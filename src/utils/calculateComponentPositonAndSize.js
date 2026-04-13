@@ -1,20 +1,25 @@
 /* eslint-disable no-lonely-if */
 import { calculateRotatedPointCoordinate, getCenterPoint } from './translate'
 
+// 八个控制点名称到计算函数的映射
 const funcs = {
-    lt: calculateLeftTop,
-    t: calculateTop,
-    rt: calculateRightTop,
-    r: calculateRight,
-    rb: calculateRightBottom,
-    b: calculateBottom,
-    lb: calculateLeftBottom,
-    l: calculateLeft,
+    lt: calculateLeftTop,   // 左上角
+    t: calculateTop,        // 顶部中心
+    rt: calculateRightTop,  // 右上角
+    r: calculateRight,      // 右侧中心
+    rb: calculateRightBottom, // 右下角
+    b: calculateBottom,     // 底部中心
+    lb: calculateLeftBottom,  // 左下角
+    l: calculateLeft,       // 左侧 中心
 }
 
+/**
+ * 计算左上角调整后的新样式（处理拖拽左上角控制点）
+ * 根据当前点和对称点计算新的宽高和位置
+ */
 function calculateLeftTop(style, curPositon, proportion, needLockProportion, pointInfo) {
     const { symmetricPoint } = pointInfo
-    let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
+    let newCenterPoint = getCenterPoint(curPositon)
     let newTopLeftPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
     let newBottomRightPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
   
@@ -30,11 +35,8 @@ function calculateLeftTop(style, curPositon, proportion, needLockProportion, poi
             newHeight = newWidth / proportion
         }
 
-        // 由于现在求的未旋转前的坐标是以没按比例缩减宽高前的坐标来计算的
-        // 所以缩减宽高后，需要按照原来的中心点旋转回去，获得缩减宽高并旋转后对应的坐标
-        // 然后以这个坐标和对称点获得新的中心点，并重新计算未旋转前的坐标
         const rotatedTopLeftPoint = calculateRotatedPointCoordinate(newTopLeftPoint, newCenterPoint, style.rotate)
-        newCenterPoint = getCenterPoint(rotatedTopLeftPoint, symmetricPoint)
+        newCenterPoint = getCenterPoint(rotatedTopLeftPoint)
         newTopLeftPoint = calculateRotatedPointCoordinate(rotatedTopLeftPoint, newCenterPoint, -style.rotate)
         newBottomRightPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
     
@@ -50,9 +52,12 @@ function calculateLeftTop(style, curPositon, proportion, needLockProportion, poi
     }
 }
 
+/**
+ * 计算右上角调整后的新样式
+ */
 function calculateRightTop(style, curPositon, proportion, needLockProportion, pointInfo) {
     const { symmetricPoint } = pointInfo
-    let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
+    let newCenterPoint = getCenterPoint(curPositon)     
     let newTopRightPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
     let newBottomLeftPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
   
@@ -69,7 +74,7 @@ function calculateRightTop(style, curPositon, proportion, needLockProportion, po
         }
 
         const rotatedTopRightPoint = calculateRotatedPointCoordinate(newTopRightPoint, newCenterPoint, style.rotate)
-        newCenterPoint = getCenterPoint(rotatedTopRightPoint, symmetricPoint)
+        newCenterPoint = getCenterPoint(curPositon)
         newTopRightPoint = calculateRotatedPointCoordinate(rotatedTopRightPoint, newCenterPoint, -style.rotate)
         newBottomLeftPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
   
@@ -84,10 +89,13 @@ function calculateRightTop(style, curPositon, proportion, needLockProportion, po
         style.top = Math.round(newTopRightPoint.y)
     }
 }
-  
+
+/**
+ * 计算右下角调整后的新样式
+ */
 function calculateRightBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
     const { symmetricPoint } = pointInfo
-    let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
+    let newCenterPoint = getCenterPoint(curPositon)
     let newTopLeftPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
     let newBottomRightPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
   
@@ -104,7 +112,7 @@ function calculateRightBottom(style, curPositon, proportion, needLockProportion,
         }
 
         const rotatedBottomRightPoint = calculateRotatedPointCoordinate(newBottomRightPoint, newCenterPoint, style.rotate)
-        newCenterPoint = getCenterPoint(rotatedBottomRightPoint, symmetricPoint)
+        newCenterPoint = getCenterPoint(curPositon)
         newTopLeftPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
         newBottomRightPoint = calculateRotatedPointCoordinate(rotatedBottomRightPoint, newCenterPoint, -style.rotate)
   
@@ -119,10 +127,13 @@ function calculateRightBottom(style, curPositon, proportion, needLockProportion,
         style.top = Math.round(newTopLeftPoint.y)
     }
 }
-  
+
+/**
+ * 计算左下角调整后的新样式
+ */
 function calculateLeftBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
     const { symmetricPoint } = pointInfo
-    let newCenterPoint = getCenterPoint(curPositon, symmetricPoint)
+    let newCenterPoint = getCenterPoint(curPositon)
     let newTopRightPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
     let newBottomLeftPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
 
@@ -139,7 +150,7 @@ function calculateLeftBottom(style, curPositon, proportion, needLockProportion, 
         }
 
         const rotatedBottomLeftPoint = calculateRotatedPointCoordinate(newBottomLeftPoint, newCenterPoint, style.rotate)
-        newCenterPoint = getCenterPoint(rotatedBottomLeftPoint, symmetricPoint)
+        newCenterPoint = getCenterPoint(curPositon)
         newTopRightPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
         newBottomLeftPoint = calculateRotatedPointCoordinate(rotatedBottomLeftPoint, newCenterPoint, -style.rotate)
 
@@ -155,118 +166,85 @@ function calculateLeftBottom(style, curPositon, proportion, needLockProportion, 
     }
 }
 
+/**
+ * 计算顶部中心点调整后的新样式
+ */
 function calculateTop(style, curPositon, proportion, needLockProportion, pointInfo) {
-    const { symmetricPoint, curPoint } = pointInfo
-    // 由于用户拉伸时是以任意角度拉伸的，所以在求得旋转前的坐标时，只取 y 坐标（这里的 x 坐标可能是任意值），x 坐标用 curPoint 的。
-    // 这个中心点（第二个参数）用 curPoint, center, symmetricPoint 都可以，只要他们在一条直线上就行
-    const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
+    const { symmetricPoint } = pointInfo
+    let newCenterPoint = getCenterPoint(curPositon)     
+    let newTopCenterPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
+    let newBottomCenterPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
 
-    // 算出旋转前 y 坐标，再用 curPoint 的 x 坐标，重新计算它们旋转后对应的坐标
-    const rotatedTopMiddlePoint = calculateRotatedPointCoordinate({
-        x: curPoint.x,
-        y: rotatedcurPositon.y,
-    }, curPoint, style.rotate)
-    
-    // 用旋转后的坐标和对称点算出新的高度（勾股定理）
-    const newHeight = Math.sqrt((rotatedTopMiddlePoint.x - symmetricPoint.x) ** 2 + (rotatedTopMiddlePoint.y - symmetricPoint.y) ** 2)
-    
-    const newCenter = {
-        x: rotatedTopMiddlePoint.x - (rotatedTopMiddlePoint.x - symmetricPoint.x) / 2,
-        y: rotatedTopMiddlePoint.y + (symmetricPoint.y - rotatedTopMiddlePoint.y) / 2,
-    }
+    let newHeight = newBottomCenterPoint.y - newTopCenterPoint.y
 
-    let width = style.width
-    // 因为调整的是高度 所以只需根据锁定的比例调整宽度即可
-    if (needLockProportion) {
-        width = newHeight * proportion
+    if (newHeight > 0) {
+        style.height = Math.round(newHeight)
+        style.top = Math.round(newTopCenterPoint.y)
     }
-    
-    style.width = width
-    style.height = Math.round(newHeight)
-    style.top = Math.round(newCenter.y - (newHeight / 2))
-    style.left = Math.round(newCenter.x - (style.width / 2))
 }
-  
+
+/**
+ * 计算右侧中心点调整后的新样式
+ */
 function calculateRight(style, curPositon, proportion, needLockProportion, pointInfo) {
-    const { symmetricPoint, curPoint } = pointInfo
-    const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
-    const rotatedRightMiddlePoint = calculateRotatedPointCoordinate({
-        x: rotatedcurPositon.x,
-        y: curPoint.y,
-    }, curPoint, style.rotate)
-  
-    const newWidth = Math.sqrt((rotatedRightMiddlePoint.x - symmetricPoint.x) ** 2 + (rotatedRightMiddlePoint.y - symmetricPoint.y) ** 2)
+    const { symmetricPoint } = pointInfo
+    let newCenterPoint = getCenterPoint(curPositon)
+    let newRightCenterPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
+    let newLeftCenterPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
 
-    const newCenter = {
-        x: rotatedRightMiddlePoint.x - (rotatedRightMiddlePoint.x - symmetricPoint.x) / 2,
-        y: rotatedRightMiddlePoint.y + (symmetricPoint.y - rotatedRightMiddlePoint.y) / 2,
-    }
+    let newWidth = newRightCenterPoint.x - newLeftCenterPoint.x
 
-    let height = style.height
-    // 因为调整的是宽度 所以只需根据锁定的比例调整高度即可
-    if (needLockProportion) {
-        height = newWidth / proportion
+    if (newWidth > 0) {
+        style.width = Math.round(newWidth)
+        style.left = Math.round(newLeftCenterPoint.x)
     }
-        
-    style.height = height
-    style.width = Math.round(newWidth)
-    style.top = Math.round(newCenter.y - (style.height / 2))
-    style.left = Math.round(newCenter.x - (newWidth / 2))
 }
-  
+
+/**
+ * 计算底部中心点调整后的新样式
+ */
 function calculateBottom(style, curPositon, proportion, needLockProportion, pointInfo) {
-    const { symmetricPoint, curPoint } = pointInfo
-    const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
-    const rotatedBottomMiddlePoint = calculateRotatedPointCoordinate({
-        x: curPoint.x,
-        y: rotatedcurPositon.y,
-    }, curPoint, style.rotate)
-  
-    const newHeight = Math.sqrt((rotatedBottomMiddlePoint.x - symmetricPoint.x) ** 2 + (rotatedBottomMiddlePoint.y - symmetricPoint.y) ** 2)
+    const { symmetricPoint } = pointInfo
+    let newCenterPoint = getCenterPoint(curPositon)
+    let newBottomCenterPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
+    let newTopCenterPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
 
-    const newCenter = {
-        x: rotatedBottomMiddlePoint.x - (rotatedBottomMiddlePoint.x - symmetricPoint.x) / 2,
-        y: rotatedBottomMiddlePoint.y + (symmetricPoint.y - rotatedBottomMiddlePoint.y) / 2,
-    }
+    let newHeight = newBottomCenterPoint.y - newTopCenterPoint.y
 
-    let width = style.width
-    // 因为调整的是高度 所以只需根据锁定的比例调整宽度即可
-    if (needLockProportion) {
-        width = newHeight * proportion
+    if (newHeight > 0) {
+        style.height = Math.round(newHeight)
+        style.top = Math.round(newTopCenterPoint.y)
     }
-        
-    style.width = width
-    style.height = Math.round(newHeight)
-    style.top = Math.round(newCenter.y - (newHeight / 2))
-    style.left = Math.round(newCenter.x - (style.width / 2))
 }
-  
+
+/**
+ * 计算左侧中心点调整后的新样式
+ */
 function calculateLeft(style, curPositon, proportion, needLockProportion, pointInfo) {
-    const { symmetricPoint, curPoint } = pointInfo
-    const rotatedcurPositon = calculateRotatedPointCoordinate(curPositon, curPoint, -style.rotate)
-    const rotatedLeftMiddlePoint = calculateRotatedPointCoordinate({
-        x: rotatedcurPositon.x,
-        y: curPoint.y,
-    }, curPoint, style.rotate)
-  
-    const newWidth = Math.sqrt((rotatedLeftMiddlePoint.x - symmetricPoint.x) ** 2 + (rotatedLeftMiddlePoint.y - symmetricPoint.y) ** 2)
+    const { symmetricPoint } = pointInfo
+    let newCenterPoint = getCenterPoint(curPositon)
+    let newLeftCenterPoint = calculateRotatedPointCoordinate(curPositon, newCenterPoint, -style.rotate)
+    let newRightCenterPoint = calculateRotatedPointCoordinate(symmetricPoint, newCenterPoint, -style.rotate)
 
-    const newCenter = {
-        x: rotatedLeftMiddlePoint.x - (rotatedLeftMiddlePoint.x - symmetricPoint.x) / 2,
-        y: rotatedLeftMiddlePoint.y + (symmetricPoint.y - rotatedLeftMiddlePoint.y) / 2,
+    let newWidth = newRightCenterPoint.x - newLeftCenterPoint.x
+
+    if (newWidth > 0) {
+        style.width = Math.round(newWidth)
+        style.left = Math.round(newLeftCenterPoint.x)
     }
-        
-    let height = style.height
-    if (needLockProportion) {
-        height = newWidth / proportion
-    }
-        
-    style.height = height
-    style.width = Math.round(newWidth)
-    style.top = Math.round(newCenter.y - (style.height / 2))
-    style.left = Math.round(newCenter.x - (newWidth / 2))
 }
 
-export default function calculateComponentPositonAndSize(name, style, curPositon, proportion, needLockProportion, pointInfo) {
-    funcs[name](style, curPositon, proportion, needLockProportion, pointInfo)
+/**
+ * 根据控制点名称计算组件新的位置和尺寸
+ * @param name - 控制点名称
+ * @param style - 当前样式
+ * @param curPositon - 当前位置
+ * @param proportion - 宽高比
+ * @param needLockProportion - 是否需要锁定比例
+ * @param pointInfo - 其他点信息（对称点等）
+ */
+function calculateComponentPositonAndSize(name, style, curPositon, proportion, needLockProportion, pointInfo) {
+    funcs[name] && funcs[name](style, curPositon, proportion, needLockProportion, pointInfo)
 }
+
+export default calculateComponentPositonAndSize

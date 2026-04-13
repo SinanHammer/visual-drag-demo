@@ -1,3 +1,5 @@
+// Vue 应用入口 - 创建并挂载 Vue 应用实例
+
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'

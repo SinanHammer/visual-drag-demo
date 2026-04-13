@@ -2,11 +2,15 @@ import BaseCommand from '../BaseCommand'
 import { deepCopy } from '@/utils/utils'
 import generateID from '@/utils/generateID'
 
+/**
+ * 分组命令 - 组合或拆分组件分组
+ * 支持撤销和重做
+ */
 class GroupCommand extends BaseCommand {
   constructor(options) {
     super(options)
     this.type = 'group'
-    this.mode = options.mode
+    this.mode = options.mode  // 'compose' 组合 或 'decompose' 拆分
     this.groupComponent = options.groupComponent ? deepCopy(options.groupComponent) : null
     this.subComponents = options.subComponents ? deepCopy(options.subComponents) : []
     this.subComponentIndices = options.subComponentIndices || []
@@ -14,6 +18,9 @@ class GroupCommand extends BaseCommand {
     this.description = options.description || (this.mode === 'compose' ? '组合组件' : '拆分组件')
   }
 
+  /**
+   * 执行命令 - 根据模式执行组合或拆分
+   */
   execute() {
     const store = this._getStore()
     if (this.mode === 'compose') {
@@ -23,6 +30,10 @@ class GroupCommand extends BaseCommand {
     }
   }
 
+  /**
+   * 执行组合操作
+   * @param store - Pinia store
+   */
   _executeCompose(store) {
     if (!this.groupComponent) return
     
@@ -32,51 +43,40 @@ class GroupCommand extends BaseCommand {
     }
     this.groupId = group.id
     
+    // 删除被组合的子组件
     this.subComponentIndices.forEach(index => {
       store.deleteComponentByIndex(index)
     })
     
+    // 添加分组组件
     store.addComponent({ component: group })
   }
 
+  /**
+   * 执行拆分操作
+   * @param store - Pinia store
+   */
   _executeDecompose(store) {
     if (!this.groupId) return
     
+    // 删除分组
     store.deleteComponentById(this.groupId)
     
+    // 恢复子组件
     this.subComponents.forEach(component => {
       store.addComponent({ component: deepCopy(component) })
     })
   }
 
+  /**
+   * 撤销命令 - 执行相反操作
+   */
   undo() {
     const store = this._getStore()
     if (this.mode === 'compose') {
-      this._undoCompose(store)
+      this._executeDecompose(store)
     } else {
-      this._undoDecompose(store)
-    }
-  }
-
-  _undoCompose(store) {
-    store.deleteComponentById(this.groupId)
-    
-    this.subComponents.forEach((component, i) => {
-      const restored = deepCopy(component)
-      store.addComponentAtIndex({ component: restored, index: this.subComponentIndices[i] })
-    })
-  }
-
-  _undoDecompose(store) {
-    this.subComponents.forEach(() => {
-      const lastComponent = store.componentData[store.componentData.length - 1]
-      if (lastComponent) {
-        store.deleteComponentById(lastComponent.id)
-      }
-    })
-    
-    if (this.groupComponent) {
-      store.addComponent({ component: deepCopy(this.groupComponent) })
+      this._executeCompose(store)
     }
   }
 

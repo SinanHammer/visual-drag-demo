@@ -1,6 +1,7 @@
+// 动画类数据配置 - 定义编辑器中可用的所有 CSS 动画类别和名称
 const animationClassData = [
     {
-        label: '进入',
+        label: '进入',  // 入场动画
         children: [
             { label: '渐显', value: 'fadeIn' },
             { label: '向右进入', value: 'fadeInLeft' },
@@ -38,7 +39,7 @@ const animationClassData = [
         ],
     },
     {
-        label: '强调',
+        label: '强调',  // 强调动画（循环播放）
         children: [
             { label: '弹跳', value: 'bounce' },
             { label: '闪烁', value: 'flash' },
@@ -53,7 +54,7 @@ const animationClassData = [
         ],
     },
     {
-        label: '退出',
+        label: '退出',  // 退场动画
         children: [
             { label: '渐隐', value: 'fadeOut' },
             { label: '向左退出', value: 'fadeOutLeft' },
@@ -90,13 +91,11 @@ const animationClassData = [
     },
 ]
 
+// 为每个动画添加默认属性
 animationClassData.forEach(item => {
     item.children.forEach(e => {
-        // 是否在运行动画
-        e.pending = false
-
-        // 动画默认运行时间
-        e.animationTime = 1
+        e.pending = false       // 是否正在运行动画
+        e.animationTime = 1     // 动画默认运行时间（秒）
     })
 })
 

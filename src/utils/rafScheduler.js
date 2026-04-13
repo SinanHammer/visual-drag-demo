@@ -1,10 +1,19 @@
+/**
+ * RAF 调度器 - 使用 requestAnimationFrame 调度任务的类
+ * 通过 RAF 进行任务调度，减少重绘和回流，提高性能
+ */
 class RAFScheduler {
     constructor() {
-        this.rafId = null
-        this.pendingTasks = new Map()
-        this.isRunning = false
+        this.rafId = null                    // 当前 RAF 请求的 ID
+        this.pendingTasks = new Map()       // 待执行的任务 Map
+        this.isRunning = false               // 是否正在运行
     }
 
+    /**
+     * 调度一个任务 - 在下一次 RAF 时执行
+     * @param taskId - 任务唯一标识符
+     * @param task - 要执行的任务函数
+     */
     schedule(taskId, task) {
         this.pendingTasks.set(taskId, task)
 
@@ -16,6 +25,10 @@ class RAFScheduler {
         }
     }
 
+    /**
+     * 取消指定任务
+     * @param taskId - 要取消的任务 ID
+     */
     cancel(taskId) {
         this.pendingTasks.delete(taskId)
 
@@ -24,6 +37,9 @@ class RAFScheduler {
         }
     }
 
+    /**
+     * 取消所有任务
+     */
     cancelAll() {
         if (this.rafId) {
             cancelAnimationFrame(this.rafId)
@@ -33,6 +49,10 @@ class RAFScheduler {
         this.isRunning = false
     }
 
+    /**
+     * 执行所有待处理的任务
+     * @param timestamp - RAF 时间戳
+     */
     executeTasks(timestamp) {
         this.isRunning = false
         this.rafId = null
@@ -49,6 +69,11 @@ class RAFScheduler {
         })
     }
 
+    /**
+     * 在浏览器空闲时调度任务（使用 requestIdleCallback）
+     * @param task - 要执行的任务
+     * @returns 任务句柄（用于取消）
+     */
     scheduleIdle(task) {
         if ('requestIdleCallback' in window) {
             return requestIdleCallback(task, { timeout: 100 })
@@ -57,6 +82,10 @@ class RAFScheduler {
         }
     }
 
+    /**
+     * 取消空闲时任务
+     * @param handle - scheduleIdle 返回的句柄
+     */
     cancelIdle(handle) {
         if ('cancelIdleCallback' in window) {
             cancelIdleCallback(handle)

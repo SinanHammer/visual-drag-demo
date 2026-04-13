@@ -1,3 +1,5 @@
+// 组件相关类型定义 - 定义编辑器中组件的数据结构
+
 import { EventParam } from "./event"
 
 export interface ComponentStyle {

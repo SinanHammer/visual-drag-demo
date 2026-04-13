@@ -1,3 +1,5 @@
+<!-- 根组件 - 应用的最顶层组件，渲染路由视图 -->
+
 <template>
     <router-view />
 </template>

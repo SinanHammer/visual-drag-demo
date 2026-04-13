@@ -151,6 +151,8 @@ export const useMainStore = defineStore('main', () => {
             const currentComponent = componentData.value.find(c => c.id === curComponent.value?.id)
             if (curComponent.value && !currentComponent) {
                 setCurComponent({ component: null, index: null })
+            } else if (curComponent.value && currentComponent) {
+                setCurComponent({ component: currentComponent, index: componentData.value.indexOf(currentComponent) })
             }
         } else if (snapshotIndex.value >= 0) {
             snapshotIndex.value--

@@ -4,25 +4,28 @@ import { DeleteCommand, AddCommand } from '@/utils/history'
 import { deepCopy } from '@/utils/utils'
 import generateID from '@/utils/generateID'
 
-const ctrlKey = 17,
-    commandKey = 91,
-    vKey = 86,
-    cKey = 67,
-    xKey = 88,
-    yKey = 89,
-    zKey = 90,
-    gKey = 71,
-    bKey = 66,
-    lKey = 76,
-    uKey = 85,
-    sKey = 83,
-    pKey = 80,
-    dKey = 68,
-    deleteKey = 46,
-    eKey = 69
+// 键盘按键码定义
+const ctrlKey = 17
+const commandKey = 91
+const vKey = 86      // 粘贴
+const cKey = 67      // 复制
+const xKey = 88      // 剪切
+const yKey = 89      // 重做
+const zKey = 90      // 撤销
+const gKey = 71      // 组合
+const bKey = 66      // 拆分
+const lKey = 76      // 锁定
+const uKey = 85      // 解锁
+const sKey = 83      // 保存
+const pKey = 80      // 预览
+const dKey = 68      // 删除
+const deleteKey = 46 // 删除键
+const eKey = 69      // 清空画布
 
+// 支持的快捷键码列表
 export const keycodes = [66, 67, 68, 69, 71, 76, 80, 83, 85, 86, 88, 89, 90]
 
+// 基础快捷键映射（解锁状态下可用）
 const basemap = {
     [vKey]: paste,
     [yKey]: redo,
@@ -32,11 +35,13 @@ const basemap = {
     [eKey]: clearCanvas,
 }
 
+// 锁定状态下的快捷键映射
 const lockMap = {
     ...basemap,
     [uKey]: unlock,
 }
 
+// 解锁状态下的完整快捷键映射
 const unlockMap = {
     ...basemap,
     [cKey]: copy,
@@ -48,8 +53,11 @@ const unlockMap = {
     [lKey]: lock,
 }
 
-let isCtrlOrCommandDown = false
+let isCtrlOrCommandDown = false  // Ctrl 或 Command 键是否按下
 
+/**
+ * 监听全局键盘事件 - 实现编辑器快捷键功能
+ */
 export function listenGlobalKeyDown() {
     const store = useMainStore()
 
@@ -58,9 +66,12 @@ export function listenGlobalKeyDown() {
 
         const { curComponent } = store
         const { keyCode } = e
+
+        // 记录 Ctrl/Command 键按下状态
         if (keyCode === ctrlKey || keyCode === commandKey) {
             isCtrlOrCommandDown = true
         } else if (keyCode == deleteKey && curComponent) {
+            // 删除组件
             const command = new DeleteCommand({
                 componentId: curComponent.id,
                 component: curComponent,
@@ -68,6 +79,7 @@ export function listenGlobalKeyDown() {
             })
             store.recordSnapshot(command)
         } else if (isCtrlOrCommandDown) {
+            // 根据组件锁定状态执行对应快捷键
             if (unlockMap[keyCode] && (!curComponent || !curComponent.isLock)) {
                 e.preventDefault()
                 unlockMap[keyCode]()
@@ -84,16 +96,23 @@ export function listenGlobalKeyDown() {
         }
     }
 
+    // 点击鼠标时重置编辑器状态
     window.onmousedown = () => {
         store.setInEditorStatus(false)
     }
 }
 
+/**
+ * 复制选中的组件
+ */
 function copy() {
     const store = useMainStore()
     store.copy()
 }
 
+/**
+ * 粘贴剪贴板中的组件
+ */
 function paste() {
     const store = useMainStore()
     const copyDataValue = store.copyData
@@ -107,6 +126,7 @@ function paste() {
             data.propValue[i].id = generateID()
         })
     }
+    // 粘贴位置偏移 10px
     data.style.top += 10
     data.style.left += 10
     
@@ -117,21 +137,33 @@ function paste() {
     store.recordSnapshot(command)
 }
 
+/**
+ * 剪切选中的组件
+ */
 function cut() {
     const store = useMainStore()
     store.cut()
 }
 
+/**
+ * 重做操作
+ */
 function redo() {
     const store = useMainStore()
     store.redo()
 }
 
+/**
+ * 撤销操作
+ */
 function undo() {
     const store = useMainStore()
     store.undo()
 }
 
+/**
+ * 组合选中的组件为分组
+ */
 function compose() {
     const store = useMainStore()
     if (store.areaData.components.length) {
@@ -140,6 +172,9 @@ function compose() {
     }
 }
 
+/**
+ * 拆分选中的分组
+ */
 function decompose() {
     const store = useMainStore()
     const curComponent = store.curComponent
@@ -149,14 +184,23 @@ function decompose() {
     }
 }
 
+/**
+ * 保存编辑器数据
+ */
 function save() {
     eventBus.emit('save')
 }
 
+/**
+ * 进入预览模式
+ */
 function preview() {
     eventBus.emit('preview')
 }
 
+/**
+ * 删除选中的组件
+ */
 function deleteComponent() {
     const store = useMainStore()
     if (store.curComponent) {
@@ -169,15 +213,24 @@ function deleteComponent() {
     }
 }
 
+/**
+ * 清空画布
+ */
 function clearCanvas() {
     eventBus.emit('clearCanvas')
 }
 
+/**
+ * 锁定选中的组件
+ */
 function lock() {
     const store = useMainStore()
     store.lock()
 }
 
+/**
+ * 解锁选中的组件
+ */
 function unlock() {
     const store = useMainStore()
     store.unlock()

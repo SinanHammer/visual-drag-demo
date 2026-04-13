@@ -1,3 +1,7 @@
+// 画布相关类型定义 - 定义编辑器和画布状态的数据结构
+
+import type { CanvasComponent } from './component'
+
 export interface CanvasStyle {
   width: number
   height: number
@@ -15,11 +19,11 @@ export interface AreaData {
     width: number
     height: number
   }
-  components: import('./component').CanvasComponent[]
+  components: CanvasComponent[]
 }
 
 export interface CopyData {
-  data: import('./component').CanvasComponent
+  data: CanvasComponent
   index: number
 }
 

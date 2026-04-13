@@ -1,3 +1,4 @@
+// 样式配置数据 - 定义编辑器中可用的样式属性列表
 export const styleData = [
     { key: 'left', label: 'x 坐标' },
     { key: 'top', label: 'y 坐标' },
@@ -19,6 +20,7 @@ export const styleData = [
     { key: 'opacity', label: '不透明度' },
 ]
 
+// 样式键值映射 - 将样式 key 转换为中文 label
 export const styleMap = {
     left: 'x 坐标',
     top: 'y 坐标',
@@ -40,49 +42,30 @@ export const styleMap = {
     opacity: '不透明度',
 }
 
+// 文字对齐选项配置
 export const textAlignOptions = [
-    {
-        label: '左对齐',
-        value: 'left',
-    },
-    {
-        label: '居中',
-        value: 'center',
-    },
-    {
-        label: '右对齐',
-        value: 'right',
-    },
+    { label: '左对齐', value: 'left' },
+    { label: '居中', value: 'center' },
+    { label: '右对齐', value: 'right' },
 ]
 
+// 边框样式选项配置
 export const borderStyleOptions = [
-    {
-        label: '实线',
-        value: 'solid',
-    },
-    {
-        label: '虚线',
-        value: 'dashed',
-    },
+    { label: '实线', value: 'solid' },
+    { label: '虚线', value: 'dashed' },
 ]
 
+// 垂直对齐选项配置
 export const verticalAlignOptions = [
-    {
-        label: '上对齐',
-        value: 'top',
-    },
-    {
-        label: '居中对齐',
-        value: 'middle',
-    },
-    {
-        label: '下对齐',
-        value: 'bottom',
-    },
+    { label: '上对齐', value: 'top' },
+    { label: '居中对齐', value: 'middle' },
+    { label: '下对齐', value: 'bottom' },
 ]
 
+// 下拉选择框支持的样式 key 列表
 export const selectKey = ['textAlign', 'borderStyle', 'verticalAlign']
 
+// 下拉选项映射 - 将样式 key 关联到对应的选项数组
 export const optionMap = {
     textAlign: textAlignOptions,
     borderStyle: borderStyleOptions,

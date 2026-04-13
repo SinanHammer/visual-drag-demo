@@ -1,3 +1,5 @@
+// 事件相关类型定义 - 定义编辑器中组件事件的数据结构
+
 export type EventKey = 'redirect' | 'alert'
 
 export interface EventParam {

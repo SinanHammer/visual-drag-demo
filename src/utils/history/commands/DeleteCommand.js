@@ -1,21 +1,31 @@
 import BaseCommand from '../BaseCommand'
 import { deepCopy } from '@/utils/utils'
 
+/**
+ * 删除组件命令 - 从画布删除组件
+ * 支持撤销（恢复删除的组件）和重做（重新删除）
+ */
 class DeleteCommand extends BaseCommand {
   constructor(options) {
     super(options)
     this.type = 'delete'
-    this.componentId = options.componentId
-    this.component = deepCopy(options.component)
-    this.index = options.index
+    this.componentId = options.componentId  // 要删除的组件 ID
+    this.component = deepCopy(options.component)  // 组件完整数据（用于恢复）
+    this.index = options.index              // 删除前的索引位置（用于恢复）
     this.description = options.description || '删除组件'
   }
 
+  /**
+   * 执行删除命令 - 从画布删除组件
+   */
   execute() {
     const store = this._getStore()
     store.deleteComponentById(this.componentId)
   }
 
+  /**
+   * 撤销删除 - 在原位置恢复被删除的组件
+   */
   undo() {
     const store = this._getStore()
     const componentToRestore = deepCopy(this.component)
