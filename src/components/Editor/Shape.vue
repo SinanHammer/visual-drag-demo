@@ -279,12 +279,14 @@ const handleMouseDownOnShape = (e) => {
 
     if (props.element.isLock) return
 
-    document.addEventListener('mousemove', handleDragMove)
-    document.addEventListener('mouseup', (upEvent) => {
+    const onMouseUp = (upEvent) => {
         handleDragEnd(upEvent)
         document.removeEventListener('mousemove', handleDragMove)
-        document.removeEventListener('mouseup', arguments.callee)
-    })
+        document.removeEventListener('mouseup', onMouseUp)
+    }
+
+    document.addEventListener('mousemove', handleDragMove)
+    document.addEventListener('mouseup', onMouseUp)
 }
 
 const selectCurComponent = (e) => {
