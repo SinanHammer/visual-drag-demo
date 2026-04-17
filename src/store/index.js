@@ -9,29 +9,22 @@ import { $ } from '@/utils/utils'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import { createGroupStyle } from '@/utils/style'
 import changeComponentsSizeWithScale from '@/utils/changeComponentsSizeWithScale'
-import { HistoryManager, CompositeCommand } from '@/utils/history'
+import { produceWithPatches, applyPatches, enablePatches, setAutoFreeze } from 'immer'
+import { SnapshotCommand } from '@/utils/history'
 
-// 默认组件数据
+enablePatches()
+setAutoFreeze(false)
+
 let defaultcomponentData = []
 
-/**
- * 设置默认组件数据
- * @param {Array} data - 组件数据数组
- */
 export function setDefaultcomponentData(data = []) {
     defaultcomponentData = data
 }
 
-/**
- * 主状态管理Store
- * 管理可视化编辑器的所有状态，包括组件、画布、历史记录等
- */
 export const useMainStore = defineStore('main', () => {
     // ==================== 编辑器状态 ====================
-    /** 当前编辑模式：'edit' 编辑模式 / 'preview' 预览模式 */
     const editMode = ref('edit')
 
-    /** 画布样式数据 */
     const canvasStyleData = ref({
         width: 1200,
         height: 740,
@@ -42,94 +35,58 @@ export const useMainStore = defineStore('main', () => {
         fontSize: 14,
     })
 
-    /** 是否在编辑器内部 */
     const isInEdiotr = ref(false)
 
     // ==================== 组件状态 ====================
-    /** 所有组件数据数组 */
     const componentData = ref([])
 
-    /** 当前选中的组件 */
     const curComponent = ref(null)
 
-    /** 当前选中组件的索引 */
     const curComponentIndex = ref(null)
 
-    /** 是否点击了组件（用于区分点击画布和点击组件） */
     const isClickComponent = ref(false)
 
-    /** 右侧属性面板是否显示 */
     const rightList = ref(true)
 
-    /** 是否暗黑模式 */
     const isDarkMode = ref(false)
 
-    /** 上一次的缩放比例 */
     const lastScale = ref(100)
 
     // ==================== 历史记录状态 ====================
-    /** 快照数据数组（用于撤销/重做） */
-    const snapshotData = ref([])
+    const MAX_HISTORY_SIZE = 50
+    const undoStack = ref([])
+    const redoStack = ref([])
 
-    /** 当前快照索引 */
-    const snapshotIndex = ref(-1)
-
-    /** 历史记录管理器实例 */
-    const historyManager = new HistoryManager({ maxSize: 50 })
-
-    /** 是否使用历史模式 */
-    const useHistoryMode = ref(true)
+    const canUndo = computed(() => undoStack.value.length > 0)
+    const canRedo = computed(() => redoStack.value.length > 0)
 
     // ==================== 区域选择状态 ====================
-    /** 区域选择数据（框选多个组件时使用） */
     const areaData = ref({
         style: { top: 0, left: 0, width: 0, height: 0 },
         components: [],
     })
 
-    /** 编辑器DOM引用 */
     const editor = ref(null)
 
     // ==================== 右键菜单状态 ====================
-    /** 右键菜单顶部位置 */
     const menuTop = ref(0)
-
-    /** 右键菜单左侧位置 */
     const menuLeft = ref(0)
-
-    /** 右键菜单是否显示 */
     const menuShow = ref(false)
 
     // ==================== 复制粘贴状态 ====================
-    /** 复制的数据 */
     const copyData = ref(null)
-
-    /** 是否为剪切操作 */
     const isCut = ref(false)
 
     // ==================== 画布相关方法 ====================
 
-    /**
-     * 设置画布数据（ACE编辑器使用）
-     * @param {*} value - 画布样式数据
-     */
     const aceSetCanvasData = (value) => {
         canvasStyleData.value = value
     }
 
-    /**
-     * 设置上一次的缩放比例
-     * @param {number} value - 缩放比例值
-     */
     const setLastScale = (value) => {
         lastScale.value = value
     }
 
-    /**
-     * 设置当前组件（ACE编辑器使用）
-     * 先移除已有相同id的组件，再添加新组件
-     * @param {*} value - 组件数据
-     */
     const aceSetcurComponent = (value) => {
         for (let i = 0; i < componentData.value.length; i++) {
             if (componentData.value[i].id === value.id) {
@@ -140,72 +97,39 @@ export const useMainStore = defineStore('main', () => {
         curComponent.value = value
     }
 
-    /**
-     * 设置点击组件状态
-     * @param {boolean} status - 点击状态
-     */
     const setClickComponentStatus = (status) => {
         isClickComponent.value = status
     }
 
-    /**
-     * 切换右侧属性面板显示/隐藏
-     */
     const isShowRightList = () => {
         rightList.value = !rightList.value
     }
 
-    /**
-     * 切换暗黑模式
-     * @param {boolean} status - 暗黑模式状态
-     */
     const toggleDarkMode = (status) => {
         isDarkMode.value = status
         canvasStyleData.value.background = status ? '#817f7f' : '#fff'
         localStorage.setItem('isDarkMode', JSON.stringify(isDarkMode.value))
     }
 
-    /**
-     * 设置编辑模式
-     * @param {string} mode - 编辑模式
-     */
     const setEditMode = (mode) => {
         editMode.value = mode
     }
 
-    /**
-     * 设置是否在编辑器内部状态
-     * @param {boolean} status - 状态值
-     */
     const setInEditorStatus = (status) => {
         isInEdiotr.value = status
     }
 
-    /**
-     * 设置画布样式
-     * @param {*} style - 样式对象
-     */
     const setCanvasStyle = (style) => {
         canvasStyleData.value = style
     }
 
     // ==================== 组件操作方法 ====================
 
-    /**
-     * 设置当前选中的组件
-     * @param {Object} params - 参数对象
-     * @param {*} params.component - 组件数据
-     * @param {number} params.index - 组件索引
-     */
     const setCurComponent = ({ component, index }) => {
         curComponent.value = component
         curComponentIndex.value = index
     }
 
-    /**
-     * 设置组件形状样式（位置、大小、旋转等）
-     * @param {Object} params - 样式参数
-     */
     const setShapeStyle = ({ top, left, width, height, rotate, padding }) => {
         if (!curComponent.value) return
         if (top !== undefined) curComponent.value.style.top = Math.round(top)
@@ -216,43 +140,124 @@ export const useMainStore = defineStore('main', () => {
         if (rotate) curComponent.value.style.rotate = Math.round(rotate)
     }
 
-    /**
-     * 设置单个样式属性
-     * @param {Object} params - 参数
-     * @param {string} params.key - 样式属性名
-     * @param {*} params.value - 样式属性值
-     */
     const setShapeSingleStyle = ({ key, value }) => {
         if (!curComponent.value) return
         curComponent.value.style[key] = value
     }
 
-    /**
-     * 设置组件数据
-     * @param {Array} data - 组件数据数组
-     */
     const setComponentData = (data = []) => {
         componentData.value = data
     }
 
-    /**
-     * 添加组件
-     * @param {Object} params - 参数
-     * @param {*} params.component - 组件数据
-     * @param {number} [params.index] - 插入位置索引
-     */
-    const addComponent = ({ component, index }) => {
-        if (index !== undefined) {
-            componentData.value.splice(index, 0, component)
-        } else {
-            componentData.value.push(component)
+    // ==================== 历史记录方法（纯 Command 模式） ====================
+
+    const trimStack = () => {
+        if (undoStack.value.length > MAX_HISTORY_SIZE) {
+            undoStack.value.shift()
         }
     }
 
-    /**
-     * 删除组件
-     * @param {number} [index] - 要删除的组件索引，默认为当前选中组件
-     */
+    const isCommand = (obj) => {
+        return obj && typeof obj.execute === 'function' && typeof obj.undo === 'function'
+    }
+
+    const executeCommand = (command) => {
+        const lastSnapshot = undoStack.value[undoStack.value.length - 1]
+        
+        if (lastSnapshot && lastSnapshot.command.canMerge(command)) {
+            lastSnapshot.command.merge(command)
+            lastSnapshot.timestamp = Date.now()
+            return
+        }
+        
+        undoStack.value.push({
+            command,
+            description: command.description,
+            timestamp: Date.now()
+        })
+        redoStack.value = []
+        trimStack()
+    }
+
+    const recordSnapshot = (recipeOrCommand, description = '状态变更') => {
+        if (isCommand(recipeOrCommand)) {
+            executeCommand(recipeOrCommand)
+        } else {
+            const recipe = recipeOrCommand || (draft => {})
+            const [nextState, patches, inversePatches] = produceWithPatches(componentData.value, recipe)
+            componentData.value = nextState
+            
+            const command = new SnapshotCommand({
+                patches,
+                inversePatches,
+                description
+            })
+            executeCommand(command)
+        }
+    }
+
+    const undo = async () => {
+        if (undoStack.value.length === 0) return
+        
+        const snapshot = undoStack.value.pop()
+        await snapshot.command.undo()
+        redoStack.value.push(snapshot)
+        
+        if (curComponent.value) {
+            const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
+            if (!currentComponent) {
+                setCurComponent({ component: null, index: null })
+            } else {
+                setCurComponent({ 
+                    component: currentComponent, 
+                    index: componentData.value.indexOf(currentComponent) 
+                })
+            }
+        }
+    }
+
+    const redo = async () => {
+        if (redoStack.value.length === 0) return
+        
+        const snapshot = redoStack.value.pop()
+        await snapshot.command.redo()
+        undoStack.value.push(snapshot)
+        
+        if (curComponent.value) {
+            const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
+            if (currentComponent) {
+                setCurComponent({ 
+                    component: currentComponent, 
+                    index: componentData.value.indexOf(currentComponent) 
+                })
+            }
+        }
+    }
+
+    const clearHistory = () => {
+        undoStack.value = []
+        redoStack.value = []
+    }
+
+    const getHistoryInfo = () => ({
+        undoCount: undoStack.value.length,
+        redoCount: redoStack.value.length,
+        canUndo: canUndo.value,
+        canRedo: canRedo.value
+    })
+
+    // ==================== 组件操作方法（带快照记录） ====================
+
+    const addComponent = ({ component, index }) => {
+        recordSnapshot(draft => {
+            if (index !== undefined) {
+                draft.splice(index, 0, component)
+            } else {
+                draft.push(component)
+            }
+        }, '添加组件')
+    }
+
     const deleteComponent = (index) => {
         if (index === undefined) {
             index = curComponentIndex.value
@@ -264,194 +269,93 @@ export const useMainStore = defineStore('main', () => {
         }
 
         if (/\d/.test(index)) {
-            componentData.value.splice(index, 1)
+            recordSnapshot(draft => {
+                draft.splice(index, 1)
+            }, '删除组件')
         }
     }
 
-    // ==================== 历史记录方法 ====================
-
-    /**
-     * 撤销操作
-     */
-    const undo = async () => {
-        if (useHistoryMode.value && historyManager.canUndo()) {
-            await historyManager.undo()
-            const currentComponent = componentData.value.find(c => c.id === curComponent.value?.id)
-            if (curComponent.value && !currentComponent) {
-                setCurComponent({ component: null, index: null })
-            } else if (curComponent.value && currentComponent) {
-                setCurComponent({ component: currentComponent, index: componentData.value.indexOf(currentComponent) })
-            }
-        } else if (snapshotIndex.value >= 0) {
-            snapshotIndex.value--
-            let data = deepCopy(snapshotData.value[snapshotIndex.value]) || JSON.parse(JSON.stringify(defaultcomponentData))
-            if (curComponent.value) {
-                const needClean = !data.find(component => curComponent.value.id === component.id)
-                if (needClean) {
-                    setCurComponent({ component: null, index: null })
-                }
-            }
-            data = changeComponentsSizeWithScale(lastScale.value, data)
-            setComponentData(data)
-        }
-    }
-
-    /**
-     * 重做操作
-     */
-    const redo = async () => {
-        if (useHistoryMode.value && historyManager.canRedo()) {
-            await historyManager.redo()
-        } else if (snapshotIndex.value < snapshotData.value.length - 1) {
-            snapshotIndex.value++
-            const data = changeComponentsSizeWithScale(lastScale.value, deepCopy(snapshotData.value[snapshotIndex.value]))
-            setComponentData(data)
-        }
-    }
-
-    /**
-     * 执行命令（用于历史记录）
-     * @param {Object} command - 命令对象
-     */
-    const executeCommand = async (command) => {
-        if (useHistoryMode.value) {
-            await historyManager.executeCommand(command)
-        } else {
-            await command.execute()
-            recordSnapshot()
-        }
-    }
-
-    /**
-     * 执行组合命令
-     * @param {Array} commands - 命令数组
-     */
-    const executeComposite = (commands) => {
-        const composite = new CompositeCommand({ commands })
-        executeCommand(composite)
-    }
-
-    /**
-     * 记录快照
-     * @param {Object} [command] - 可选的命令对象
-     */
-    const recordSnapshot = (command) => {
-        if (command && useHistoryMode.value) {
-            executeCommand(command)
-            return
-        }
-        let copyData = deepCopy(componentData.value)
-        copyData.forEach(v => v.lastScale = lastScale.value)
-        snapshotData.value[++snapshotIndex.value] = copyData
-        if (snapshotIndex.value < snapshotData.value.length - 1) {
-            snapshotData.value = snapshotData.value.slice(0, snapshotIndex.value + 1)
-        }
-    }
-
-    // ==================== 组件操作方法（带ID/Index） ====================
-
-    /**
-     * 更新组件位置
-     * @param {string} componentId - 组件ID
-     * @param {Object} position - 位置对象 {top, left}
-     */
     const updateComponentPosition = (componentId, position) => {
-        const component = componentData.value.find(c => c.id === componentId)
-        if (component) {
-            if (position.top !== undefined) component.style.top = Math.round(position.top)
-            if (position.left !== undefined) component.style.left = Math.round(position.left)
-        }
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === componentId)
+            if (component) {
+                if (position.top !== undefined) component.style.top = Math.round(position.top)
+                if (position.left !== undefined) component.style.left = Math.round(position.left)
+            }
+        }, '移动组件')
     }
 
-    /**
-     * 更新组件样式
-     * @param {string} componentId - 组件ID
-     * @param {Object} style - 样式对象
-     */
     const updateComponentStyle = (componentId, style) => {
-        const component = componentData.value.find(c => c.id === componentId)
-        if (component) {
-            Object.keys(style).forEach(key => {
-                if (style[key] !== undefined) {
-                    component.style[key] = Math.round(style[key])
-                }
-            })
-        }
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === componentId)
+            if (component) {
+                Object.keys(style).forEach(key => {
+                    if (style[key] !== undefined) {
+                        component.style[key] = Math.round(style[key])
+                    }
+                })
+            }
+        }, '修改样式')
     }
 
-    /**
-     * 根据ID获取组件
-     * @param {string} componentId - 组件ID
-     * @returns {*} 组件数据
-     */
     const getComponentById = (componentId) => {
         return componentData.value.find(c => c.id === componentId)
     }
 
-    /**
-     * 根据ID获取组件索引
-     * @param {string} componentId - 组件ID
-     * @returns {number} 组件索引
-     */
     const getComponentIndexById = (componentId) => {
         return componentData.value.findIndex(c => c.id === componentId)
     }
 
-    /**
-     * 根据ID删除组件
-     * @param {string} componentId - 组件ID
-     */
     const deleteComponentById = (componentId) => {
         const index = componentData.value.findIndex(c => c.id === componentId)
         if (index !== -1) {
+            recordSnapshot(draft => {
+                const idx = draft.findIndex(c => c.id === componentId)
+                if (idx !== -1) {
+                    draft.splice(idx, 1)
+                }
+            }, '删除组件')
             if (curComponent.value && curComponent.value.id === componentId) {
                 curComponent.value = null
                 curComponentIndex.value = null
             }
-            componentData.value.splice(index, 1)
         }
     }
 
-    /**
-     * 根据索引删除组件
-     * @param {number} index - 组件索引
-     */
     const deleteComponentByIndex = (index) => {
         if (index >= 0 && index < componentData.value.length) {
+            recordSnapshot(draft => {
+                draft.splice(index, 1)
+            }, '删除组件')
             if (curComponentIndex.value === index) {
                 curComponent.value = null
                 curComponentIndex.value = null
             } else if (curComponentIndex.value > index) {
                 curComponentIndex.value--
             }
-            componentData.value.splice(index, 1)
         }
     }
 
-    /**
-     * 在指定索引位置添加组件
-     * @param {Object} params - 参数
-     * @param {*} params.component - 组件数据
-     * @param {number} params.index - 插入位置
-     */
     const addComponentAtIndex = ({ component, index }) => {
-        if (index !== undefined && index >= 0) {
-            componentData.value.splice(index, 0, component)
-        } else {
-            componentData.value.push(component)
-        }
+        recordSnapshot(draft => {
+            if (index !== undefined && index >= 0) {
+                draft.splice(index, 0, component)
+            } else {
+                draft.push(component)
+            }
+        }, '添加组件')
     }
 
-    /**
-     * 设置组件索引位置（移动组件）
-     * @param {string} componentId - 组件ID
-     * @param {number} newIndex - 新索引位置
-     */
     const setComponentIndex = (componentId, newIndex) => {
         const currentIndex = componentData.value.findIndex(c => c.id === componentId)
         if (currentIndex !== -1 && newIndex >= 0 && newIndex < componentData.value.length) {
-            const [component] = componentData.value.splice(currentIndex, 1)
-            componentData.value.splice(newIndex, 0, component)
+            recordSnapshot(draft => {
+                const idx = draft.findIndex(c => c.id === componentId)
+                if (idx !== -1) {
+                    const [comp] = draft.splice(idx, 1)
+                    draft.splice(newIndex, 0, comp)
+                }
+            }, '调整层级')
             if (curComponent.value && curComponent.value.id === componentId) {
                 curComponentIndex.value = newIndex
             }
@@ -460,59 +364,49 @@ export const useMainStore = defineStore('main', () => {
 
     // ==================== 动画方法 ====================
 
-    /**
-     * 添加动画
-     * @param {*} animation - 动画数据
-     */
     const addAnimation = (animation) => {
-        curComponent.value.animations.push(animation)
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                component.animations.push(animation)
+            }
+        }, '添加动画')
     }
 
-    /**
-     * 移除动画
-     * @param {number} index - 动画索引
-     */
     const removeAnimation = (index) => {
-        curComponent.value.animations.splice(index, 1)
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                component.animations.splice(index, 1)
+            }
+        }, '移除动画')
     }
 
-    /**
-     * 修改动画
-     * @param {Object} params - 参数
-     * @param {number} params.index - 动画索引
-     * @param {Object} params.data - 动画数据
-     */
     const alterAnimation = ({ index, data = {} }) => {
-        if (typeof index === 'number') {
-            const original = curComponent.value.animations[index]
-            curComponent.value.animations[index] = { ...original, ...data }
-        }
+        if (!curComponent.value || typeof index !== 'number') return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component && component.animations[index]) {
+                component.animations[index] = { ...component.animations[index], ...data }
+            }
+        }, '修改动画')
     }
 
     // ==================== 编辑器/区域方法 ====================
 
-    /**
-     * 获取编辑器DOM元素
-     */
     const getEditor = () => {
         editor.value = $('#editor')
     }
 
-    /**
-     * 设置区域选择数据
-     * @param {*} data - 区域数据
-     */
     const setAreaData = (data) => {
         areaData.value = data
     }
 
     // ==================== 组合/解组方法 ====================
 
-    /**
-     * 组合选中的组件
-     * 将区域选择中的多个组件合并为一个组合组件
-     */
-    const compose = () => {
+    const compose = async () => {
         const components = []
         areaData.value.components.forEach(component => {
             if (component.component != 'Group') {
@@ -543,11 +437,17 @@ export const useMainStore = defineStore('main', () => {
 
         createGroupStyle(groupComponent)
 
-        addComponent({ component: groupComponent })
+        const { ComposeCommand } = await import('@/utils/history')
+        const { command, nextState } = await ComposeCommand.create(
+            componentData.value,
+            areaData.value.components,
+            groupComponent
+        )
+        componentData.value = nextState
+        executeCommand(command)
 
         eventBus.emit('hideArea')
 
-        batchDeleteComponent(areaData.value.components)
         setCurComponent({
             component: componentData.value[componentData.value.length - 1],
             index: componentData.value.length - 1,
@@ -556,62 +456,56 @@ export const useMainStore = defineStore('main', () => {
         areaData.value.components = []
     }
 
-    /**
-     * 批量删除组件
-     * @param {Array} deleteData - 要删除的组件数组
-     */
-    const batchDeleteComponent = (deleteData) => {
-        deleteData.forEach(component => {
-            for (let i = 0, len = componentData.value.length; i < len; i++) {
-                if (component.id == componentData.value[i].id) {
-                    componentData.value.splice(i, 1)
-                    break
-                }
-            }
-        })
+    const batchDeleteComponent = async (deleteData) => {
+        const idsToDelete = deleteData.map(c => c.id)
+        
+        const { BatchDeleteCommand } = await import('@/utils/history')
+        const { command, nextState } = BatchDeleteCommand.create(
+            componentData.value,
+            idsToDelete
+        )
+        componentData.value = nextState
+        executeCommand(command)
     }
 
-    /**
-     * 解组当前组合组件
-     */
-    const decompose = () => {
+    const decompose = async () => {
+        if (!curComponent.value || curComponent.value.component !== 'Group') return
+        
         const parentStyle = { ...curComponent.value.style }
         const components = curComponent.value.propValue
         const editorRect = editor.value.getBoundingClientRect()
+        const groupId = curComponent.value.id
 
-        deleteComponent()
+        const newComponents = []
         components.forEach(component => {
             decomposeComponent(component, editorRect, parentStyle)
-            addComponent({ component })
+            newComponents.push(component)
         })
+
+        const { DecomposeCommand } = await import('@/utils/history')
+        const { command, nextState } = DecomposeCommand.create(
+            componentData.value,
+            groupId,
+            newComponents
+        )
+        componentData.value = nextState
+        executeCommand(command)
     }
 
     // ==================== 右键菜单方法 ====================
 
-    /**
-     * 显示右键菜单
-     * @param {Object} params - 位置参数
-     * @param {number} params.top - 顶部位置
-     * @param {number} params.left - 左侧位置
-     */
     const showContextMenu = ({ top, left }) => {
         menuShow.value = true
         menuTop.value = top
         menuLeft.value = left
     }
 
-    /**
-     * 隐藏右键菜单
-     */
     const hideContextMenu = () => {
         menuShow.value = false
     }
 
     // ==================== 复制粘贴剪切方法 ====================
 
-    /**
-     * 复制当前组件
-     */
     const copy = () => {
         if (!curComponent.value) {
             toast('请选择组件')
@@ -625,17 +519,14 @@ export const useMainStore = defineStore('main', () => {
         isCut.value = false
     }
 
-    /**
-     * 粘贴组件
-     * @param {boolean} isMouse - 是否通过鼠标右键粘贴
-     */
     const paste = (isMouse) => {
         if (!copyData.value) {
             toast('请选择组件')
             return
         }
 
-        const data = copyData.value.data
+        const data = deepCopy(copyData.value.data)
+        data.id = generateID()
 
         if (isMouse) {
             data.style.top = menuTop.value
@@ -645,15 +536,21 @@ export const useMainStore = defineStore('main', () => {
             data.style.left += 10
         }
 
-        addComponent({ component: deepCopyHelper(data) })
+        if (data.component === 'Group') {
+            data.propValue.forEach((component, i) => {
+                data.propValue[i] = deepCopyHelper(component)
+            })
+        }
+
+        recordSnapshot(draft => {
+            draft.push(data)
+        }, '粘贴组件')
+
         if (isCut.value) {
             copyData.value = null
         }
     }
 
-    /**
-     * 剪切当前组件
-     */
     const cut = () => {
         if (!curComponent.value) {
             toast('请选择组件')
@@ -668,9 +565,6 @@ export const useMainStore = defineStore('main', () => {
         isCut.value = true
     }
 
-    /**
-     * 恢复之前剪切的数据
-     */
     const restorePreCutData = () => {
         if (isCut.value && copyData.value) {
             const data = deepCopy(copyData.value.data)
@@ -682,11 +576,6 @@ export const useMainStore = defineStore('main', () => {
         }
     }
 
-    /**
-     * 深拷贝辅助函数（递归处理组合组件）
-     * @param {*} data - 组件数据
-     * @returns {*} 深拷贝后的组件数据
-     */
     const deepCopyHelper = (data) => {
         const result = deepCopy(data)
         result.id = generateID()
@@ -700,70 +589,74 @@ export const useMainStore = defineStore('main', () => {
 
     // ==================== 事件方法 ====================
 
-    /**
-     * 添加事件
-     * @param {Object} params - 参数
-     * @param {string} params.event - 事件名称
-     * @param {*} params.param - 事件参数
-     */
     const addEvent = ({ event, param }) => {
-        curComponent.value.events[event] = param
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                component.events[event] = param
+            }
+        }, '添加事件')
     }
 
-    /**
-     * 移除事件
-     * @param {string} event - 事件名称
-     */
     const removeEvent = (event) => {
-        delete curComponent.value.events[event]
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                delete component.events[event]
+            }
+        }, '移除事件')
     }
 
     // ==================== 层级调整方法 ====================
 
-    /**
-     * 上移一层
-     */
     const upComponent = () => {
         if (curComponentIndex.value < componentData.value.length - 1) {
-            swap(componentData.value, curComponentIndex.value, curComponentIndex.value + 1)
-            curComponentIndex.value = curComponentIndex.value + 1
+            const idx = curComponentIndex.value
+            recordSnapshot(draft => {
+                swap(draft, idx, idx + 1)
+            }, '上移图层')
+            curComponentIndex.value = idx + 1
         } else {
             toast('已经到顶了')
         }
     }
 
-    /**
-     * 下移一层
-     */
     const downComponent = () => {
         if (curComponentIndex.value > 0) {
-            swap(componentData.value, curComponentIndex.value, curComponentIndex.value - 1)
-            curComponentIndex.value = curComponentIndex.value - 1
+            const idx = curComponentIndex.value
+            recordSnapshot(draft => {
+                swap(draft, idx, idx - 1)
+            }, '下移图层')
+            curComponentIndex.value = idx - 1
         } else {
             toast('已经到底了')
         }
     }
 
-    /**
-     * 置顶
-     */
     const topComponent = () => {
         if (curComponentIndex.value < componentData.value.length - 1) {
-            componentData.value.splice(curComponentIndex.value, 1)
-            componentData.value.push(curComponent.value)
+            const idx = curComponentIndex.value
+            const comp = curComponent.value
+            recordSnapshot(draft => {
+                draft.splice(idx, 1)
+                draft.push(comp)
+            }, '置顶图层')
             curComponentIndex.value = componentData.value.length - 1
         } else {
             toast('已经到顶了')
         }
     }
 
-    /**
-     * 置底
-     */
     const bottomComponent = () => {
         if (curComponentIndex.value > 0) {
-            componentData.value.splice(curComponentIndex.value, 1)
-            componentData.value.unshift(curComponent.value)
+            const idx = curComponentIndex.value
+            const comp = curComponent.value
+            recordSnapshot(draft => {
+                draft.splice(idx, 1)
+                draft.unshift(comp)
+            }, '置底图层')
             curComponentIndex.value = 0
         } else {
             toast('已经到底了')
@@ -772,18 +665,24 @@ export const useMainStore = defineStore('main', () => {
 
     // ==================== 锁定方法 ====================
 
-    /**
-     * 锁定当前组件
-     */
     const lock = () => {
-        curComponent.value.isLock = true
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                component.isLock = true
+            }
+        }, '锁定组件')
     }
 
-    /**
-     * 解锁当前组件
-     */
     const unlock = () => {
-        curComponent.value.isLock = false
+        if (!curComponent.value) return
+        recordSnapshot(draft => {
+            const component = draft.find(c => c.id === curComponent.value.id)
+            if (component) {
+                component.isLock = false
+            }
+        }, '解锁组件')
     }
 
     // ==================== 返回值 ====================
@@ -799,8 +698,6 @@ export const useMainStore = defineStore('main', () => {
         rightList,
         isDarkMode,
         lastScale,
-        snapshotData,
-        snapshotIndex,
         areaData,
         editor,
         menuTop,
@@ -828,12 +725,17 @@ export const useMainStore = defineStore('main', () => {
         addComponent,
         deleteComponent,
 
-        // 历史记录方法
+        // 历史记录方法（纯 Command 模式）
         undo,
         redo,
-        recordSnapshot,
         executeCommand,
-        executeComposite,
+        recordSnapshot,
+        clearHistory,
+        getHistoryInfo,
+        canUndo,
+        canRedo,
+        undoStack,
+        redoStack,
 
         // 组件操作方法（带ID/Index）
         updateComponentPosition,
@@ -844,10 +746,6 @@ export const useMainStore = defineStore('main', () => {
         deleteComponentByIndex,
         addComponentAtIndex,
         setComponentIndex,
-
-        // 历史记录管理器
-        historyManager,
-        useHistoryMode,
 
         // 动画方法
         addAnimation,

@@ -1,13 +1,16 @@
 <template>
-    <div class="component-list" @dragstart="handleDragStart">
+    <div class="component-list">
         <div
             v-for="(item, index) in componentList"
             :key="index"
             class="list"
-            draggable
+            draggable="true"
             :data-index="index"
+            :title="item.label"
+            @dragstart="handleDragStart"
         >
             <span v-if="item.icon.substr(0,2) === 'el'" :class="item.icon"></span>
+            <span v-else-if="item.icon === 'ditu' || item.icon === 'relitu' || item.icon === 'qianxi' || item.icon === 'xingzhengquhua'" class="label">{{ item.label }}</span>
             <span v-else class="iconfont" :class="'icon-' + item.icon"></span>
         </div>
     </div>
@@ -17,10 +20,9 @@
 import componentList from '@/custom-component/component-list'
 
 const handleDragStart = (e) => {
-    const target = e.target.closest('.list')
-    if (target) {
-        e.dataTransfer.setData('index', target.dataset.index)
-    }
+    e.dataTransfer.effectAllowed = 'copy'
+    e.dataTransfer.setData('text/plain', e.target.closest('.list').dataset.index)
+    e.dataTransfer.setData('index', e.target.closest('.list').dataset.index)
 }
 </script>
 
@@ -46,6 +48,7 @@ const handleDragStart = (e) => {
         display: flex;
         align-items: center;
         justify-content: center;
+        user-select: none;
 
         &:active {
             cursor: grabbing;
@@ -54,6 +57,7 @@ const handleDragStart = (e) => {
         .iconfont {
             margin-right: 4px;
             font-size: 20px;
+            pointer-events: none;
         }
 
         .icon-wenben,
@@ -63,6 +67,15 @@ const handleDragStart = (e) => {
 
         .icon-tupian {
             font-size: 16px;
+        }
+
+        .label {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.3;
+            text-align: center;
+            word-break: break-all;
+            pointer-events: none;
         }
     }
 }

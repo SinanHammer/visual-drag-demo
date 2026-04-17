@@ -26,6 +26,10 @@
                         请用自然语言描述你需要的大屏，例如：
                         <br>
                         <code>"创建一个销售监控大屏，需要展示各区域销售额对比（柱状图）、月度趋势（折线图）、产品占比（饼图），配色要求科技感蓝色系"</code>
+                        <br><br>
+                        <strong>支持 GIS 场景：</strong>
+                        <br>
+                        <code>"创建一个中国人口分布可视化大屏，包含地图底图、各省市人口热力图、主要城市间人口迁徙流向图"</code>
                     </template>
                 </el-alert>
 
@@ -86,6 +90,49 @@ const openDialog = () => {
     progressStatus.value = undefined
 }
 
+const buildCanvasContext = () => {
+    const canvas = store.canvasStyleData
+    const components = store.componentData
+
+    return {
+        width: canvas.width,
+        height: canvas.height,
+        existingCount: components.length,
+        availableSpace: calculateAvailableSpace(components, canvas),
+        hasMapComponent: components.some(c =>
+            ['VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap'].includes(c.component)
+        )
+    }
+}
+
+const calculateAvailableSpace = (components, canvas) => {
+    const usedArea = components.reduce((sum, comp) => {
+        return sum + (comp.style?.width || 200) * (comp.style?.height || 150)
+    }, 0)
+    const totalArea = canvas.width * canvas.height
+    const availablePercent = ((totalArea - usedArea) / totalArea * 100).toFixed(1)
+    return `约 ${availablePercent}%`
+}
+
+const buildEnhancedPrompt = (userPrompt, canvasInfo) => {
+    return `${userPrompt}
+
+【画布约束信息】
+- 画布尺寸: ${canvasInfo.width} x ${canvasInfo.height}px
+- 已有组件数: ${canvasInfo.existingCount}
+- 可用空间估算: ${canvasInfo.availableSpace}
+
+【布局要求】
+- 所有组件必须在画布范围内 (left >= 0, top >= 0, left+width <= ${canvasInfo.width}, top+height <= ${canvasInfo.height})
+- 组件之间不要重叠（至少间隔 20px）
+- 合理分配位置，保持视觉平衡
+${canvasInfo.hasMapComponent ? '- 当前已有地图组件，新组件应避免与地图重叠' : ''}
+- 如果涉及地理/地图相关需求，请使用 GIS 组件类型（VMap, VHeatmap, VFlowMap, VAdminMap）
+
+请根据以上约束生成符合要求的组件配置。
+`.trim()
+}
+
 const generate = async () => {
     if (!userInput.value.trim()) {
         ElMessage.warning('请输入需求描述')
@@ -97,13 +144,17 @@ const generate = async () => {
     loadingText.value = '正在调用 AI 服务...'
 
     try {
+        const canvasInfo = buildCanvasContext()
+        const enhancedPrompt = buildEnhancedPrompt(userInput.value, canvasInfo)
+
         const response = await fetch('/api/generate', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                prompt: userInput.value
+                prompt: enhancedPrompt,
+                canvasContext: canvasInfo
             })
         })
 

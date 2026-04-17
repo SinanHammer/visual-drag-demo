@@ -1,5 +1,5 @@
 <template>
-    <div ref="container" class="bg">
+    <div ref="container" class="bg" @mousedown.stop @click.stop>
         <el-button v-if="!isScreenshot" class="close" @click="close">关闭</el-button>
         <el-button v-else class="close" @click="htmlToImage">确定</el-button>
         <div class="canvas-container">
@@ -77,7 +77,7 @@ const htmlToImage = () => {
     left: 0;
     position: fixed;
     background: rgb(0, 0, 0, .5);
-    z-index: 10;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;

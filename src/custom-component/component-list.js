@@ -254,10 +254,120 @@ const list = [
     },
 ]
 
+const gisComponents = [
+    {
+        component: 'VMap',
+        label: '地图底图',
+        icon: 'ditu',
+        propValue: {
+            title: '',
+            mapName: 'china',
+            roam: true,
+            zoom: 1.2,
+            center: [104.195397, 35.86166],
+            areaColor: '#194a77',
+            borderColor: '#4eaef7',
+            borderWidth: 1,
+            showLabel: true,
+            labelColor: '#fff',
+            showVisualMap: false,
+            visualMin: 0,
+            visualMax: 100,
+            colorRange: ['#50a3ba', '#eac736', '#d94e5d'],
+            data: [],
+            regions: []
+        },
+        style: {
+            width: 800,
+            height: 600,
+        },
+    },
+    {
+        component: 'VHeatmap',
+        label: '热力图',
+        icon: 'relitu',
+        propValue: {
+            title: '热力分布',
+            mapName: 'china',
+            roam: true,
+            zoom: 1.2,
+            center: [104.195397, 35.86166],
+            pointSize: 12,
+            blurSize: 18,
+            visualMin: 0,
+            visualMax: 100,
+            colorRange: ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026'],
+            data: []
+        },
+        style: {
+            width: 800,
+            height: 600,
+        },
+    },
+    {
+        component: 'VFlowMap',
+        label: '迁徙流向',
+        icon: 'qianxi',
+        propValue: {
+            title: '人口迁徙',
+            mapName: 'china',
+            roam: true,
+            zoom: 1.2,
+            center: [104.195397, 35.86166],
+            animationDuration: 6,
+            lineColor: '#fff',
+            lineWidth: 1.5,
+            lineOpacity: 0.6,
+            curveness: 0.3,
+            symbolSize: 8,
+            pointColor: '#fff',
+            points: [],
+            lines: []
+        },
+        style: {
+            width: 800,
+            height: 600,
+        },
+    },
+    {
+        component: 'VAdminMap',
+        label: '行政区划',
+        icon: 'xingzhengquhua',
+        propValue: {
+            title: '行政区域',
+            mapName: 'china',
+            level: 'province',
+            roam: true,
+            zoom: 1.2,
+            center: [104.195397, 35.86166],
+            areaColor: '#e0f3db',
+            borderColor: '#4eaef7',
+            borderWidth: 1,
+            showLabel: true,
+            labelColor: '#fff',
+            selectedMode: true,
+            visualMin: 0,
+            visualMax: 100,
+            colorRange: ['#e0f3db', '#a8ddb5', '#43a2ca', '#0868ac'],
+            data: []
+        },
+        style: {
+            width: 800,
+            height: 600,
+        },
+    },
+]
+
 for (let i = 0, len = list.length; i < len; i++) {
     const item = list[i]
     item.style = { ...commonStyle, ...item.style }
     list[i] = { ...commonAttr, ...item }
 }
 
-export default list
+for (let i = 0, len = gisComponents.length; i < len; i++) {
+    const item = gisComponents[i]
+    item.style = { ...commonStyle, ...item.style }
+    gisComponents[i] = { ...commonAttr, ...item }
+}
+
+export default [...list, ...gisComponents]

@@ -14,4 +14,5 @@ export {
   LayerCommand,
   GroupCommand,
   CompositeCommand,
+  SnapshotCommand,
 } from './commands'

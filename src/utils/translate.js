@@ -138,7 +138,7 @@ export function mod360(angle) {
     return (angle % 360 + 360) % 360
 }
 
-export async function changeStyleWithScale(value) {
-    const store = await useMainStore()
+export function changeStyleWithScale(value) {
+    const store = useMainStore()
     return value * parseInt(store.canvasStyleData.scale) / 100
 }

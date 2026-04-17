@@ -1,4 +1,4 @@
-import { ref, onUnmounted } from 'vue'
+import { ref, onUnmounted, toRaw } from 'vue'
 import rafScheduler from '@/utils/rafScheduler'
 import componentStateManager from '@/utils/componentStateManager'
 
@@ -6,9 +6,9 @@ import componentStateManager from '@/utils/componentStateManager'
  * 拖拽状态管理 Hook - 管理组件拖拽的生命周期
  * 提供拖拽开始、移动、结束的回调处理
  * @param options - 配置项 { onDragStart, onDragMove, onDragEnd, componentId, initialStyle }
- * @returns { isDragging: boolean, startDrag, onMove, endDrag }
+ * @returns { isDragging: Ref<boolean>, startDrag, onMove, endDrag }
  */
-export async function useDragState(options = {}) {
+export function useDragState(options = {}) {
     const {
         onDragStart,
         onDragMove,
@@ -17,32 +17,41 @@ export async function useDragState(options = {}) {
         initialStyle
     } = options
 
-    const isDragging = ref(false)      // 是否正在拖拽
-    let dragState = null               // 拖拽状态数据
-    let rafTaskId = `drag-${componentId}`  // RAF 任务 ID
+    const isDragging = ref(false)
+    let dragState = null
+    let rafTaskId = `drag-${componentId}`
+
+    /**
+     * 获取初始样式的纯对象（去除 Vue 响应式）
+     */
+    const getPlainStyle = () => {
+        const style = initialStyle.value || initialStyle
+        return toRaw(style)
+    }
 
     /**
      * 开始拖拽 - 初始化拖拽状态
      * @param e - 鼠标事件
      */
-    const startDrag = async (e) => {
+    const startDrag = (e) => {
         isDragging.value = true
 
         const startX = e.clientX
         const startY = e.clientY
+        const plainStyle = getPlainStyle()
 
         dragState = {
-            startX,                     // 起始 X 坐标
-            startY,                     // 起始 Y 坐标
-            startTop: Number(initialStyle.top),   // 起始 top 值
-            startLeft: Number(initialStyle.left), // 起始 left 值
-            hasMoved: false,            // 是否已移动
-            startTime: performance.now(),  // 开始时间
-            moveCount: 0               // 移动次数
+            startX,
+            startY,
+            startTop: Number(plainStyle.top ?? 0),
+            startLeft: Number(plainStyle.left ?? 0),
+            hasMoved: false,
+            startTime: performance.now(),
+            moveCount: 0
         }
 
-        await componentStateManager.setActiveComponent(componentId)
-        await componentStateManager.getOrCreateState(componentId, initialStyle)
+        componentStateManager.setActiveComponent(componentId)
+        componentStateManager.getOrCreateState(componentId, plainStyle)
 
         onDragStart?.(e, dragState)
     }
@@ -51,8 +60,10 @@ export async function useDragState(options = {}) {
      * 拖拽移动中 - 使用 RAF 调度更新位置
      * @param e - 鼠标事件
      */
-    const onMove = async (e) => {
-        if (!isDragging.value || !dragState) return
+    const onMove = (e) => {
+        if (!isDragging.value || !dragState) {
+            return
+        }
 
         dragState.moveCount++
 
@@ -63,7 +74,6 @@ export async function useDragState(options = {}) {
 
         componentStateManager.updatePosition(componentId, newPos)
 
-        // 使用 RAF 调度器优化性能
         rafScheduler.schedule(rafTaskId, (timestamp) => {
             onDragMove?.(e, newPos, timestamp, dragState)
             dragState.hasMoved = true
@@ -74,28 +84,27 @@ export async function useDragState(options = {}) {
      * 结束拖拽 - 清理状态并触发回调
      * @param e - 鼠标事件
      */
-    const endDrag = async (e) => {
+    const endDrag = (e) => {
         if (!isDragging.value) return
 
         rafScheduler.cancel(rafTaskId)
 
         if (dragState?.hasMoved) {
-            const finalState = await componentStateManager.getState(componentId)            
+            const finalState = componentStateManager.getState(componentId)
             onDragEnd?.(e, finalState, dragState)
         }
 
         isDragging.value = false
         dragState = null
-        await componentStateManager.removeState(componentId)
+        componentStateManager.removeState(componentId)
     }
 
-    // 组件卸载时清理 RAF 任务
     onUnmounted(() => {
         rafScheduler.cancel(rafTaskId)
     })
 
     return {
-        isDragging: isDragging.value,
+        isDragging,
         startDrag,
         onMove,
         endDrag

@@ -17,6 +17,13 @@ const svgs = [
     'SVGTriangle',
 ]
 
+const gisComponents = [
+    'VMap',
+    'VHeatmap',
+    'VFlowMap',
+    'VAdminMap',
+]
+
 export function registerComponents(app) {
     components.forEach(key => {
         app.component(key, defineAsyncComponent(() => import(`@/custom-component/${key}/Component.vue`)))
@@ -26,5 +33,10 @@ export function registerComponents(app) {
     svgs.forEach(key => {
         app.component(key, defineAsyncComponent(() => import(`@/custom-component/svgs/${key}/Component.vue`)))
         app.component(key + 'Attr', defineAsyncComponent(() => import(`@/custom-component/svgs/${key}/Attr.vue`)))
+    })
+
+    gisComponents.forEach(key => {
+        app.component(key, defineAsyncComponent(() => import(`@/custom-component/gis/${key}/Component.vue`)))
+        app.component(key + 'Attr', defineAsyncComponent(() => import(`@/custom-component/gis/${key}/Attr.vue`)))
     })
 }

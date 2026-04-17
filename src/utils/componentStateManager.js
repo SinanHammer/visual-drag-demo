@@ -17,9 +17,16 @@ class ComponentStateManager {
     getOrCreateState(componentId, initialStyle) {
         if (!this.componentStates.has(componentId)) {
             this.componentStates.set(componentId, {
-                style: { ...initialStyle },
-                isDirty: false,        // 是否已被修改但未同步到 store
-                lastUpdateTime: 0      // 最后更新时间戳
+                style: {
+                    top: initialStyle.top,
+                    left: initialStyle.left,
+                    width: initialStyle.width,
+                    height: initialStyle.height,
+                    rotate: initialStyle.rotate,
+                    opacity: initialStyle.opacity,
+                },
+                isDirty: false,
+                lastUpdateTime: 0
             })
         }
         return this.componentStates.get(componentId)

@@ -1,18 +1,28 @@
-/**
- * 快照管理器 - 管理组件状态的快照
- * 用于记录和恢复组件的部分或全部属性
- */
+import { produceWithPatches, enablePatches, applyPatches } from 'immer'
+
+enablePatches()
+
 class SnapshotManager {
   constructor() {
-    this.snapshots = new Map()  // 快照存储 Map
+    this.snapshots = new Map()
   }
 
-  /**
-   * 创建快照 - 记录组件指定字段的值
-   * @param component - 目标组件
-   * @param changedFields - 要记录的字段数组（如 ['style.top', 'style.left']）
-   * @returns 快照对象或 null
-   */
+  createIncrementalSnapshot(prevState, nextState) {
+    const [_, patches, inversePatches] = produceWithPatches(prevState, draft => {
+      Object.assign(draft, nextState)
+    })
+    return { patches, inversePatches }
+  }
+
+  createSnapshotFromRecipe(state, recipe) {
+    const [nextState, patches, inversePatches] = produceWithPatches(state, recipe)
+    return { nextState, patches, inversePatches }
+  }
+
+  applySnapshot(state, patches) {
+    return applyPatches(state, patches)
+  }
+
   createSnapshot(component, changedFields) {
     if (!component || !changedFields || changedFields.length === 0) {
       return null
@@ -26,12 +36,7 @@ class SnapshotManager {
     return snapshot
   }
 
-  /**
-   * 应用快照 - 将快照数据恢复到组件
-   * @param component - 目标组件
-   * @param snapshot - 快照对象
-   */
-  applySnapshot(component, snapshot) {
+  applyLegacySnapshot(component, snapshot) {
     if (!component || !snapshot) {
       return
     }
@@ -41,12 +46,6 @@ class SnapshotManager {
     })
   }
 
-  /**
-   * 根据路径获取值 - 支持嵌套属性访问（如 'style.left'）
-   * @param obj - 目标对象
-   * @param path - 属性路径
-   * @returns 属性值
-   */
   getValueByPath(obj, path) {
     if (!path) return obj
     
@@ -62,12 +61,6 @@ class SnapshotManager {
     return result
   }
 
-  /**
-   * 根据路径设置值 - 支持嵌套属性访问
-   * @param obj - 目标对象
-   * @param path - 属性路径
-   * @param value - 要设置的值
-   */
   setValueByPath(obj, path, value) {
     if (!path) return
 
@@ -85,11 +78,6 @@ class SnapshotManager {
     current[keys[keys.length - 1]] = value
   }
 
-  /**
-   * 深拷贝数据 - 递归拷贝对象或数组
-   * @param data - 要拷贝的数据
-   * @returns 拷贝后的数据
-   */
   deepCopy(data) {
     if (data === null || data === undefined) {
       return data
@@ -112,9 +100,6 @@ class SnapshotManager {
     return result
   }
 
-  /**
-   * 清空所有快照
-   */
   clear() {
     this.snapshots.clear()
   }

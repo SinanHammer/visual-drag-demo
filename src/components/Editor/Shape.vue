@@ -110,7 +110,9 @@ const {
     onDragMove: (e, newPos, timestamp, dragState) => {
         const shapeEl = document.querySelector(`[data-component-id="${props.element.id}"]`)
         if (shapeEl) {
-            shapeEl.style.transform = `translate(${newPos.left}px, ${newPos.top}px)`
+            const offsetX = e.clientX - dragState.startX
+            const offsetY = e.clientY - dragState.startY
+            shapeEl.style.transform = `translate(${offsetX}px, ${offsetY}px)`
         }
 
         nextTick(() => {
