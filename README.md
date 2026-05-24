@@ -44,6 +44,16 @@ npm run dev
 npm run build
 ```
 
+## 架构文档
+
+完整的项目架构图与说明位于 [`docs/architecture/`](./docs/architecture/) 目录，包含：
+
+- 🖼️ **交互式主图**：[`docs/architecture/index.html`](./docs/architecture/index.html) — 浅色简洁风格，4 Tab 切换查看「模块依赖 / 核心数据流 / 历史记录 / 技术栈」，可在浏览器直接打开。
+- 📄 **Markdown 文档**：[`docs/architecture/ARCHITECTURE.md`](./docs/architecture/ARCHITECTURE.md) — 含 4 张 Mermaid 图，可在 GitHub / IDE 中渲染。
+- 🌄 **概览缩略图**：[`docs/architecture/architecture-thumbnail.png`](./docs/architecture/architecture-thumbnail.png)
+
+![架构概览](./docs/architecture/architecture-thumbnail.png)
+
 ## License
 MIT
 
