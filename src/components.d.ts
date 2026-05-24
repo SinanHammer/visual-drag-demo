@@ -9,6 +9,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AceEditor: typeof import('./components/Editor/AceEditor.vue')['default']
     AIGenerator: typeof import('./components/AIGenerator.vue')['default']
+    AIPreview: typeof import('./components/AIPreview.vue')['default']
     AnimationList: typeof import('./components/AnimationList.vue')['default']
     AnimationSettingModal: typeof import('./components/AnimationSettingModal.vue')['default']
     Area: typeof import('./components/Editor/Area.vue')['default']

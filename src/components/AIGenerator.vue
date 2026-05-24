@@ -70,10 +70,24 @@
                                 v-for="(comp, idx) in previewComponents"
                                 :key="idx"
                                 class="preview-item"
+                                :class="{ invalid: !componentStates[idx]?.isValid }"
                                 :style="getPreviewItemStyle(comp)"
+                                :title="componentStates[idx]?.isValid ? comp.label || comp.component : (componentStates[idx]?.errors || []).join(', ')"
                             >
                                 <span class="preview-label">{{ comp.label || comp.component }}</span>
                             </div>
+                        </div>
+                        <div v-if="hasValidationErrors" class="validation-warning">
+                            <el-alert
+                                type="warning"
+                                :closable="false"
+                                show-icon
+                                title="检测到验证问题"
+                            >
+                                <div v-for="(error, idx) in validationErrors" :key="idx" class="error-item">
+                                    <strong>{{ previewComponents[error.index]?.label }}</strong>: {{ error.errors.join(', ') }}
+                                </div>
+                            </el-alert>
                         </div>
                     </div>
                 </template>
@@ -93,13 +107,29 @@
                     </template>
                     <template v-if="stage === 'preview'">
                         <el-button @click="regenerate">重新生成</el-button>
-                        <el-button type="primary" @click="confirmInsert">
+                        <el-button 
+                            type="primary" 
+                            @click="confirmInsert"
+                            :disabled="hasValidationErrors"
+                            :title="hasValidationErrors ? '请修复验证问题后再添加' : ''"
+                        >
                             确认添加到画布
                         </el-button>
                     </template>
                 </span>
             </template>
         </el-dialog>
+
+        <!-- 详细预览对话框 -->
+        <AIPreview
+            :visible="showDetailedPreview"
+            :components="previewComponents"
+            :canvas="store.canvasStyleData"
+            :component-states="componentStates"
+            :is-confirming="isConfirming"
+            @close="showDetailedPreview = false"
+            @confirm="confirmInsertDetailed"
+        />
     </div>
 </template>
 
@@ -109,6 +139,8 @@ import { ElMessage } from 'element-plus'
 import { useMainStore } from '@/store'
 import generateID from '@/utils/generateID'
 import { validateComponent, validateAndClamp } from '@/schemas/component.schema'
+import { validateComponentsAgainstExisting, validateRequiredFields } from '@/utils/componentValidator'
+import AIPreview from './AIPreview.vue'
 
 const store = useMainStore()
 
@@ -123,6 +155,9 @@ const retryCount = ref(0)
 // 阶段控制: 'input' | 'preview'
 const stage = ref('input')
 const previewComponents = ref([])
+const componentStates = ref([])
+const showDetailedPreview = ref(false)
+const isConfirming = ref(false)
 
 // 预览画布缩放（适配 dialog 宽度）
 const PREVIEW_MAX_WIDTH = 620
@@ -132,6 +167,16 @@ const previewScale = computed(() => {
 })
 const previewCanvasWidth = computed(() => store.canvasStyleData.width * previewScale.value)
 const previewCanvasHeight = computed(() => store.canvasStyleData.height * previewScale.value)
+
+const hasValidationErrors = computed(() => {
+    return componentStates.value.some(state => !state.isValid)
+})
+
+const validationErrors = computed(() => {
+    return componentStates.value
+        .map((state, index) => ({ index, ...state }))
+        .filter(item => item.errors && item.errors.length > 0)
+})
 
 const getPreviewItemStyle = (comp) => {
     const s = previewScale.value
@@ -151,6 +196,7 @@ const openDialog = () => {
     progressStatus.value = undefined
     stage.value = 'input'
     previewComponents.value = []
+    componentStates.value = []
     retryCount.value = 0
 }
 
@@ -158,6 +204,7 @@ const handleCancel = () => {
     if (stage.value === 'preview') {
         stage.value = 'input'
         previewComponents.value = []
+        componentStates.value = []
     } else {
         dialogVisible.value = false
     }
@@ -309,7 +356,7 @@ const generate = async () => {
 
         const rawComponents = await fetchWithRetry(enhancedPrompt)
 
-        progress.value = 80
+        progress.value = 60
         loadingText.value = '正在校验数据...'
 
         const canvas = store.canvasStyleData
@@ -335,12 +382,33 @@ const generate = async () => {
             throw new Error('所有生成的组件均校验失败')
         }
 
+        progress.value = 75
+        loadingText.value = '验证组件配置...'
+
+        // ✨ 验证组件与现有组件的冲突
+        const validationResults = validateComponentsAgainstExisting(
+            validComponents,
+            store.componentData,
+            canvas,
+            20 // minSpacing
+        )
+
+        // 检查是否有无效的组件
+        const invalidComponents = validationResults.filter(r => !r.isValid)
+        if (invalidComponents.length > 0) {
+            console.warn('生成的组件存在验证问题:', invalidComponents)
+            ElMessage.warning(`${invalidComponents.length} 个组件存在问题，已在预览中标记`)
+        }
+
+        // 保存验证结果
+        componentStates.value = validationResults
+
         // 进入预览阶段
         previewComponents.value = validComponents
         stage.value = 'preview'
         progress.value = 100
         progressStatus.value = 'success'
-        loadingText.value = '生成完成，请确认预览'
+        loadingText.value = invalidComponents.length > 0 ? '生成完成，请处理问题' : '生成完成，请确认预览'
 
     } catch (error) {
         console.error('AI 生成失败:', error)
@@ -357,6 +425,7 @@ const generate = async () => {
 const regenerate = () => {
     stage.value = 'input'
     previewComponents.value = []
+    componentStates.value = []
     generate()
 }
 
@@ -372,7 +441,30 @@ const confirmInsert = () => {
 
     ElMessage.success(`已添加 ${previewComponents.value.length} 个组件到画布`)
     previewComponents.value = []
+    componentStates.value = []
     dialogVisible.value = false
+}
+
+const confirmInsertDetailed = async () => {
+    isConfirming.value = true
+    try {
+        previewComponents.value.forEach((component) => {
+            store.addComponent({
+                component,
+                index: store.componentData.length
+            })
+        })
+
+        store.recordSnapshot()
+
+        ElMessage.success(`已添加 ${previewComponents.value.length} 个组件到画布`)
+        previewComponents.value = []
+        componentStates.value = []
+        showDetailedPreview.value = false
+        dialogVisible.value = false
+    } finally {
+        isConfirming.value = false
+    }
 }
 </script>
 
@@ -450,6 +542,21 @@ const confirmInsert = () => {
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
+                transition: all 0.3s ease;
+
+                &.invalid {
+                    background: rgba(245, 108, 108, 0.15);
+                    border-color: rgba(245, 108, 108, 0.5);
+
+                    .preview-label {
+                        color: #f56c6c;
+                    }
+                }
+
+                &:hover {
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                    z-index: 10;
+                }
             }
 
             .preview-label {
@@ -459,7 +566,27 @@ const confirmInsert = () => {
                 word-break: break-all;
                 padding: 2px;
             }
+
+            .validation-warning {
+                margin-top: 12px;
+
+                .error-item {
+                    font-size: 12px;
+                    margin: 4px 0;
+                    color: #606266;
+
+                    strong {
+                        color: #303133;
+                    }
+                }
+            }
         }
     }
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }
 </style>

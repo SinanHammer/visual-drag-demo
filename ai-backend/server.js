@@ -21,7 +21,7 @@ const SYSTEM_PROMPT = `你是一个专业的低代码 GIS 大屏配置生成器�
 ## 输出格式
 严格的 JSON 数组（不要任何其他内容）：
 
-\\\`\\`\\`json
+\`\`\`json
 [
   {
     "component": "VMap",
@@ -47,7 +47,7 @@ const SYSTEM_PROMPT = `你是一个专业的低代码 GIS 大屏配置生成器�
     "id": ""
   }
 ]
-\\\`\\`\\`
+\`\`\`
 
 ## 可用组件类型
 
@@ -117,6 +117,48 @@ const SYSTEM_PROMPT = `你是一个专业的低代码 GIS 大屏配置生成器�
 4. 坐标精度保留 4 位小数
 5. 确保 JSON 格式合法可解析
 6. 每个组件必须包含所有必需字段`
+
+/**
+ * Retry wrapper for API calls with exponential backoff
+ */
+const withRetry = async (fn, maxRetries = 3) => {
+    let lastError
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+            return await fn()
+        } catch (error) {
+            lastError = error
+            if (attempt < maxRetries - 1) {
+                const delay = Math.pow(2, attempt) * 1000
+                console.log(`🔄 AI API 重试 ${attempt + 1}/${maxRetries} 在 ${delay}ms 后:`, error.message)
+                await new Promise(r => setTimeout(r, delay))
+            }
+        }
+    }
+    throw lastError
+}
+
+/**
+ * Check if an error is retryable
+ */
+const isRetryableError = (error) => {
+    const message = error.message.toLowerCase()
+    
+    // Network errors
+    if (message.includes('network')) return true
+    if (message.includes('timeout')) return true
+    if (message.includes('econnreset')) return true
+    if (message.includes('etimedout')) return true
+    if (message.includes('enotfound')) return true
+    if (message.includes('econnrefused')) return true
+    
+    // Temporary server errors
+    if (message.includes('429')) return true // Rate limit
+    if (message.includes('503')) return true // Service unavailable
+    if (message.includes('504')) return true // Gateway timeout
+    
+    return false
+}
 
 async function callAnthropic(prompt) {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
@@ -194,15 +236,16 @@ app.post('/api/generate', async (req, res) => {
             })
         }
 
-        console.log('收到生成请求:', prompt)
-        console.log('使用配置:', {
+        console.log('📝 收到生成请求:', prompt.substring(0, 100) + '...')
+        console.log('⚙️ 使用配置:', {
             provider: config.provider,
             model: config.model,
             baseUrl: config.baseUrl || '(默认)',
         })
 
-        const aiContent = await generateContent(prompt)
-        console.log('AI 响应:', aiContent)
+        // ✨ NEW: Retry wrapper for AI API calls
+        const aiContent = await withRetry(() => generateContent(prompt), 3)
+        console.log('✅ AI 响应:', aiContent.substring(0, 200) + '...')
         
         const jsonMatch = aiContent.match(/\[[\s\S]*\]/)
         if (!jsonMatch) {
@@ -215,7 +258,7 @@ app.post('/api/generate', async (req, res) => {
             throw new Error('生成的配置必须是数组')
         }
 
-        console.log('生成成功，组件数量:', components.length)
+        console.log('✨ 生成成功，组件数量:', components.length)
 
         res.json({ 
             success: true,
@@ -223,7 +266,7 @@ app.post('/api/generate', async (req, res) => {
         })
 
     } catch (error) {
-        console.error('AI 生成失败:', error)
+        console.error('❌ AI 生成失败:', error)
         res.status(500).json({ 
             success: false,
             error: error.message 
