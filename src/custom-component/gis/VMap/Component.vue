@@ -25,6 +25,8 @@ import VChart from 'vue-echarts'
 import { useMainStore } from '@/store'
 import { loadChinaMap } from '@/utils/gis/chinaGeoJSON'
 import { useOnEvent } from '@/custom-component/common/useOnEvent'
+import { CoordinateSystem } from '@/utils/gis/coordinateSystem'
+import eventBus from '@/utils/eventBus'
 
 echarts.use([
   CanvasRenderer,
@@ -52,6 +54,12 @@ const chart = ref(null)
 const mapContainer = ref(null)
 const mapLoaded = ref(false)
 
+// 坐标系工具实例，用于 tooltip 坐标显示
+const coordSystem = new CoordinateSystem({
+  center: props.propValue?.center || [104.195397, 35.86166],
+  zoom: props.propValue?.zoom || 1.2,
+})
+
 useOnEvent(props)
 
 const mapOption = computed(() => {
@@ -75,7 +83,11 @@ const mapOption = computed(() => {
       trigger: 'item',
       formatter: (params) => {
         if (params.seriesType === 'map') {
-          return `${params.name}<br/>值: ${params.value || '-'}`
+          const coord = params.data?.coord
+          const coordStr = coord
+            ? `<br/>坐标: ${coordSystem.formatCoordinate(coord[0], coord[1])}`
+            : ''
+          return `${params.name}<br/>值: ${params.value || '-'}${coordStr}`
         }
         return params.name
       }
@@ -145,11 +157,13 @@ onMounted(async () => {
 })
 
 const handleMapClick = (params) => {
-  if (props.element.events && params.componentType === 'geo') {
-    const clickEvent = props.element.events['onClick']
-    if (clickEvent) {
-      console.log('地图点击:', params.name)
-    }
+  if (params.componentType === 'geo') {
+    // 发送 GIS 事件，供组件联动使用
+    eventBus.emit('gis:region-click', {
+      componentId: props.element.id,
+      regionName: params.name,
+      data: params.data,
+    })
   }
 }
 </script>

@@ -26,6 +26,7 @@ import VChart from 'vue-echarts'
 import { useMainStore } from '@/store'
 import { loadChinaMap, loadProvinceMap } from '@/utils/gis/chinaGeoJSON'
 import { useOnEvent } from '@/custom-component/common/useOnEvent'
+import eventBus from '@/utils/eventBus'
 
 echarts.use([
   CanvasRenderer,
@@ -175,9 +176,7 @@ function getAdCode(regionName) {
 }
 
 const handleMapClick = async (params) => {
-  if (props.element.events && params.componentType === 'series') {
-    console.log('区域点击:', params.name)
-
+  if (params.componentType === 'series') {
     const config = props.propValue || {}
     if (config.level === 'province' && params.name) {
       const adCode = getAdCode(params.name)
@@ -186,15 +185,28 @@ const handleMapClick = async (params) => {
           const geoJson = await loadProvinceMap(adCode)
           if (geoJson) {
             echarts.registerMap('province', geoJson)
-            store.curComponent.propValue.mapName = 'province'
-            store.curComponent.propValue.selectedRegion = params.name
-            store.curComponent.propValue.center = undefined
+            // 通过 recordSnapshot 包裹变更，支持撤销/重做
+            store.recordSnapshot(draft => {
+              const comp = draft.find(c => c.id === props.element.id)
+              if (comp) {
+                comp.propValue.mapName = 'province'
+                comp.propValue.selectedRegion = params.name
+                comp.propValue.center = undefined
+              }
+            }, '下钻省份: ' + params.name)
           }
         } catch (error) {
           console.error('加载省份地图失败:', error)
         }
       }
     }
+
+    // 发送 GIS 事件，供组件联动使用
+    eventBus.emit('gis:region-click', {
+      componentId: props.element.id,
+      regionName: params.name,
+      data: params.data,
+    })
   }
 }
 </script>

@@ -5,6 +5,7 @@
       class="flowmap-chart"
       :option="flowmapOption"
       autoresize
+      @click="handleMapClick"
     />
   </div>
 </template>
@@ -24,6 +25,7 @@ import VChart from 'vue-echarts'
 import { useMainStore } from '@/store'
 import { loadChinaMap } from '@/utils/gis/chinaGeoJSON'
 import { useOnEvent } from '@/custom-component/common/useOnEvent'
+import eventBus from '@/utils/eventBus'
 
 echarts.use([
   CanvasRenderer,
@@ -181,6 +183,25 @@ onMounted(async () => {
     console.error('流向图地图加载失败:', error)
   }
 })
+
+// GIS 点击事件发射
+const handleMapClick = (params) => {
+  if (params.seriesType === 'effectScatter') {
+    eventBus.emit('gis:point-click', {
+      componentId: props.element.id,
+      regionName: params.name,
+      lng: params.value?.[0],
+      lat: params.value?.[1],
+      data: params.data,
+    })
+  } else if (params.seriesType === 'lines') {
+    eventBus.emit('gis:region-click', {
+      componentId: props.element.id,
+      regionName: `${params.data.fromName} → ${params.data.toName}`,
+      data: params.data,
+    })
+  }
+}
 </script>
 
 <style scoped>

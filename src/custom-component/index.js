@@ -22,6 +22,7 @@ const gisComponents = [
     'VHeatmap',
     'VFlowMap',
     'VAdminMap',
+    'VTimeline',
 ]
 
 export function registerComponents(app) {

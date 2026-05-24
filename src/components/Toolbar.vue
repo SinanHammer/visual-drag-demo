@@ -32,6 +32,22 @@
             <el-button :disabled="!curComponent || !curComponent.isLock" @click="unlock">解锁</el-button>
             <el-button @click="preview(true)">截图</el-button>
 
+            <!-- 等间距分布按钮（多选 ≥3 组件时可用） -->
+            <el-button
+                :disabled="areaData.components.length < 3"
+                @click="handleDistributeH"
+                title="水平等间距分布"
+            >
+                水平分布
+            </el-button>
+            <el-button
+                :disabled="areaData.components.length < 3"
+                @click="handleDistributeV"
+                title="垂直等间距分布"
+            >
+                垂直分布
+            </el-button>
+
             <div class="canvas-config">
                 <span>画布大小</span>
                 <input v-model="canvasStyleData.width" />
@@ -102,6 +118,8 @@ import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import eventBus from '@/utils/eventBus'
 import { $ } from '@/utils/utils'
 import changeComponentsSizeWithScale, { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
+import { validateCanvas, validateComponentData } from '@/schemas/component.schema'
+import { distributeHorizontal, distributeVertical } from '@/utils/distribute'
 
 const store = useMainStore()
 const { componentData, canvasStyleData, areaData, curComponent, curComponentIndex, isDarkMode } = storeToRefs(store)
@@ -238,6 +256,19 @@ const preview = (isScreenshotParam) => {
 }
 
 const save = () => {
+    // 保存前进行数据校验
+    const canvasResult = validateCanvas(canvasStyleData.value)
+    if (!canvasResult.valid) {
+        ElMessage.error('画布数据异常: ' + canvasResult.errors[0])
+        return
+    }
+
+    const compResult = validateComponentData(componentData.value, canvasStyleData.value)
+    if (!compResult.valid) {
+        ElMessage.warning('部分组件数据异常: ' + compResult.errors[0])
+        // 仍然允许保存，但给出警告
+    }
+
     localStorage.setItem('canvasData', JSON.stringify(componentData.value))
     localStorage.setItem('canvasStyle', JSON.stringify(canvasStyleData.value))
     ElMessage.success('保存成功')
@@ -267,13 +298,22 @@ const processJSON = () => {
             ElMessage.error('数据格式错误，组件数据必须是一个数组')
             return
         }
-        
+
         if (isExport.value) {
             downloadFileUtil(jsonData.value, 'application/json', 'data.json')
         } else {
-            store.setComponentData(data)
+            // 导入前校验
+            const result = validateComponentData(data, canvasStyleData.value)
+            if (!result.valid) {
+                ElMessage.warning('导入数据存在问题: ' + result.errors[0] + '（已跳过无效组件）')
+                // 过滤掉无效组件
+                const validData = data.filter((_, i) => !result.invalidIndices.includes(i))
+                store.setComponentData(validData)
+            } else {
+                store.setComponentData(data)
+            }
         }
-        
+
         isShowDialog.value = false
     } catch (error) {
         ElMessage.error('数据格式错误，请传入合法的 JSON 格式数据')
@@ -310,6 +350,42 @@ const beforeUpload = (e) => {
     }
 
     return false
+}
+
+// ==================== 等间距分布 ====================
+
+const handleDistributeH = () => {
+    const components = areaData.value.components
+    if (components.length < 3) return
+
+    const updates = distributeHorizontal(components)
+    if (updates.length === 0) return
+
+    store.recordSnapshot(draft => {
+        updates.forEach(({ id, left }) => {
+            const comp = draft.find(c => c.id === id)
+            if (comp) {
+                comp.style.left = left
+            }
+        })
+    }, '水平等间距分布')
+}
+
+const handleDistributeV = () => {
+    const components = areaData.value.components
+    if (components.length < 3) return
+
+    const updates = distributeVertical(components)
+    if (updates.length === 0) return
+
+    store.recordSnapshot(draft => {
+        updates.forEach(({ id, top }) => {
+            const comp = draft.find(c => c.id === id)
+            if (comp) {
+                comp.style.top = top
+            }
+        })
+    }, '垂直等间距分布')
 }
 </script>
 

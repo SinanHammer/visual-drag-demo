@@ -5,12 +5,13 @@
       class="heatmap-chart"
       :option="heatmapOption"
       autoresize
+      @click="handleMapClick"
     />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { HeatmapChart } from 'echarts/charts'
@@ -24,6 +25,7 @@ import VChart from 'vue-echarts'
 import { useMainStore } from '@/store'
 import { loadChinaMap } from '@/utils/gis/chinaGeoJSON'
 import { useOnEvent } from '@/custom-component/common/useOnEvent'
+import eventBus from '@/utils/eventBus'
 
 echarts.use([
   CanvasRenderer,
@@ -135,6 +137,37 @@ onMounted(async () => {
   } catch (error) {
     console.error('热力图地图加载失败:', error)
   }
+})
+
+// GIS 点击事件发射
+const handleMapClick = (params) => {
+  if (params.value) {
+    const [lng, lat, value] = params.value
+    eventBus.emit('gis:point-click', {
+      componentId: props.element.id,
+      lng,
+      lat,
+      value,
+      data: params.data,
+    })
+  }
+}
+
+// 时序动画：监听时间帧变化，切换热力数据
+const onTimeChange = ({ timestamp }) => {
+  const config = props.propValue || {}
+  const frameData = config.timeSeriesData?.[timestamp]
+  if (frameData && chart.value) {
+    chart.value.setOption({
+      series: [{ data: frameData }]
+    })
+  }
+}
+
+eventBus.on('gis:time-change', onTimeChange)
+
+onBeforeUnmount(() => {
+  eventBus.off('gis:time-change', onTimeChange)
 })
 </script>
 

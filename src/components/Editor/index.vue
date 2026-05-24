@@ -15,6 +15,7 @@
 
         <Shape
             v-for="(item, index) in componentData"
+            v-show="!item.isHide"
             :key="item.id"
             :default-style="item.style"
             :style="getShapeStyle(item.style)"

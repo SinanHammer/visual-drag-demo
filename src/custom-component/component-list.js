@@ -8,6 +8,7 @@ export const commonAttr = {
     events: {},
     groupStyle: {},
     isLock: false,
+    isHide: false,
     collapseName: 'style',
     linkage: {
         duration: 0,
@@ -354,6 +355,20 @@ const gisComponents = [
         style: {
             width: 800,
             height: 600,
+        },
+    },
+    {
+        component: 'VTimeline',
+        label: '时间轴',
+        icon: 'shijian',
+        propValue: {
+            title: '时序播放',
+            timestamps: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'],
+            darkMode: true,
+        },
+        style: {
+            width: 600,
+            height: 80,
         },
     },
 ]
