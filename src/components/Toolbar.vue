@@ -1,57 +1,88 @@
 <template>
     <div>
         <div :class="isDarkMode ? 'dark toolbar' : 'toolbar'">
+            <!-- AI 生成 -->
             <AIGenerator />
-            <el-button @click="onAceEditorChange">JSON</el-button>
-            <el-button @click="onImportJSON">导入</el-button>
-            <el-button @click="onExportJSON">导出</el-button>
-            <el-button @click="undo">撤消</el-button>
-            <el-button @click="redo">重做</el-button>
-            <label for="input" class="insert">
-                插入图片
-                <input
-                    id="input"
-                    type="file"
-                    hidden
-                    @change="handleFileChange"
-                />
-            </label>
 
-            <el-button style="margin-left: 10px;" @click="preview(false)">预览</el-button>
-            <el-button @click="save">保存</el-button>
-            <el-button @click="clearCanvas">清空画布</el-button>
-            <el-button :disabled="!areaData.components.length" @click="compose">组合</el-button>
-            <el-button
-                :disabled="!curComponent || curComponent.isLock || curComponent.component != 'Group'"
-                @click="decompose"
-            >
-                拆分
-            </el-button>
+            <span class="toolbar-divider"></span>
 
-            <el-button :disabled="!curComponent || curComponent.isLock" @click="lock">锁定</el-button>
-            <el-button :disabled="!curComponent || !curComponent.isLock" @click="unlock">解锁</el-button>
-            <el-button @click="preview(true)">截图</el-button>
+            <!-- 文件操作组 -->
+            <div class="toolbar-group">
+                <el-button @click="onAceEditorChange" title="查看/编辑 JSON">JSON</el-button>
+                <el-button @click="onImportJSON" title="导入数据">导入</el-button>
+                <el-button @click="onExportJSON" title="导出数据">导出</el-button>
+                <label for="input" class="insert" title="插入图片">
+                    插入图片
+                    <input
+                        id="input"
+                        type="file"
+                        hidden
+                        @change="handleFileChange"
+                    />
+                </label>
+            </div>
 
-            <!-- 等间距分布按钮（多选 ≥3 组件时可用） -->
-            <el-button
-                :disabled="areaData.components.length < 3"
-                @click="handleDistributeH"
-                title="水平等间距分布"
-            >
-                水平分布
-            </el-button>
-            <el-button
-                :disabled="areaData.components.length < 3"
-                @click="handleDistributeV"
-                title="垂直等间距分布"
-            >
-                垂直分布
-            </el-button>
+            <span class="toolbar-divider"></span>
 
+            <!-- 编辑操作组 -->
+            <div class="toolbar-group">
+                <el-button @click="undo" title="撤销 (Ctrl+Z)">撤销</el-button>
+                <el-button @click="redo" title="重做 (Ctrl+Y)">重做</el-button>
+                <el-button @click="clearCanvas" title="清空画布 (Ctrl+E)">清空</el-button>
+            </div>
+
+            <span class="toolbar-divider"></span>
+
+            <!-- 组合/图层操作组 -->
+            <div class="toolbar-group">
+                <el-button :disabled="!areaData.components.length" @click="compose" title="组合 (Ctrl+G)">组合</el-button>
+                <el-button
+                    :disabled="!curComponent || curComponent.isLock || curComponent.component != 'Group'"
+                    @click="decompose"
+                    title="拆分 (Ctrl+B)"
+                >
+                    拆分
+                </el-button>
+                <el-button :disabled="!curComponent || curComponent.isLock" @click="lock" title="锁定 (Ctrl+L)">锁定</el-button>
+                <el-button :disabled="!curComponent || !curComponent.isLock" @click="unlock" title="解锁 (Ctrl+U)">解锁</el-button>
+            </div>
+
+            <span class="toolbar-divider"></span>
+
+            <!-- 对齐/分布组 -->
+            <div class="toolbar-group">
+                <el-button
+                    :disabled="areaData.components.length < 3"
+                    @click="handleDistributeH"
+                    title="水平等间距分布"
+                >
+                    水平分布
+                </el-button>
+                <el-button
+                    :disabled="areaData.components.length < 3"
+                    @click="handleDistributeV"
+                    title="垂直等间距分布"
+                >
+                    垂直分布
+                </el-button>
+            </div>
+
+            <span class="toolbar-divider"></span>
+
+            <!-- 预览/保存组 -->
+            <div class="toolbar-group">
+                <el-button @click="preview(false)" title="预览 (Ctrl+P)">预览</el-button>
+                <el-button type="primary" plain @click="save" title="保存 (Ctrl+S)">保存</el-button>
+                <el-button @click="preview(true)" title="截图导出">截图</el-button>
+            </div>
+
+            <span class="toolbar-divider"></span>
+
+            <!-- 画布设置 -->
             <div class="canvas-config">
-                <span>画布大小</span>
+                <span>画布</span>
                 <input v-model="canvasStyleData.width" />
-                <span>*</span>
+                <span>×</span>
                 <input v-model="canvasStyleData.height" />
             </div>
             <div class="canvas-config">
@@ -391,31 +422,71 @@ const handleDistributeV = () => {
 
 <style lang="scss" scoped>
 .toolbar {
-    padding: 15px 10px;
+    padding: 8px 12px;
     white-space: nowrap;
     overflow-x: auto;
     background: var(--main-bg-color);
-    border-color: var(--ace-bg-color);
     border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+
+    &::-webkit-scrollbar {
+        height: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 2px;
+    }
+
+    .toolbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .toolbar-divider {
+        display: inline-block;
+        width: 1px;
+        height: 20px;
+        background: var(--toolbar-separator-color, #dcdfe6);
+        margin: 0 6px;
+        flex-shrink: 0;
+    }
 
     .canvas-config {
-        display: inline-block;
-        margin-left: 10px;
-        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        margin-left: 4px;
+        font-size: 12px;
         color: var(--text-color);
+        gap: 4px;
 
         input {
-            width: 50px;
-            margin-left: 4px;
+            width: 48px;
             outline: none;
-            padding: 0 5px;
+            padding: 2px 6px;
             border: 1px solid var(--border-color);
+            border-radius: 3px;
             color: #606266;
+            font-size: 12px;
+            text-align: center;
+
+            &:focus {
+                border-color: var(--actived-text-color);
+            }
         }
 
         span {
-            margin-left: 10px;
+            color: #909399;
         }
+    }
+
+    .el-button {
+        padding: 5px 10px;
+        font-size: 12px;
     }
 
     .el-button--small {
@@ -431,37 +502,29 @@ const handleDistributeV = () => {
     }
 
     .insert {
-        display: inline-block;
-        line-height: 1;
+        display: inline-flex;
+        align-items: center;
         white-space: nowrap;
         cursor: pointer;
         border: 1px solid var(--toolbar-border-color);
         color: var(--text-color);
-        appearance: none;
         text-align: center;
         box-sizing: border-box;
         outline: 0;
-        margin: 0;
         transition: .1s;
         font-weight: 500;
-        padding: 9px 15px;
+        padding: 5px 10px;
         font-size: 12px;
         border-radius: 3px;
-        margin-left: 10px;
-    }
-
-    .insert {
         background: var(--main-bg-color);
-        border: 1px solid var(--toolbar-border-color);
-        color: var(--button-text-color);
 
-        &:active {
+        &:hover {
             background: var(--button-active-text-color);
             border-color: var(--actived-bg-color);
             color: var(--main-bg-color);
         }
 
-        &:hover {
+        &:active {
             background: var(--button-active-text-color);
             border-color: var(--actived-bg-color);
             color: var(--main-bg-color);

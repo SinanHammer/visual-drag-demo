@@ -150,7 +150,7 @@ const isShowRight = () => {
     background: var(--main-bg-color);
 
     main {
-        height: calc(100% - 64px);
+        height: calc(100% - 42px);
         position: relative;
         background: var(--secondary-bg-color);
 
@@ -169,7 +169,7 @@ const isShowRight = () => {
         }
 
         .left-btn {
-            margin-left: 200px;
+            margin-left: 220px;
             border-radius: 0 50% 50% 0;
             padding: 9px 4px 9px 2px;
         }
@@ -192,8 +192,9 @@ const isShowRight = () => {
         }
 
         .left {
-            width: 200px;
+            width: 220px;
             left: 0;
+            box-shadow: var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.06));
 
             .real-time-component-list .list:hover {
                 color: var(--text-color);
@@ -218,7 +219,7 @@ const isShowRight = () => {
         }
 
         .center {
-            margin: 0 288px 0 200px;
+            margin: 0 288px 0 220px;
             background: var(--secondary-bg-color);
             height: 100%;
             overflow: auto;

@@ -1,7 +1,10 @@
 <template>
     <div class="attr-container">
-        <p class="title">画布属性</p>
-        <el-form style="padding: 20px;">
+        <p class="title">
+            <span class="title-accent"></span>
+            画布属性
+        </p>
+        <el-form style="padding: 16px 20px;" label-width="72px">
             <el-form-item v-for="(key, index) in Object.keys(options)" :key="index" :label="options[key]">
                 <el-color-picker v-if="isIncludesColor(key)" v-model="canvasStyleData[key]" show-alpha></el-color-picker>
                 <el-input v-else v-model.number="canvasStyleData[key]" type="number" />
@@ -33,14 +36,28 @@ const isIncludesColor = (str) => {
 <style lang="scss">
 .attr-container {
     .title {
-        text-align: center;
-        margin-bottom: 10px;
-        height: 40px;
-        line-height: 40px;
-        border-bottom: 2px solid #e4e7ed;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0;
+        height: 44px;
+        padding: 0 16px;
+        border-bottom: 1px solid #ebeef5;
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
         color: var(--text-color);
+
+        .title-accent {
+            display: inline-block;
+            width: 3px;
+            height: 16px;
+            background: var(--title-accent-color, #409eff);
+            border-radius: 2px;
+        }
+    }
+
+    .el-form-item {
+        margin-bottom: 14px;
     }
 }
 </style>
