@@ -9,6 +9,7 @@ const VALID_COMPONENT_TYPES = [
     'VText', 'VButton', 'Picture', 'RectShape', 'CircleShape',
     'LineShape', 'SVGStar', 'SVGTriangle', 'VTable', 'VChart',
     'Group', 'VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap', 'VTimeline',
+    'VScrollTable', 'VTimer', 'VCarousel', 'VIFrame', 'VVideo',
 ]
 
 /**

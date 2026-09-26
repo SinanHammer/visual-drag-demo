@@ -1,0 +1,71 @@
+{
+  "description": "GIS-05 搭建效率实验的 5 个标准页面定义。每个页面 = 一类大屏任务的标准组件清单；AI 路径与人工路径都以「本页全部组件通过校验并完成布局」为完成判据。",
+  "canvas": { "width": 1200, "height": 740 },
+  "pages": [
+    {
+      "id": "P1-monitoring",
+      "title": "监测总览大屏",
+      "task": "标题 + 实时时钟 + 柱状趋势 + 监测点排行 + 中国地图底图",
+      "components": [
+        { "id": "p1-title", "component": "VText", "label": "标题", "propValue": "环境监测总览", "style": { "width": 300, "height": 40, "left": 450, "top": 24, "rotate": 0 } },
+        { "id": "p1-timer", "component": "VTimer", "label": "时钟", "propValue": { "showDate": true, "showSeconds": true }, "style": { "width": 220, "height": 70, "left": 940, "top": 16, "rotate": 0 } },
+        { "id": "p1-board", "component": "RectShape", "label": "底板", "propValue": "", "style": { "width": 1120, "height": 620, "left": 40, "top": 90, "rotate": 0 } },
+        { "id": "p1-bar", "component": "VChart", "label": "柱状趋势", "propValue": { "templateKey": "bar" }, "style": { "width": 540, "height": 280, "left": 60, "top": 120, "rotate": 0 } },
+        { "id": "p1-table", "component": "VScrollTable", "label": "监测点排行", "propValue": { "columns": [ { "key": "name", "label": "站点" }, { "key": "value", "label": "AQI" } ], "rows": [ { "name": "城东", "value": "72" }, { "name": "城南", "value": "65" }, { "name": "城北", "value": "58" } ], "interval": 2000 }, "style": { "width": 480, "height": 280, "left": 660, "top": 120, "rotate": 0 } },
+        { "id": "p1-map", "component": "VMap", "label": "中国地图", "propValue": "", "style": { "width": 1080, "height": 280, "left": 60, "top": 420, "rotate": 0 } }
+      ]
+    },
+    {
+      "id": "P2-ranking",
+      "title": "销售排行看板",
+      "task": "双底板 + 标题 + 饼图占比 + 仪表盘达成率 + 滚动榜单",
+      "components": [
+        { "id": "p2-board-l", "component": "RectShape", "label": "左底板", "propValue": "", "style": { "width": 560, "height": 620, "left": 40, "top": 60, "rotate": 0 } },
+        { "id": "p2-board-r", "component": "RectShape", "label": "右底板", "propValue": "", "style": { "width": 560, "height": 620, "left": 620, "top": 60, "rotate": 0 } },
+        { "id": "p2-title", "component": "VText", "label": "标题", "propValue": "区域销售排行", "style": { "width": 300, "height": 40, "left": 450, "top": 16, "rotate": 0 } },
+        { "id": "p2-pie", "component": "VChart", "label": "占比饼图", "propValue": { "templateKey": "pie" }, "style": { "width": 520, "height": 300, "left": 60, "top": 120, "rotate": 0 } },
+        { "id": "p2-gauge", "component": "VChart", "label": "达成率仪表盘", "propValue": { "templateKey": "gauge" }, "style": { "width": 520, "height": 300, "left": 640, "top": 120, "rotate": 0 } },
+        { "id": "p2-table", "component": "VScrollTable", "label": "滚动榜单", "propValue": { "columns": [ { "key": "name", "label": "区域" }, { "key": "value", "label": "销售额" } ], "rows": [ { "name": "华东", "value": "1,280w" }, { "name": "华南", "value": "1,050w" }, { "name": "华北", "value": "980w" } ], "interval": 2000 }, "style": { "width": 1080, "height": 220, "left": 60, "top": 440, "rotate": 0 } }
+      ]
+    },
+    {
+      "id": "P3-video",
+      "title": "视频巡检墙",
+      "task": "标题 + 双视频监控位 + 轮播快照 + 外部系统嵌入",
+      "components": [
+        { "id": "p3-title", "component": "VText", "label": "标题", "propValue": "园区视频巡检", "style": { "width": 300, "height": 40, "left": 450, "top": 20, "rotate": 0 } },
+        { "id": "p3-video-1", "component": "VVideo", "label": "东门监控", "propValue": { "src": "", "controls": true, "autoplay": false }, "style": { "width": 560, "height": 300, "left": 40, "top": 90, "rotate": 0 } },
+        { "id": "p3-video-2", "component": "VVideo", "label": "西门监控", "propValue": { "src": "", "controls": true, "autoplay": false }, "style": { "width": 560, "height": 300, "left": 620, "top": 90, "rotate": 0 } },
+        { "id": "p3-carousel", "component": "VCarousel", "label": "抓拍轮播", "propValue": { "images": [], "interval": 3000 }, "style": { "width": 560, "height": 260, "left": 40, "top": 420, "rotate": 0 } },
+        { "id": "p3-iframe", "component": "VIFrame", "label": "告警系统嵌入", "propValue": { "url": "" }, "style": { "width": 560, "height": 260, "left": 620, "top": 420, "rotate": 0 } }
+      ]
+    },
+    {
+      "id": "P4-trend",
+      "title": "指标趋势分析",
+      "task": "标题 + 折线趋势 + 雷达对比 + 明细表格 + 双底板",
+      "components": [
+        { "id": "p4-board-l", "component": "RectShape", "label": "左底板", "propValue": "", "style": { "width": 560, "height": 620, "left": 40, "top": 60, "rotate": 0 } },
+        { "id": "p4-board-r", "component": "RectShape", "label": "右底板", "propValue": "", "style": { "width": 560, "height": 620, "left": 620, "top": 60, "rotate": 0 } },
+        { "id": "p4-title", "component": "VText", "label": "标题", "propValue": "指标趋势分析", "style": { "width": 300, "height": 40, "left": 450, "top": 16, "rotate": 0 } },
+        { "id": "p4-line", "component": "VChart", "label": "折线趋势", "propValue": { "templateKey": "line" }, "style": { "width": 520, "height": 300, "left": 60, "top": 120, "rotate": 0 } },
+        { "id": "p4-radar", "component": "VChart", "label": "雷达对比", "propValue": { "templateKey": "radar" }, "style": { "width": 520, "height": 300, "left": 640, "top": 120, "rotate": 0 } },
+        { "id": "p4-table", "component": "VTable", "label": "明细表", "propValue": "", "style": { "width": 1080, "height": 220, "left": 60, "top": 440, "rotate": 0 } }
+      ]
+    },
+    {
+      "id": "P5-composite",
+      "title": "综合指挥大屏",
+      "task": "地图 + 热力 + 仪表盘 + 滚动列表 + 时钟 + 标题 + 底板",
+      "components": [
+        { "id": "p5-title", "component": "VText", "label": "标题", "propValue": "城市运行综合指挥", "style": { "width": 360, "height": 40, "left": 420, "top": 20, "rotate": 0 } },
+        { "id": "p5-timer", "component": "VTimer", "label": "时钟", "propValue": { "showDate": true, "showSeconds": true }, "style": { "width": 220, "height": 70, "left": 950, "top": 14, "rotate": 0 } },
+        { "id": "p5-board", "component": "RectShape", "label": "底板", "propValue": "", "style": { "width": 1120, "height": 620, "left": 40, "top": 80, "rotate": 0 } },
+        { "id": "p5-map", "component": "VMap", "label": "行政区划地图", "propValue": "", "style": { "width": 640, "height": 400, "left": 60, "top": 110, "rotate": 0 } },
+        { "id": "p5-heatmap", "component": "VHeatmap", "label": "事件热力", "propValue": "", "style": { "width": 640, "height": 180, "left": 60, "top": 520, "rotate": 0 } },
+        { "id": "p5-gauge", "component": "VChart", "label": "负载仪表盘", "propValue": { "templateKey": "gauge" }, "style": { "width": 380, "height": 260, "left": 740, "top": 110, "rotate": 0 } },
+        { "id": "p5-table", "component": "VScrollTable", "label": "事件滚动列表", "propValue": { "columns": [ { "key": "name", "label": "事件" }, { "key": "value", "label": "状态" } ], "rows": [ { "name": "交通拥堵", "value": "处理中" }, { "name": "设备告警", "value": "已派单" } ], "interval": 2000 }, "style": { "width": 380, "height": 320, "left": 740, "top": 390, "rotate": 0 } }
+      ]
+    }
+  ]
+}
