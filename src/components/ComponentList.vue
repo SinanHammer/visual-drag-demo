@@ -36,6 +36,7 @@ import componentList from '@/custom-component/component-list'
 const basicComponents = ['VText', 'VButton', 'Picture', 'VTable', 'VChart']
 const shapeComponents = ['RectShape', 'CircleShape', 'LineShape', 'SVGStar', 'SVGTriangle']
 const gisComponents = ['VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap', 'VTimeline']
+const screenComponents = ['VScrollTable', 'VTimer', 'VCarousel', 'VIFrame', 'VVideo']
 
 function categorize(list) {
     const withIndex = list.map((item, i) => ({ ...item, originalIndex: i }))
@@ -43,6 +44,7 @@ function categorize(list) {
         basic: withIndex.filter(item => basicComponents.includes(item.component)),
         shape: withIndex.filter(item => shapeComponents.includes(item.component)),
         gis: withIndex.filter(item => gisComponents.includes(item.component)),
+        screen: withIndex.filter(item => screenComponents.includes(item.component)),
     }
 }
 
@@ -52,6 +54,7 @@ const componentGroups = reactive([
     { title: '基础组件', items: categorized.basic, collapsed: false },
     { title: '图形组件', items: categorized.shape, collapsed: false },
     { title: 'GIS 组件', items: categorized.gis, collapsed: false },
+    { title: '大屏组件', items: categorized.screen, collapsed: false },
 ])
 
 const toggleGroup = (index) => {
