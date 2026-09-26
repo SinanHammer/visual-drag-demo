@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import { parseAndValidateComponents } from '../src/utils/aiComponentValidation.js'
 
 const app = express()
 
@@ -247,16 +248,7 @@ app.post('/api/generate', async (req, res) => {
         const aiContent = await withRetry(() => generateContent(prompt), 3)
         console.log('✅ AI 响应:', aiContent.substring(0, 200) + '...')
         
-        const jsonMatch = aiContent.match(/\[[\s\S]*\]/)
-        if (!jsonMatch) {
-            throw new Error('AI 响应格式错误，未找到 JSON 数组')
-        }
-
-        const components = JSON.parse(jsonMatch[0])
-
-        if (!Array.isArray(components)) {
-            throw new Error('生成的配置必须是数组')
-        }
+        const components = parseAndValidateComponents(aiContent)
 
         console.log('✨ 生成成功，组件数量:', components.length)
 

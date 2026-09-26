@@ -149,8 +149,9 @@ import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import eventBus from '@/utils/eventBus'
 import { $ } from '@/utils/utils'
 import changeComponentsSizeWithScale, { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
-import { validateCanvas, validateComponentData } from '@/schemas/component.schema'
+import { validateCanvasDocument } from '@/schemas/component.schema'
 import { distributeHorizontal, distributeVertical } from '@/utils/distribute'
+import { parseCanvasDocument, serializeCanvasDocument } from '@/utils/canvasPersistence'
 
 const store = useMainStore()
 const { componentData, canvasStyleData, areaData, curComponent, curComponentIndex, isDarkMode } = storeToRefs(store)
@@ -288,18 +289,29 @@ const preview = (isScreenshotParam) => {
 
 const save = () => {
     // 保存前进行数据校验
-    const canvasResult = validateCanvas(canvasStyleData.value)
-    if (!canvasResult.valid) {
-        ElMessage.error('画布数据异常: ' + canvasResult.errors[0])
+    const document = {
+        version: 1,
+        components: componentData.value,
+        canvasStyle: canvasStyleData.value,
+    }
+    const documentResult = validateCanvasDocument(document)
+    if (documentResult.errors.some((error) => error.includes('画布宽度') || error.includes('画布高度'))) {
+        ElMessage.error('画布数据异常: ' + documentResult.errors[0])
         return
     }
 
-    const compResult = validateComponentData(componentData.value, canvasStyleData.value)
-    if (!compResult.valid) {
-        ElMessage.warning('部分组件数据异常: ' + compResult.errors[0])
+    if (!documentResult.valid) {
+        ElMessage.warning('部分画布数据异常: ' + documentResult.errors[0])
         // 仍然允许保存，但给出警告
     }
 
+    const serializedDocument = serializeCanvasDocument({
+        components: componentData.value,
+        canvasStyle: canvasStyleData.value,
+    })
+    localStorage.setItem('canvasDocument', serializedDocument)
+    // Keep the legacy keys during the migration window so older builds can
+    // still open documents saved by the current build.
     localStorage.setItem('canvasData', JSON.stringify(componentData.value))
     localStorage.setItem('canvasStyle', JSON.stringify(canvasStyleData.value))
     ElMessage.success('保存成功')
@@ -324,17 +336,14 @@ const onImportJSON = () => {
 
 const processJSON = () => {
     try {
-        const data = JSON.parse(jsonData.value)
-        if (!Array.isArray(data)) {
-            ElMessage.error('数据格式错误，组件数据必须是一个数组')
-            return
-        }
+        const document = parseCanvasDocument(jsonData.value)
+        const data = document.components
 
         if (isExport.value) {
             downloadFileUtil(jsonData.value, 'application/json', 'data.json')
         } else {
             // 导入前校验
-            const result = validateComponentData(data, canvasStyleData.value)
+            const result = validateCanvasDocument(document)
             if (!result.valid) {
                 ElMessage.warning('导入数据存在问题: ' + result.errors[0] + '（已跳过无效组件）')
                 // 过滤掉无效组件
@@ -342,6 +351,13 @@ const processJSON = () => {
                 store.setComponentData(validData)
             } else {
                 store.setComponentData(data)
+            }
+
+            if (document.canvasStyle && Object.keys(document.canvasStyle).length > 0) {
+                const canvasResult = validateCanvas(document.canvasStyle)
+                if (canvasResult.valid) {
+                    store.setCanvasStyle(document.canvasStyle)
+                }
             }
         }
 
@@ -354,7 +370,10 @@ const processJSON = () => {
 const onExportJSON = () => {
     isShowDialog.value = true
     isExport.value = true
-    jsonData.value = JSON.stringify(componentData.value, null, 4)
+    jsonData.value = serializeCanvasDocument({
+        components: componentData.value,
+        canvasStyle: canvasStyleData.value,
+    })
 }
 
 const downloadFileUtil = (data, type, fileName = '') => {

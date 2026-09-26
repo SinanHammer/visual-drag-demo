@@ -32,7 +32,7 @@ export function validateComponent(component) {
     if (!component.component || typeof component.component !== 'string') {
         errors.push('缺少组件类型 (component)')
     } else if (!VALID_COMPONENT_TYPES.includes(component.component)) {
-        warnings.push(`未知组件类型: ${component.component}`)
+        errors.push(`未知组件类型: ${component.component}`)
     }
 
     if (!component.label || typeof component.label !== 'string') {
@@ -57,7 +57,7 @@ export function validateComponent(component) {
             errors.push('style.top 必须为数字')
         }
         if (style.rotate !== undefined && (typeof style.rotate !== 'number' || style.rotate < 0 || style.rotate > 360)) {
-            warnings.push('style.rotate 应在 0-360 之间')
+            errors.push('style.rotate 必须在 0-360 之间')
         }
         if (style.opacity !== undefined && (typeof style.opacity !== 'number' || style.opacity < 0 || style.opacity > 1)) {
             warnings.push('style.opacity 应在 0-1 之间')
@@ -157,6 +157,38 @@ export function validateComponentData(components, canvasStyle = null) {
             }
         }
     })
+
+    return { valid: errors.length === 0, errors, warnings, invalidIndices }
+}
+
+/**
+ * Validate the versioned canvas document shared by canvas, persistence and AI
+ * import/export paths.
+ */
+export function validateCanvasDocument(document, expectedVersion = 1) {
+    const errors = []
+    const warnings = []
+    const invalidIndices = []
+
+    if (!document || typeof document !== 'object' || Array.isArray(document)) {
+        return { valid: false, errors: ['画布文档必须是对象'], warnings, invalidIndices }
+    }
+    if (document.version !== expectedVersion) {
+        errors.push(`画布文档版本必须为 ${expectedVersion}`)
+    }
+    if (!Array.isArray(document.components)) {
+        errors.push('画布文档 components 必须为数组')
+    } else {
+        const componentResult = validateComponentData(document.components, document.canvasStyle || null)
+        errors.push(...componentResult.errors)
+        warnings.push(...componentResult.warnings)
+        invalidIndices.push(...componentResult.invalidIndices)
+    }
+    if (document.canvasStyle !== undefined && document.canvasStyle !== null) {
+        const canvasResult = validateCanvas(document.canvasStyle)
+        errors.push(...canvasResult.errors)
+        warnings.push(...canvasResult.warnings)
+    }
 
     return { valid: errors.length === 0, errors, warnings, invalidIndices }
 }

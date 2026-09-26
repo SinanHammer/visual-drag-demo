@@ -1,10 +1,10 @@
 <template>
     <el-dialog
-        v-model="visible"
+        :model-value="visible"
         title="预览生成的组件"
         width="90%"
         class="ai-preview-dialog"
-        @close="emit('close')"
+        @update:model-value="handleVisibleChange"
     >
         <div class="preview-container">
             <!-- Canvas Preview -->
@@ -202,6 +202,12 @@ const truncateText = (text, maxLen) => {
 const handleConfirm = () => {
     if (!hasErrors.value) {
         emit('confirm')
+    }
+}
+
+const handleVisibleChange = (nextVisible) => {
+    if (!nextVisible) {
+        emit('close')
     }
 }
 </script>

@@ -295,8 +295,8 @@ Response: {
 - Check AI provider status
 
 ### Components appear outside canvas
-- This is a known issue (validation not implemented)
-- Temporary fix: Manually adjust position in properties panel
+- The backend now rejects out-of-bounds AI components before insertion and retries invalid model output
+- If generation still fails, inspect the backend validation error and retry with a simpler description
 
 ### Generation takes too long
 - Check network connection

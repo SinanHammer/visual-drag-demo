@@ -6,14 +6,15 @@
 
 ---
 
-## 1. JSON Schema Validation
+## 1. Runtime Component Validation
 
-### Status: ❌ **NOT IMPLEMENTED**
+### Status: ⚠️ **PARTIALLY IMPLEMENTED (CUSTOM RUNTIME PROTOCOL, NOT STANDARD JSON SCHEMA)**
 
 ### Findings:
 
-- **No JSON Schema Files Found**: The project has no `.json` schema definitions (except `iconfont.json` for icons)
-- **No Validation Libraries**: No `ajv`, `json-schema`, or similar validation packages in `package.json`
+- **No Standard JSON Schema Files Found**: The project still has no `.json` schema contract (except `iconfont.json` for icons)
+- **No AJV/json-schema Dependency**: Validation is implemented through project-owned runtime modules rather than a standard JSON Schema library
+- **Custom Runtime Validation Exists**: `src/schemas/component.schema.js` validates component protocol data, while `src/utils/aiComponentValidation.js` adds required-field, bounds, overlap, and spacing checks for AI output
 - **Type Definitions via TypeScript**: The project uses **TypeScript interface-based type definitions** (not JSON Schema):
   - `src/types/canvas.ts` — Canvas structure types
   - `src/types/component.ts` — Component data types  
@@ -54,13 +55,13 @@ export interface CanvasComponent {
 ```
 
 ### Runtime Validation:
-- **Implicit Validation**: Type checking is compile-time only (TypeScript → JavaScript)
-- **No Runtime Checks**: Canvas data and component trees are **not validated** at runtime
-- **Risk**: Invalid data could slip through at runtime, especially with dynamically generated components or API responses
+- **AI output is checked at runtime** before it enters the canvas flow
+- **Scope**: unknown types, malformed component data, required fields, bounds, overlaps, and minimum spacing
+- **Remaining gap**: this is not yet a formal JSON Schema contract and live-provider/browser regression evidence is still pending
 
-### Recommendations:
+### Future Standardization Option:
 ```javascript
-// Could add runtime validation using:
+// If a formal interchange contract becomes necessary, consider:
 // - ajv (JSON Schema)
 // - zod (TypeScript-native)
 // - io-ts (runtime type checking)
@@ -885,7 +886,7 @@ const onDragMove = (e, newPos, timestamp, dragState) => {
 
 | Feature | Status | Implementation | Quality |
 |---------|--------|-----------------|---------|
-| **JSON Schema** | ❌ Not Implemented | None; TypeScript types only | N/A |
+| **Runtime component validation** | ⚠️ Partial | Custom schema + AI semantic validator; not standard JSON Schema | Good baseline |
 | **8-Dir Resize** | ✅ Full | 8 functions + matrix math | Excellent |
 | **Bidirectional Sync** | ✅ Full | v-model + commands | Very Good |
 | **Layer Management** | ⚠️ Partial | Array-based, no UI labels | Good (basic) |
@@ -896,7 +897,7 @@ const onDragMove = (e, newPos, timestamp, dragState) => {
 ## Recommendations for Enhancement
 
 ### Priority 1 (High Impact):
-1. **Add JSON Schema Validation** → Use `zod` or `ajv` for runtime validation
+1. **Consider a formal JSON Schema contract** → Use `zod` or `ajv` only if cross-service schema compatibility becomes necessary
 2. **Add Layer Visibility Toggle** → Eye icons in layer panel
 3. **Add Custom Snap Distance** → User-configurable snap tolerance
 4. **Add Snap-to-Grid** → Optional grid-based snapping

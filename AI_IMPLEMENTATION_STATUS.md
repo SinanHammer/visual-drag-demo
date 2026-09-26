@@ -253,7 +253,7 @@ result.data.forEach((component) => {
 
 ### 4. Component Validation After Generation
 
-**Status**: ⚠️ **CRITICAL GAP - NOT IMPLEMENTED**
+**Status**: ✅ **IMPLEMENTED BASELINE** · ⚠️ **真实模型与浏览器集成仍待验收**
 
 **What Should Happen**:
 - Verify left ≥ 0
@@ -265,50 +265,38 @@ result.data.forEach((component) => {
 - Verify required fields for each component type
 
 **What Actually Happens**:
-- ❌ **NO VALIDATION WHATSOEVER**
-- Components added directly to store without bounds checking
-- No collision detection
-- No required field validation
+- `src/utils/aiComponentValidation.js` parses and normalizes the model output
+- Schema validation rejects unknown component types and malformed component data
+- Required fields, canvas bounds, overlaps, and minimum spacing are checked
+- Invalid output is rejected before it can enter the canvas flow; the backend retry path can request a new result
 
-**Code Gap** (AIGenerator.vue line 174):
+**Current Implementation** (`src/utils/aiComponentValidation.js` and `ai-backend/server.js`):
 ```javascript
-result.data.forEach((component) => {
-    // ... field normalization ...
-    
-    store.addComponent({  // ❌ No validation call
-        component,
-        index: store.componentData.length
-    })
-})
+const components = parseAndValidateComponents(content, { canvas })
 ```
 
 **Risk**: 
-- AI could generate components outside canvas bounds
-- Components could overlap with existing ones
-- Invalid component types could be generated
-- Missing propValue fields could cause rendering errors
+- Remaining risk: live provider responses and browser-level insertion have not been fully regression-tested
+- The custom validator is runtime protocol validation, not a standard JSON Schema/AJV contract
 
 ---
 
 ### 5. Preview Functionality
 
-**Status**: ❌ **NOT IMPLEMENTED FOR AI GENERATION**
+**Status**: ✅ **IMPLEMENTED BASELINE** · ⚠️ **浏览器级视觉回归仍待验收**
 
 **What Exists**:
-- General preview mode for the entire dashboard (Ctrl+P)
-- Located in `src/components/Toolbar.vue` and `src/components/Editor/Preview.vue`
-- Allows full dashboard preview/screenshot
+- `AIGenerator.vue` has a generated-result preview stage before confirmation
+- `AIPreview.vue` presents the generated components and supports confirm/cancel
+- Existing dashboard preview remains available through `Toolbar.vue` and `Editor/Preview.vue`
 
 **What's Missing for AI Generation**:
-- ❌ No preview dialog showing generated components before insertion
-- ❌ No ability to edit generated components before adding
-- ❌ No visual validation of placement
-- ❌ No rejection/modification flow
+- Browser-level visual regression for placement and responsive behavior
+- A richer edit-before-confirm flow, if editing generated properties becomes a requirement
 
 **Current Flow**:
 ```
-User Input → API Call → Components Added Directly to Canvas
-(No intermediate step)
+User Input → API Call → Parse/Validate → Preview Dialog → User Confirms → Add to Canvas
 ```
 
 **Better Flow Should Be**:
@@ -325,7 +313,7 @@ User Input → API Call → Preview Dialog
 
 ### 6. Error Handling & Retry Logic
 
-**Status**: ⚠️ **BASIC - Missing Retry**
+**Status**: ⚠️ **BASELINE IMPLEMENTED - LIVE PROVIDER VERIFICATION PENDING**
 
 **What's Implemented**:
 

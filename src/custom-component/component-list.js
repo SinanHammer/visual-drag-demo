@@ -371,6 +371,81 @@ const gisComponents = [
             height: 80,
         },
     },
+    {
+        component: 'VScrollTable',
+        label: '滚动列表',
+        icon: 'el-icon-document-copy',
+        propValue: {
+            columns: [
+                { key: 'name', label: '名称' },
+                { key: 'value', label: '数值' },
+            ],
+            rows: [
+                { name: '监测点 A', value: '98.2%' },
+                { name: '监测点 B', value: '96.5%' },
+                { name: '监测点 C', value: '95.1%' },
+                { name: '监测点 D', value: '92.7%' },
+                { name: '监测点 E', value: '90.3%' },
+            ],
+            interval: 2000,
+        },
+        style: {
+            width: 360,
+            height: 240,
+        },
+    },
+    {
+        component: 'VTimer',
+        label: '时间器',
+        icon: 'el-icon-timer',
+        propValue: {
+            showDate: true,
+            showSeconds: true,
+        },
+        style: {
+            width: 300,
+            height: 80,
+        },
+    },
+    {
+        component: 'VCarousel',
+        label: '图片轮播',
+        icon: 'el-icon-picture-outline',
+        propValue: {
+            images: [],
+            interval: 3000,
+        },
+        style: {
+            width: 400,
+            height: 240,
+        },
+    },
+    {
+        component: 'VIFrame',
+        label: '页面嵌入',
+        icon: 'el-icon-monitor',
+        propValue: {
+            url: '',
+        },
+        style: {
+            width: 480,
+            height: 300,
+        },
+    },
+    {
+        component: 'VVideo',
+        label: '视频监控',
+        icon: 'el-icon-video-camera',
+        propValue: {
+            src: '',
+            controls: true,
+            autoplay: false,
+        },
+        style: {
+            width: 480,
+            height: 300,
+        },
+    },
 ]
 
 for (let i = 0, len = list.length; i < len; i++) {

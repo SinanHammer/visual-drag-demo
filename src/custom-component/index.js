@@ -10,6 +10,11 @@ const components = [
     'LineShape',
     'VTable',
     'VChart',
+    'VScrollTable',
+    'VTimer',
+    'VCarousel',
+    'VIFrame',
+    'VVideo',
 ]
 
 const svgs = [

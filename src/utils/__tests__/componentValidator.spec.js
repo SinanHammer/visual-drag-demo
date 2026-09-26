@@ -205,6 +205,28 @@ describe('Component Validator', () => {
     })
 
     describe('validateComponent', () => {
+        it('should reject unknown component types', () => {
+            const result = validateComponent({
+                id: 'unknown',
+                component: 'NotARealComponent',
+                label: 'Invalid',
+                style: { left: 0, top: 0, width: 100, height: 100 }
+            })
+            expect(result.isValid).toBe(false)
+            expect(result.errors.some(e => e.includes('未知组件类型'))).toBe(true)
+        })
+
+        it('should reject rotations outside the canvas protocol range', () => {
+            const result = validateComponent({
+                id: 'rotated',
+                component: 'VText',
+                label: 'Invalid rotation',
+                style: { left: 0, top: 0, width: 100, height: 100, rotate: 361 }
+            })
+            expect(result.isValid).toBe(false)
+            expect(result.errors.some(e => e.includes('rotate'))).toBe(true)
+        })
+
         it('should perform comprehensive validation', () => {
             const component = {
                 id: '1',

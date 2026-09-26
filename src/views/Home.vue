@@ -67,6 +67,8 @@ import { deepCopy } from '@/utils/utils'
 import generateID from '@/utils/generateID'
 import { listenGlobalKeyDown } from '@/utils/shortcutKey'
 import { changeComponentSizeWithScale } from '@/utils/changeComponentsSizeWithScale'
+import { parseCanvasDocument } from '@/utils/canvasPersistence'
+import { validateCanvasDocument } from '@/schemas/component.schema'
 
 const store = useMainStore()
 const { componentData, curComponent, isClickComponent, canvasStyleData, editor, rightList, isDarkMode } = storeToRefs(store)
@@ -75,9 +77,31 @@ const activeName = ref('attr')
 const leftList = ref(true)
 
 const restore = () => {
+    const savedDocument = localStorage.getItem('canvasDocument')
+    if (savedDocument) {
+        try {
+            const document = parseCanvasDocument(savedDocument)
+            const documentResult = validateCanvasDocument(document)
+            if (documentResult.valid) {
+                setDefaultcomponentData(document.components)
+                store.setComponentData(document.components)
+            } else {
+                console.warn('保存的画布文档存在问题，已跳过恢复:', documentResult.errors)
+            }
+
+            if (document.canvasStyle && Object.keys(document.canvasStyle).length > 0) {
+                store.setCanvasStyle(document.canvasStyle)
+            }
+            return
+        } catch (error) {
+            console.warn('版本化画布文档恢复失败，尝试旧版存储:', error.message)
+        }
+    }
+
     if (localStorage.getItem('canvasData')) {
-        setDefaultcomponentData(JSON.parse(localStorage.getItem('canvasData')))
-        store.setComponentData(JSON.parse(localStorage.getItem('canvasData')))
+        const legacyData = JSON.parse(localStorage.getItem('canvasData'))
+        setDefaultcomponentData(legacyData)
+        store.setComponentData(legacyData)
     }
 
     if (localStorage.getItem('canvasStyle')) {
