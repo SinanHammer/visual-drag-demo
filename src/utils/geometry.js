@@ -33,10 +33,10 @@ export function getRotatedPointCoordinate(style, center, name) {
     return calculateRotatedPointCoordinate(points[name] || points.rb, center, style.rotate)
 }
 
-export function getCenterPoint(style) {
+export function getCenterPoint(p1, p2) {
     return {
-        x: style.left + style.width / 2,
-        y: style.top + style.height / 2,
+        x: p1.x + ((p2.x - p1.x) / 2),
+        y: p1.y + ((p2.y - p1.y) / 2),
     }
 }
 

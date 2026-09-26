@@ -11,7 +11,11 @@ const close = (actual, expected, epsilon = 1e-9) => {
 }
 
 const style = { left: 10, top: 20, width: 120, height: 80, rotate: 0 }
-const center = getCenterPoint(style)
+// getCenterPoint(p1, p2) 为两点中点；组件中心 = 对角点中点
+const center = getCenterPoint(
+    { x: style.left, y: style.top },
+    { x: style.left + style.width, y: style.top + style.height },
+)
 
 for (let angle = 0; angle <= 360; angle += 15) {
     style.rotate = angle

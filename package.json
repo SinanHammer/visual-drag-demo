@@ -12,6 +12,7 @@
     "test:persistence": "node scripts/persistence-smoke.mjs",
     "test:retry": "node scripts/api-retry-smoke.mjs",
     "test:gis-source": "node scripts/gis-source-smoke.mjs",
+    "test:mouse-delta": "node scripts/geometry-mouse-delta.mjs",
     "inventory:components": "node scripts/component-inventory.mjs",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore"
   },

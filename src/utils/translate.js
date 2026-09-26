@@ -7,7 +7,7 @@ export {
     getRotatedPointCoordinate,
     getCenterPoint,
     mod360,
-} from './geometry'
+} from './geometry.js'
 
 /**
  * 将数值转换为百分比字符串
