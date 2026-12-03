@@ -4,7 +4,12 @@
             <el-collapse-item title="通用样式" name="style">
                 <el-form>
                     <el-form-item v-for="({ key, label }, index) in styleKeys" :key="index" :label="label">
-                        <el-color-picker v-if="isIncludesColor(key)" v-model="curComponent.style[key]" show-alpha @change="handleColorChange(key)"></el-color-picker>
+                        <el-color-picker
+                            v-if="isIncludesColor(key)"
+                            v-model="curComponent.style[key]"
+                            show-alpha
+                            @change="handleColorChange(key)"
+                        ></el-color-picker>
                         <el-select v-else-if="selectKey.includes(key)" v-model="curComponent.style[key]" @change="handleSelectChange(key)">
                             <el-option
                                 v-for="item in optionMap[key]"

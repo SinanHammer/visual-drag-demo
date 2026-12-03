@@ -31,7 +31,7 @@ useOnEvent(props)
 <style lang="scss" scoped>
 .v-iframe {
     height: 100%;
-    background: rgba(8, 34, 63, 0.35);
+    background: rgb(8, 34, 63, 0.35);
 }
 
 .iframe-frame {
@@ -46,7 +46,7 @@ useOnEvent(props)
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: rgba(220, 230, 242, 0.5);
+    color: rgb(220, 230, 242, 0.5);
     font-size: 12px;
 }
 </style>

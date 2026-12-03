@@ -6,10 +6,27 @@
 
 // 有效的组件类型列表
 const VALID_COMPONENT_TYPES = [
-    'VText', 'VButton', 'Picture', 'RectShape', 'CircleShape',
-    'LineShape', 'SVGStar', 'SVGTriangle', 'VTable', 'VChart',
-    'Group', 'VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap', 'VTimeline',
-    'VScrollTable', 'VTimer', 'VCarousel', 'VIFrame', 'VVideo',
+    'VText',
+    'VButton',
+    'Picture',
+    'RectShape',
+    'CircleShape',
+    'LineShape',
+    'SVGStar',
+    'SVGTriangle',
+    'VTable',
+    'VChart',
+    'Group',
+    'VMap',
+    'VHeatmap',
+    'VFlowMap',
+    'VAdminMap',
+    'VTimeline',
+    'VScrollTable',
+    'VTimer',
+    'VCarousel',
+    'VIFrame',
+    'VVideo',
 ]
 
 /**
@@ -207,21 +224,21 @@ export function validateAndClamp(component, canvasStyle) {
     // 确保尺寸不超出画布
     clamped.style.width = Math.min(
         Math.max(clamped.style.width || 100, 20),
-        canvasStyle.width
+        canvasStyle.width,
     )
     clamped.style.height = Math.min(
         Math.max(clamped.style.height || 100, 20),
-        canvasStyle.height
+        canvasStyle.height,
     )
 
     // 确保位置在画布范围内
     clamped.style.left = Math.max(
         0,
-        Math.min(clamped.style.left || 0, canvasStyle.width - clamped.style.width)
+        Math.min(clamped.style.left || 0, canvasStyle.width - clamped.style.width),
     )
     clamped.style.top = Math.max(
         0,
-        Math.min(clamped.style.top || 0, canvasStyle.height - clamped.style.height)
+        Math.min(clamped.style.top || 0, canvasStyle.height - clamped.style.height),
     )
 
     // 确保 rotate 在有效范围

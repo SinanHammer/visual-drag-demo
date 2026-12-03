@@ -46,7 +46,7 @@ const vFocus = {
     mounted(el) {
         // 聚焦元素
         el.querySelector('input').focus()
-    }
+    },
 }
 
 const onDblclick = () => {
@@ -134,7 +134,7 @@ const deleteCol = () => {
     table {
         border-collapse: collapse;
         word-break: break-all;
-        word-wrap: break-word;
+        overflow-wrap: break-word;
         text-align: center;
         font-size: 12px;
 

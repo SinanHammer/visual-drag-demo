@@ -8,9 +8,9 @@
 
             <!-- 文件操作组 -->
             <div class="toolbar-group">
-                <el-button @click="onAceEditorChange" title="查看/编辑 JSON">JSON</el-button>
-                <el-button @click="onImportJSON" title="导入数据">导入</el-button>
-                <el-button @click="onExportJSON" title="导出数据">导出</el-button>
+                <el-button title="查看/编辑 JSON" @click="onAceEditorChange">JSON</el-button>
+                <el-button title="导入数据" @click="onImportJSON">导入</el-button>
+                <el-button title="导出数据" @click="onExportJSON">导出</el-button>
                 <label for="input" class="insert" title="插入图片">
                     插入图片
                     <input
@@ -26,25 +26,25 @@
 
             <!-- 编辑操作组 -->
             <div class="toolbar-group">
-                <el-button @click="undo" title="撤销 (Ctrl+Z)">撤销</el-button>
-                <el-button @click="redo" title="重做 (Ctrl+Y)">重做</el-button>
-                <el-button @click="clearCanvas" title="清空画布 (Ctrl+E)">清空</el-button>
+                <el-button title="撤销 (Ctrl+Z)" @click="undo">撤销</el-button>
+                <el-button title="重做 (Ctrl+Y)" @click="redo">重做</el-button>
+                <el-button title="清空画布 (Ctrl+E)" @click="clearCanvas">清空</el-button>
             </div>
 
             <span class="toolbar-divider"></span>
 
             <!-- 组合/图层操作组 -->
             <div class="toolbar-group">
-                <el-button :disabled="!areaData.components.length" @click="compose" title="组合 (Ctrl+G)">组合</el-button>
+                <el-button :disabled="!areaData.components.length" title="组合 (Ctrl+G)" @click="compose">组合</el-button>
                 <el-button
                     :disabled="!curComponent || curComponent.isLock || curComponent.component != 'Group'"
-                    @click="decompose"
                     title="拆分 (Ctrl+B)"
+                    @click="decompose"
                 >
                     拆分
                 </el-button>
-                <el-button :disabled="!curComponent || curComponent.isLock" @click="lock" title="锁定 (Ctrl+L)">锁定</el-button>
-                <el-button :disabled="!curComponent || !curComponent.isLock" @click="unlock" title="解锁 (Ctrl+U)">解锁</el-button>
+                <el-button :disabled="!curComponent || curComponent.isLock" title="锁定 (Ctrl+L)" @click="lock">锁定</el-button>
+                <el-button :disabled="!curComponent || !curComponent.isLock" title="解锁 (Ctrl+U)" @click="unlock">解锁</el-button>
             </div>
 
             <span class="toolbar-divider"></span>
@@ -53,15 +53,15 @@
             <div class="toolbar-group">
                 <el-button
                     :disabled="areaData.components.length < 3"
-                    @click="handleDistributeH"
                     title="水平等间距分布"
+                    @click="handleDistributeH"
                 >
                     水平分布
                 </el-button>
                 <el-button
                     :disabled="areaData.components.length < 3"
-                    @click="handleDistributeV"
                     title="垂直等间距分布"
+                    @click="handleDistributeV"
                 >
                     垂直分布
                 </el-button>
@@ -71,9 +71,16 @@
 
             <!-- 预览/保存组 -->
             <div class="toolbar-group">
-                <el-button @click="preview(false)" title="预览 (Ctrl+P)">预览</el-button>
-                <el-button type="primary" plain @click="save" title="保存 (Ctrl+S)">保存</el-button>
-                <el-button @click="preview(true)" title="截图导出">截图</el-button>
+                <el-button title="预览 (Ctrl+P)" @click="preview(false)">预览</el-button>
+                <el-button
+                    type="primary"
+                    plain
+                    title="保存 (Ctrl+S)"
+                    @click="save"
+                >
+                    保存
+                </el-button>
+                <el-button title="截图导出" @click="preview(true)">截图</el-button>
             </div>
 
             <span class="toolbar-divider"></span>
@@ -100,11 +107,11 @@
 
         <!-- 预览 -->
         <Preview v-if="isShowPreview" :is-screenshot="isScreenshot" @close="handlePreviewChange" />
-        <AceEditor v-if="isShowAceEditor" @closeEditor="closeEditor" />
+        <AceEditor v-if="isShowAceEditor" @close-editor="closeEditor" />
 
         <el-dialog
-            :title="isExport ? '导出数据' : '导入数据'"
             v-model="isShowDialog"
+            :title="isExport ? '导出数据' : '导入数据'"
             :close-on-press-escape="false"
             :close-on-click-modal="false"
             width="600"
@@ -190,7 +197,7 @@ const handleScaleChange = () => {
     store.setLastScale(scale.value)
     timer.value = setTimeout(() => {
         // 画布比例设一个最小值，不能为 0
-        // eslint-disable-next-line no-bitwise
+         
         scale.value = ~~scale.value || 1
         changeComponentsSizeWithScale(scale.value)
     }, 1000)
@@ -449,7 +456,7 @@ const handleDistributeV = () => {
     display: flex;
     align-items: center;
     gap: 4px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 1px 4px rgb(0, 0, 0, 0.04);
 
     &::-webkit-scrollbar {
         height: 3px;

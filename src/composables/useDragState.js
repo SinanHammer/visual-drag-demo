@@ -14,7 +14,7 @@ export function useDragState(options = {}) {
         onDragMove,
         onDragEnd,
         componentId,
-        initialStyle
+        initialStyle,
     } = options
 
     const isDragging = ref(false)
@@ -47,7 +47,7 @@ export function useDragState(options = {}) {
             startLeft: Number(plainStyle.left ?? 0),
             hasMoved: false,
             startTime: performance.now(),
-            moveCount: 0
+            moveCount: 0,
         }
 
         componentStateManager.setActiveComponent(componentId)
@@ -69,7 +69,7 @@ export function useDragState(options = {}) {
 
         const newPos = {
             top: e.clientY - dragState.startY + dragState.startTop,
-            left: e.clientX - dragState.startX + dragState.startLeft
+            left: e.clientX - dragState.startX + dragState.startLeft,
         }
 
         componentStateManager.updatePosition(componentId, newPos)
@@ -107,6 +107,6 @@ export function useDragState(options = {}) {
         isDragging,
         startDrag,
         onMove,
-        endDrag
+        endDrag,
     }
 }

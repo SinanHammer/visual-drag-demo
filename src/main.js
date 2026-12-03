@@ -20,8 +20,8 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 app.use(ElementPlus, {
-  locale: zhCn,
-  size: 'small',
+    locale: zhCn,
+    size: 'small',
 })
 
 registerComponents(app)

@@ -276,7 +276,7 @@ const gisComponents = [
             visualMax: 100,
             colorRange: ['#50a3ba', '#eac736', '#d94e5d'],
             data: [],
-            regions: []
+            regions: [],
         },
         style: {
             width: 800,
@@ -298,7 +298,7 @@ const gisComponents = [
             visualMin: 0,
             visualMax: 100,
             colorRange: ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026'],
-            data: []
+            data: [],
         },
         style: {
             width: 800,
@@ -323,7 +323,7 @@ const gisComponents = [
             symbolSize: 8,
             pointColor: '#fff',
             points: [],
-            lines: []
+            lines: [],
         },
         style: {
             width: 800,
@@ -350,7 +350,7 @@ const gisComponents = [
             visualMin: 0,
             visualMax: 100,
             colorRange: ['#e0f3db', '#a8ddb5', '#43a2ca', '#0868ac'],
-            data: []
+            data: [],
         },
         style: {
             width: 800,

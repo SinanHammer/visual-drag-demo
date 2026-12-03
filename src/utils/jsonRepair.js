@@ -34,9 +34,9 @@ export const extractAndRepairJSON = (text) => {
                 const extracted = match[0]
                 // Try basic repairs
                 let repaired = extracted
-                    .replace(/,\s*\]/g, ']') // Remove trailing commas in arrays
-                    .replace(/,\s*\}/g, '}') // Remove trailing commas in objects
-                    .replace(/:\s*,/g, ': null,') // Fix missing values
+                .replace(/,\s*\]/g, ']') // Remove trailing commas in arrays
+                .replace(/,\s*\}/g, '}') // Remove trailing commas in objects
+                .replace(/:\s*,/g, ': null,') // Fix missing values
                 
                 return JSON.parse(repaired)
             } catch {
@@ -86,14 +86,20 @@ export const repairCommonErrors = (text) => {
     // This is a simplified approach - use cautiously
     repaired = repaired.replace(/:\s*'([^']*)'/g, ': "$1"')
 
+    // Fix single-quoted property names (e.g. {'name': "x"} -> {"name": "x"})
+    repaired = repaired.replace(/'([^']*)'(\s*:)/g, '"$1"$2')
+
     // Fix unquoted property names
     repaired = repaired.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)/g, '$1"$2"$3')
 
     // Remove trailing commas
     repaired = repaired.replace(/,(\s*[}\]])/g, '$1')
 
-    // Fix missing colons
-    repaired = repaired.replace(/(".*")\s+(".*")/g, '$1: $2')
+    // Fix missing colons between adjacent quoted strings.
+    // Only fires when there is NO colon between the two strings, so valid
+    // pairs like "key": "value" are left untouched (the previous greedy
+    // ".*" version corrupted them into "key": : "value").
+    repaired = repaired.replace(/("[^"\n]*")\s+(?="[^"\n]*")/g, '$1: ')
 
     return repaired
 }
@@ -108,7 +114,7 @@ export const safeJSONParse = (jsonString) => {
         const data = JSON.parse(jsonString)
         return {
             success: true,
-            data
+            data,
         }
     } catch (error) {
         // Provide helpful error position information
@@ -119,7 +125,7 @@ export const safeJSONParse = (jsonString) => {
             success: false,
             error: error.message,
             position,
-            snippet: position ? jsonString.substring(Math.max(0, position - 20), position + 20) : null
+            snippet: position ? jsonString.substring(Math.max(0, position - 20), position + 20) : null,
         }
     }
 }
@@ -132,16 +138,24 @@ export const safeJSONParse = (jsonString) => {
  * @throws {Error} If JSON cannot be extracted
  */
 export const intelligentJSONExtract = (content) => {
+    // 纯 JSON 文本（含空数组 [] 等正则覆盖不到的形态）直接解析，
+    // 让下游语义守卫（如"必须是非空组件数组"）按计划钉住的路径生效。
+    try {
+        return JSON.parse(content)
+    } catch {
+        // Continue with pattern extraction
+    }
+
     // Look for JSON array pattern
-    const arrayMatch = content.match(/\[\s*\{[\s\S]*?\}\s*\]/);
+    const arrayMatch = content.match(/\[\s*\{[\s\S]*?\}\s*,*\s*\]/)
     if (arrayMatch) {
         try {
-            return JSON.parse(arrayMatch[0]);
+            return JSON.parse(arrayMatch[0])
         } catch (e) {
             // Try repair
             try {
-                const repaired = repairCommonErrors(arrayMatch[0]);
-                return JSON.parse(repaired);
+                const repaired = repairCommonErrors(arrayMatch[0])
+                return JSON.parse(repaired)
             } catch (repairError) {
                 // Continue to next strategy
             }
@@ -149,20 +163,20 @@ export const intelligentJSONExtract = (content) => {
     }
 
     // Look for any JSON object
-    const objMatch = content.match(/\{[\s\S]*?\}/);
+    const objMatch = content.match(/\{[\s\S]*?\}/)
     if (objMatch) {
         try {
-            return JSON.parse(objMatch[0]);
+            return JSON.parse(objMatch[0])
         } catch (e) {
             // Try repair
             try {
-                const repaired = repairCommonErrors(objMatch[0]);
-                return JSON.parse(repaired);
+                const repaired = repairCommonErrors(objMatch[0])
+                return JSON.parse(repaired)
             } catch (repairError) {
                 // Continue to next strategy
             }
         }
     }
 
-    throw new Error('No valid JSON found in response');
+    throw new Error('No valid JSON found in response')
 }

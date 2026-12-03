@@ -4,7 +4,7 @@ import {
     validateComponentArray,
     repairCommonErrors,
     safeJSONParse,
-    intelligentJSONExtract
+    intelligentJSONExtract,
 } from '../jsonRepair'
 
 describe('JSON Repair Utilities', () => {
@@ -44,7 +44,7 @@ describe('JSON Repair Utilities', () => {
         it('should pass for valid component array', () => {
             const data = [
                 { component: 'VChart', label: 'Chart 1', style: {} },
-                { component: 'VText', label: 'Title', style: {} }
+                { component: 'VText', label: 'Title', style: {} },
             ]
             const result = validateComponentArray(data)
             expect(result).toEqual(data)
@@ -68,9 +68,9 @@ describe('JSON Repair Utilities', () => {
 
     describe('repairCommonErrors', () => {
         it('should fix single quotes to double quotes', () => {
-            const json = "{'name': 'test'}"
+            const json = '{\'name\': \'test\'}'
             const repaired = repairCommonErrors(json)
-            expect(repaired).not.toContain("'")
+            expect(repaired).not.toContain('\'')
         })
 
         it('should fix unquoted property names', () => {
@@ -107,7 +107,9 @@ describe('JSON Repair Utilities', () => {
             const json = '{"key": "value"'
             const result = safeJSONParse(json)
             expect(result.success).toBe(false)
-            expect(result.position).toBeNull() // position might be null if error message doesn't contain it
+            expect(result.error).toBeDefined()
+            expect(typeof result.position).toBe('number')
+            expect(result.snippet).toContain('value')
         })
     })
 

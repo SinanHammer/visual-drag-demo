@@ -1,4 +1,4 @@
-/* eslint-disable no-lonely-if */
+ 
 import { calculateRotatedPointCoordinate, getCenterPoint } from './geometry.js'
 
 const funcs = {

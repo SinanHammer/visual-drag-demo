@@ -56,7 +56,7 @@ const timeText = computed(() => {
     justify-content: center;
     height: 100%;
     color: #e8f3ff;
-    background: rgba(8, 34, 63, 0.35);
+    background: rgb(8, 34, 63, 0.35);
     font-variant-numeric: tabular-nums;
 }
 

@@ -39,7 +39,7 @@ export const validateComponentBounds = (component, canvas) => {
     return {
         isValid: errors.length === 0,
         errors,
-        componentInfo: { left, top, width, height }
+        componentInfo: { left, top, width, height },
     }
 }
 
@@ -63,9 +63,9 @@ export const checkCollision = (component1, component2) => {
     const right2 = left2 + (c2?.width || 200)
     const bottom2 = top2 + (c2?.height || 150)
     
-    // Check if rectangles overlap
-    // No overlap if: right1 < left2 OR right2 < left1 OR bottom1 < top2 OR bottom2 < top1
-    return !(right1 < left2 || right2 < left1 || bottom1 < top2 || bottom2 < top1)
+    // Check if rectangles overlap (edge-touching does not count as overlap)
+    // No overlap if: right1 <= left2 OR right2 <= left1 OR bottom1 <= top2 OR bottom2 <= top1
+    return !(right1 <= left2 || right2 <= left1 || bottom1 <= top2 || bottom2 <= top1)
 }
 
 /**
@@ -89,28 +89,25 @@ export const checkMinimumSpacing = (component1, component2, minSpacing = 20) => 
     const right2 = left2 + (c2?.width || 200)
     const bottom2 = top2 + (c2?.height || 150)
     
-    // Check horizontal spacing
-    let horizontalGap = Infinity
-    if (right1 <= left2) {
-        horizontalGap = left2 - right1
-    } else if (right2 <= left1) {
-        horizontalGap = left1 - right2
-    } else {
-        horizontalGap = 0 // Overlapping
+    // Measure the actual gap along the axis that separates the two rectangles.
+    // Side-by-side rectangles overlap in their y projection, so a naive
+    // min(horizontalGap, verticalGap) would always yield 0 for them.
+    const xSeparated = right1 <= left2 || right2 <= left1
+    const ySeparated = bottom1 <= top2 || bottom2 <= top1
+
+    let gap = 0
+    if (xSeparated && ySeparated) {
+        gap = Math.min(
+            right1 <= left2 ? left2 - right1 : left1 - right2,
+            bottom1 <= top2 ? top2 - bottom1 : top1 - bottom2,
+        )
+    } else if (xSeparated) {
+        gap = right1 <= left2 ? left2 - right1 : left1 - right2
+    } else if (ySeparated) {
+        gap = bottom1 <= top2 ? top2 - bottom1 : top1 - bottom2
     }
-    
-    // Check vertical spacing
-    let verticalGap = Infinity
-    if (bottom1 <= top2) {
-        verticalGap = top2 - bottom1
-    } else if (bottom2 <= top1) {
-        verticalGap = top1 - bottom2
-    } else {
-        verticalGap = 0 // Overlapping
-    }
-    
-    const minGap = Math.min(horizontalGap, verticalGap)
-    return minGap >= minSpacing
+
+    return gap >= minSpacing
 }
 
 /**
@@ -125,18 +122,18 @@ export const validateComponentsAgainstExisting = (
     newComponents,
     existingComponents,
     canvas,
-    minSpacing = 20
+    minSpacing = 20,
 ) => {
-    const validationResults = []
-    
+    const validationResults = newComponents.map((component, i) => ({
+        index: i,
+        componentId: component.id,
+        isValid: true,
+        errors: [],
+    }))
+
     for (let i = 0; i < newComponents.length; i++) {
         const component = newComponents[i]
-        const result = {
-            index: i,
-            componentId: component.id,
-            isValid: true,
-            errors: []
-        }
+        const result = validationResults[i]
         
         // Check bounds
         const boundsCheck = validateComponentBounds(component, canvas)
@@ -155,22 +152,25 @@ export const validateComponentsAgainstExisting = (
             if (!checkMinimumSpacing(component, existing, minSpacing)) {
                 result.isValid = false
                 result.errors.push(
-                    `Less than ${minSpacing}px spacing from: ${existing.label || existing.component}`
+                    `Less than ${minSpacing}px spacing from: ${existing.label || existing.component}`,
                 )
             }
         }
-        
-        // Check collision with other new components
+
+    }
+
+    // Check collision with other new components (flag both sides of the pair)
+    for (let i = 0; i < newComponents.length; i++) {
         for (let j = i + 1; j < newComponents.length; j++) {
-            if (checkCollision(component, newComponents[j])) {
-                result.isValid = false
-                result.errors.push(`Overlaps with generated component ${j}`)
+            if (checkCollision(newComponents[i], newComponents[j])) {
+                validationResults[i].isValid = false
+                validationResults[i].errors.push(`Overlaps with generated component ${j}`)
+                validationResults[j].isValid = false
+                validationResults[j].errors.push(`Overlaps with generated component ${i}`)
             }
         }
-        
-        validationResults.push(result)
     }
-    
+
     return validationResults
 }
 
@@ -210,13 +210,18 @@ export const validateRequiredFields = (component) => {
     
     return {
         isValid: errors.length === 0,
-        errors
+        errors,
     }
 }
 
 /**
  * Validates all aspects of a component
  * Combines bounds, field, and collision validation
+ *
+ * 注意：此函数当前无生产调用方；AI 生成路径实际使用
+ * src/schemas/component.schema.js 的同名 validateComponent（语义不同：
+ * 该版本查未知组件类型，本版本不查）。阶段二接线时须合并二者。
+ *
  * @param {Object} component - Component to validate
  * @param {Array} existingComponents - Existing components on canvas
  * @param {Object} canvas - Canvas configuration
@@ -227,13 +232,13 @@ export const validateComponent = (
     component,
     existingComponents = [],
     canvas = { width: 1200, height: 740 },
-    minSpacing = 20
+    minSpacing = 20,
 ) => {
     const result = {
         componentId: component.id,
         isValid: true,
         errors: [],
-        warnings: []
+        warnings: [],
     }
     
     // Check required fields
@@ -241,6 +246,13 @@ export const validateComponent = (
     if (!fieldCheck.isValid) {
         result.isValid = false
         result.errors.push(...fieldCheck.errors)
+    }
+
+    // Check rotate range (canvas protocol: rotate must be within [0, 360])
+    const rotate = component.style?.rotate
+    if (rotate !== undefined && (rotate < 0 || rotate > 360)) {
+        result.isValid = false
+        result.errors.push(`rotate ${rotate} 超出画布协议范围 [0, 360]`)
     }
     
     // Check bounds
@@ -260,7 +272,7 @@ export const validateComponent = (
         if (!checkMinimumSpacing(component, existing, minSpacing)) {
             result.isValid = false
             result.errors.push(
-                `Less than ${minSpacing}px spacing from: ${existing.label || existing.component}`
+                `Less than ${minSpacing}px spacing from: ${existing.label || existing.component}`,
             )
         }
     }

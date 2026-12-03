@@ -55,8 +55,8 @@
         </el-form>
 
         <el-dialog
-            title="数据修改"
             v-model="dialogVisible"
+            title="数据修改"
             width="75%"
         >
             <div ref="aceRef" class="ace"></div>

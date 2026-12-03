@@ -93,7 +93,7 @@ const {
     isDragging,
     startDrag: handleDragStart,
     onMove: handleDragMove,
-    endDrag: handleDragEnd
+    endDrag: handleDragEnd,
 } = useDragState({
     componentId: props.element.id,
     initialStyle: props.defaultStyle,
@@ -118,7 +118,7 @@ const {
         nextTick(() => {
             eventBus.emit('move',
                 e.clientY - dragState.startY > 0,
-                e.clientX - dragState.startX > 0
+                e.clientX - dragState.startX > 0,
             )
         })
     },
@@ -143,7 +143,7 @@ const {
         store.recordSnapshot(command)
 
         eventBus.emit('unmove')
-    }
+    },
 })
 
 const handleRotate = (e) => {
@@ -246,7 +246,7 @@ const getCursor = () => {
     pointList.forEach(point => {
         const angle = mod360(initialAngle[point] + rotate)
         const len = angleToCursor.length
-        // eslint-disable-next-line no-constant-condition
+         
         while (true) {
             lastMatchIndex = (lastMatchIndex + 1) % len
             const angleLimit = angleToCursor[lastMatchIndex]
@@ -421,7 +421,6 @@ onMounted(() => {
     will-change: transform;
     contain: layout paint;
     backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
 
     &:hover {
         cursor: move;

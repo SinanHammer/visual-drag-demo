@@ -17,7 +17,7 @@
 
 <script setup>
 import { ref, onBeforeUnmount } from 'vue'
-import request from '@/utils/request'
+import sendRequest from '@/utils/request'
 import { useOnEvent } from '../common/useOnEvent'
 
 const props = defineProps({
@@ -41,7 +41,7 @@ const cancelRequest = ref(null)
 useOnEvent(props)
 
 if (props.request) {
-    cancelRequest.value = request(props.request, props.propValue, 'data')
+    cancelRequest.value = sendRequest(props.request, props.propValue, 'data')
 }
 
 onBeforeUnmount(() => {
@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
     border-collapse: collapse;
     table-layout: fixed;
     word-break: break-all;
-    word-wrap: break-word;
+    overflow-wrap: break-word;
 
     td {
         border: 1px solid #ebeef5;

@@ -57,8 +57,8 @@ export const retryWithBackoff = async (
         maxDelayMs = 10000,
         backoffMultiplier = 2,
         shouldRetry = (error) => true,
-        onRetry = null
-    } = {}
+        onRetry = null,
+    } = {},
 ) => {
     let lastError
 
@@ -81,7 +81,7 @@ export const retryWithBackoff = async (
             // Calculate backoff delay
             const delayMs = Math.min(
                 initialDelayMs * Math.pow(backoffMultiplier, attempt),
-                maxDelayMs
+                maxDelayMs,
             )
 
             // Add jitter to prevent thundering herd
@@ -92,7 +92,7 @@ export const retryWithBackoff = async (
             const attemptNum = attempt + 1
             console.log(
                 `🔄 Retry attempt ${attemptNum}/${maxRetries} after ${Math.round(totalDelayMs)}ms`,
-                `(Reason: ${error.message})`
+                `(Reason: ${error.message})`,
             )
 
             // Invoke callback if provided
@@ -145,8 +145,8 @@ export const fetchWithRetry = async (url, options = {}) => {
             maxRetries,
             initialDelayMs,
             maxDelayMs,
-            shouldRetry: (error) => isRetryableError(error, error.statusCode)
-        }
+            shouldRetry: (error) => isRetryableError(error, error.statusCode),
+        },
     )
 }
 
@@ -162,8 +162,8 @@ export const retryWithFixedDelay = async (
     fn,
     {
         maxRetries = 3,
-        delayMs = 1000
-    } = {}
+        delayMs = 1000,
+    } = {},
 ) => {
     let lastError
 
@@ -193,7 +193,7 @@ export const retryStrategies = {
         maxRetries: 2,
         initialDelayMs: 500,
         maxDelayMs: 2000,
-        backoffMultiplier: 2
+        backoffMultiplier: 2,
     },
 
     // Balanced: moderate retries and delays
@@ -201,7 +201,7 @@ export const retryStrategies = {
         maxRetries: 3,
         initialDelayMs: 1000,
         maxDelayMs: 10000,
-        backoffMultiplier: 2
+        backoffMultiplier: 2,
     },
 
     // Aggressive: many retries, long delays
@@ -209,7 +209,7 @@ export const retryStrategies = {
         maxRetries: 5,
         initialDelayMs: 1000,
         maxDelayMs: 30000,
-        backoffMultiplier: 2.5
+        backoffMultiplier: 2.5,
     },
 
     // Network heavy: optimized for network errors
@@ -218,6 +218,6 @@ export const retryStrategies = {
         initialDelayMs: 2000,
         maxDelayMs: 20000,
         backoffMultiplier: 2,
-        shouldRetry: (error) => isRetryableError(error)
-    }
+        shouldRetry: (error) => isRetryableError(error),
+    },
 }

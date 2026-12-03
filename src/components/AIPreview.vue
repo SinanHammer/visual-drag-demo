@@ -119,24 +119,24 @@ import { computed } from 'vue'
 const props = defineProps({
     visible: {
         type: Boolean,
-        default: false
+        default: false,
     },
     components: {
         type: Array,
-        required: true
+        required: true,
     },
     canvas: {
         type: Object,
-        default: () => ({ width: 1200, height: 740 })
+        default: () => ({ width: 1200, height: 740 }),
     },
     componentStates: {
         type: Array,
-        required: true
+        required: true,
     },
     isConfirming: {
         type: Boolean,
-        default: false
-    }
+        default: false,
+    },
 })
 
 const emit = defineEmits(['close', 'confirm'])
@@ -152,7 +152,7 @@ const canvasStyle = computed(() => ({
         linear-gradient(90deg, transparent 24%, rgba(200, 200, 200, .05) 25%, rgba(200, 200, 200, .05) 26%, transparent 27%, transparent 74%, rgba(200, 200, 200, .05) 75%, rgba(200, 200, 200, .05) 76%, transparent 77%, transparent)
     `,
     backgroundSize: '50px 50px',
-    overflow: 'hidden'
+    overflow: 'hidden',
 }))
 
 const getComponentStyle = (component) => {
@@ -171,7 +171,7 @@ const getComponentStyle = (component) => {
         borderRadius: '4px',
         fontSize: '12px',
         color: '#333',
-        transition: 'all 0.3s ease'
+        transition: 'all 0.3s ease',
     }
 }
 
@@ -185,11 +185,11 @@ const invalidComponentCount = computed(() => {
 
 const errorSummary = computed(() => {
     return props.componentStates
-        ?.map((state, index) => ({
-            index,
-            errors: state.errors || []
-        }))
-        .filter(item => item.errors.length > 0) || []
+    ?.map((state, index) => ({
+        index,
+        errors: state.errors || [],
+    }))
+    .filter(item => item.errors.length > 0) || []
 })
 
 const truncateText = (text, maxLen) => {
@@ -234,7 +234,7 @@ const handleVisibleChange = (nextVisible) => {
     background: #fff;
 
     .section-title {
-        margin: 0 0 12px 0;
+        margin: 0 0 12px;
         font-size: 14px;
         font-weight: 600;
         color: #303133;
@@ -256,26 +256,26 @@ const handleVisibleChange = (nextVisible) => {
 }
 
 .preview-canvas {
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 12px 0 rgb(0, 0, 0, 0.08);
     border-radius: 4px;
 }
 
 .preview-component {
     transition: all 0.3s ease;
-    box-shadow: inset 0 0 0 1px rgba(64, 158, 255, 0.3);
+    box-shadow: inset 0 0 0 1px rgb(64, 158, 255, 0.3);
 
     &:hover {
-        box-shadow: inset 0 0 0 2px #409eff, 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: inset 0 0 0 2px #409eff, 0 2px 8px rgb(0, 0, 0, 0.15);
         z-index: 10;
     }
 
     &.invalid {
         border-color: #f56c6c !important;
-        background-color: rgba(245, 108, 108, 0.1) !important;
+        background-color: rgb(245, 108, 108, 0.1) !important;
         box-shadow: inset 0 0 0 1px #f56c6c;
 
         &:hover {
-            box-shadow: inset 0 0 0 2px #f56c6c, 0 2px 8px rgba(245, 108, 108, 0.3);
+            box-shadow: inset 0 0 0 2px #f56c6c, 0 2px 8px rgb(245, 108, 108, 0.3);
         }
     }
 
@@ -298,7 +298,7 @@ const handleVisibleChange = (nextVisible) => {
     top: 2px;
     right: 2px;
     font-size: 16px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgb(255, 255, 255, 0.9);
     border-radius: 50%;
     width: 20px;
     height: 20px;
@@ -326,7 +326,7 @@ const handleVisibleChange = (nextVisible) => {
     }
 
     &:hover {
-        background: #ffffff;
+        background: #fff;
     }
 }
 
@@ -388,7 +388,7 @@ const handleVisibleChange = (nextVisible) => {
 .component-errors {
     margin: 8px 0;
     padding: 8px;
-    background: rgba(245, 108, 108, 0.05);
+    background: rgb(245, 108, 108, 0.05);
     border-left: 2px solid #f56c6c;
     border-radius: 2px;
 }

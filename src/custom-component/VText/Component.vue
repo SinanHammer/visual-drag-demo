@@ -31,7 +31,7 @@ import { ref, computed, onBeforeUnmount, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useMainStore } from '@/store'
 import { keycodes } from '@/utils/shortcutKey.js'
-import request from '@/utils/request'
+import sendRequest from '@/utils/request'
 import { useOnEvent } from '../common/useOnEvent'
 import eventBus from '@/utils/eventBus'
 
@@ -150,7 +150,7 @@ const selectText = (element) => {
 // 如果要在修改接口属性的同时发请求，需要 watch 一下 request 的属性
 if (props.request) {
     // 第二个参数是要修改数据的父对象，第三个参数是修改数据的 key，第四个数据修改数据的类型
-    cancelRequest.value = request(props.request, props.element, 'propValue', 'string')
+    cancelRequest.value = sendRequest(props.request, props.element, 'propValue', 'string')
 }
 
 eventBus.on('componentClick', onComponentClick)
