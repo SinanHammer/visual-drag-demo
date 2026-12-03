@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
     position: relative;
     height: 100%;
     overflow: hidden;
-    background: rgba(8, 34, 63, 0.35);
+    background: rgb(8, 34, 63, 0.35);
 }
 
 .carousel-img {
@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: rgba(220, 230, 242, 0.5);
+    color: rgb(220, 230, 242, 0.5);
     font-size: 12px;
 }
 
@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgb(255, 255, 255, 0.4);
 
     &.active {
         background: #409eff;

@@ -191,7 +191,7 @@ const setCurComponent = (index) => {
         }
 
         &:hover {
-            background-color: rgba(200, 200, 200, .2);
+            background-color: rgb(200, 200, 200, .2);
 
             .icon-container {
                 display: flex;
@@ -233,7 +233,7 @@ const setCurComponent = (index) => {
                 border-radius: 2px;
 
                 &:hover {
-                    background-color: rgba(0, 0, 0, 0.08);
+                    background-color: rgb(0, 0, 0, 0.08);
                 }
             }
         }

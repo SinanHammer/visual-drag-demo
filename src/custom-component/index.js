@@ -30,19 +30,29 @@ const gisComponents = [
     'VTimeline',
 ]
 
+const modules = import.meta.glob('./**/*.vue')
+
+function register(app, name, path) {
+    const loader = modules[path]
+    if (!loader) {
+        throw new Error(`未找到组件文件：${path}`)
+    }
+    app.component(name, defineAsyncComponent(loader))
+}
+
 export function registerComponents(app) {
     components.forEach(key => {
-        app.component(key, defineAsyncComponent(() => import(`@/custom-component/${key}/Component.vue`)))
-        app.component(key + 'Attr', defineAsyncComponent(() => import(`@/custom-component/${key}/Attr.vue`)))
+        register(app, key, `./${key}/Component.vue`)
+        register(app, key + 'Attr', `./${key}/Attr.vue`)
     })
 
     svgs.forEach(key => {
-        app.component(key, defineAsyncComponent(() => import(`@/custom-component/svgs/${key}/Component.vue`)))
-        app.component(key + 'Attr', defineAsyncComponent(() => import(`@/custom-component/svgs/${key}/Attr.vue`)))
+        register(app, key, `./svgs/${key}/Component.vue`)
+        register(app, key + 'Attr', `./svgs/${key}/Attr.vue`)
     })
 
     gisComponents.forEach(key => {
-        app.component(key, defineAsyncComponent(() => import(`@/custom-component/gis/${key}/Component.vue`)))
-        app.component(key + 'Attr', defineAsyncComponent(() => import(`@/custom-component/gis/${key}/Attr.vue`)))
+        register(app, key, `./gis/${key}/Component.vue`)
+        register(app, key + 'Attr', `./gis/${key}/Attr.vue`)
     })
 }

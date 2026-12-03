@@ -94,14 +94,14 @@ export default function requestWarpper(options, obj, key, responseType = 'object
     if (url && typeof url === 'string' && !/^\d+$/.test(url) || (url && urlRE.test(getURL(url)))) {
         if (!options.series) {
             request(options, responseType)
-                .then(async data => {
-                    if (responseType === 'object' || responseType === 'array') {
-                        obj[key] = JSON.parse(data)
-                    } else {
-                        obj[key] = data
-                    }
-                })
-                .catch(err => ElMessage.error(err?.message || err))
+            .then(async data => {
+                if (responseType === 'object' || responseType === 'array') {
+                    obj[key] = JSON.parse(data)
+                } else {
+                    obj[key] = data
+                }
+            })
+            .catch(err => ElMessage.error(err?.message || err))
         } else {
             timer = setInterval(() => {
                 if (options.requestCount != 0 && options.requestCount <= count) {

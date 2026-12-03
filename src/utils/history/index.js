@@ -5,14 +5,14 @@ export { default as SnapshotManager } from './SnapshotManager'  // 快照管理�
 
 // 导出所有命令类
 export {
-  MoveCommand,
-  ResizeCommand,
-  RotateCommand,
-  AddCommand,
-  DeleteCommand,
-  StyleCommand,
-  LayerCommand,
-  GroupCommand,
-  CompositeCommand,
-  SnapshotCommand,
+    MoveCommand,
+    ResizeCommand,
+    RotateCommand,
+    AddCommand,
+    DeleteCommand,
+    StyleCommand,
+    LayerCommand,
+    GroupCommand,
+    CompositeCommand,
+    SnapshotCommand,
 } from './commands'

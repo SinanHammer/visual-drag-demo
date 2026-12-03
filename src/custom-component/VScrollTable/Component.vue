@@ -8,7 +8,7 @@
                 :style="{ width: col.width || `${100 / columns.length}%` }"
             >{{ col.label }}</span>
         </div>
-        <div class="scroll-body" ref="bodyRef">
+        <div ref="bodyRef" class="scroll-body">
             <div
                 v-for="(row, r) in displayRows"
                 :key="r"
@@ -77,13 +77,13 @@ onBeforeUnmount(() => {
     overflow: hidden;
     font-size: 12px;
     color: #dce6f2;
-    background: rgba(8, 34, 63, 0.55);
+    background: rgb(8, 34, 63, 0.55);
 }
 
 .scroll-header {
     display: flex;
     align-items: center;
-    background: rgba(30, 90, 160, 0.45);
+    background: rgb(30, 90, 160, 0.45);
     font-weight: 600;
 }
 
@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     height: 28px;
-    border-bottom: 1px dashed rgba(120, 170, 220, 0.2);
+    border-bottom: 1px dashed rgb(120, 170, 220, 0.2);
 }
 
 .scroll-cell {

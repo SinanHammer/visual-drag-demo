@@ -226,14 +226,14 @@ app.post('/api/generate', async (req, res) => {
         if (!prompt) {
             return res.status(400).json({ 
                 success: false,
-                error: 'prompt 是必需的' 
+                error: 'prompt 是必需的', 
             })
         }
 
         if (!config.apiKey) {
             return res.status(500).json({
                 success: false,
-                error: '未配置 API Key，请在 .env 文件中设置 AI_API_KEY'
+                error: '未配置 API Key，请在 .env 文件中设置 AI_API_KEY',
             })
         }
 
@@ -254,14 +254,14 @@ app.post('/api/generate', async (req, res) => {
 
         res.json({ 
             success: true,
-            data: components 
+            data: components, 
         })
 
     } catch (error) {
         console.error('❌ AI 生成失败:', error)
         res.status(500).json({ 
             success: false,
-            error: error.message 
+            error: error.message, 
         })
     }
 })
@@ -273,7 +273,7 @@ app.get('/api/health', (req, res) => {
             provider: config.provider,
             model: config.model,
             hasApiKey: !!config.apiKey,
-        }
+        },
     })
 })
 
@@ -290,7 +290,7 @@ app.get('/api/config', (req, res) => {
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
     console.log(`🚀 AI 后端服务运行在 http://localhost:${PORT}`)
-    console.log(`📋 当前配置:`)
+    console.log('📋 当前配置:')
     console.log(`   - Provider: ${config.provider}`)
     console.log(`   - Model: ${config.model}`)
     console.log(`   - API Key: ${config.apiKey ? '已配置' : '未配置'}`)

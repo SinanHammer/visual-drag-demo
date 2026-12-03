@@ -218,7 +218,7 @@ const isShowRight = () => {
         .left {
             width: 220px;
             left: 0;
-            box-shadow: var(--panel-shadow, 0 2px 12px rgba(0, 0, 0, 0.06));
+            box-shadow: var(--panel-shadow, 0 2px 12px rgb(0, 0, 0, 0.06));
 
             .real-time-component-list .list:hover {
                 color: var(--text-color);

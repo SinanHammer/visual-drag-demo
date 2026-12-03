@@ -2,8 +2,8 @@
     <div class="ai-generator">
         <el-button
             type="primary"
-            @click="openDialog"
             size="small"
+            @click="openDialog"
         >
             AI 辅助生成
         </el-button>
@@ -38,8 +38,8 @@
                     <el-form label-width="0">
                         <el-form-item>
                             <el-input
-                                type="textarea"
                                 v-model="userInput"
+                                type="textarea"
                                 :rows="6"
                                 placeholder="请输入你的需求描述..."
                                 @keydown.ctrl.enter="generate"
@@ -99,8 +99,8 @@
                     <template v-if="stage === 'input'">
                         <el-button
                             type="primary"
-                            @click="generate"
                             :loading="loading"
+                            @click="generate"
                         >
                             立即生成
                         </el-button>
@@ -109,9 +109,9 @@
                         <el-button @click="regenerate">重新生成</el-button>
                         <el-button 
                             type="primary" 
-                            @click="confirmInsert"
                             :disabled="hasValidationErrors"
                             :title="hasValidationErrors ? '请修复验证问题后再添加' : ''"
+                            @click="confirmInsert"
                         >
                             确认添加到画布
                         </el-button>
@@ -174,8 +174,8 @@ const hasValidationErrors = computed(() => {
 
 const validationErrors = computed(() => {
     return componentStates.value
-        .map((state, index) => ({ index, ...state }))
-        .filter(item => item.errors && item.errors.length > 0)
+    .map((state, index) => ({ index, ...state }))
+    .filter(item => item.errors && item.errors.length > 0)
 })
 
 const getPreviewItemStyle = (comp) => {
@@ -220,8 +220,8 @@ const buildCanvasContext = () => {
         existingCount: components.length,
         availableSpace: calculateAvailableSpace(components, canvas),
         hasMapComponent: components.some(c =>
-            ['VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap'].includes(c.component)
-        )
+            ['VMap', 'VHeatmap', 'VFlowMap', 'VAdminMap'].includes(c.component),
+        ),
     }
 }
 
@@ -271,7 +271,7 @@ const fetchWithRetry = async (prompt, maxRetries = 2) => {
             const response = await fetch('/api/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt })
+                body: JSON.stringify({ prompt }),
             })
 
             if (!response.ok) {
@@ -330,7 +330,7 @@ const normalizeComponent = (component) => {
     component.style = {
         rotate: 0,
         opacity: 1,
-        ...component.style
+        ...component.style,
     }
 
     return component
@@ -390,7 +390,7 @@ const generate = async () => {
             validComponents,
             store.componentData,
             canvas,
-            20 // minSpacing
+            20, // minSpacing
         )
 
         // 检查是否有无效的组件
@@ -433,7 +433,7 @@ const confirmInsert = () => {
     previewComponents.value.forEach((component) => {
         store.addComponent({
             component,
-            index: store.componentData.length
+            index: store.componentData.length,
         })
     })
 
@@ -451,7 +451,7 @@ const confirmInsertDetailed = async () => {
         previewComponents.value.forEach((component) => {
             store.addComponent({
                 component,
-                index: store.componentData.length
+                index: store.componentData.length,
             })
         })
 
@@ -535,8 +535,8 @@ const confirmInsertDetailed = async () => {
 
             .preview-item {
                 position: absolute;
-                background: rgba(64, 158, 255, 0.15);
-                border: 1px solid rgba(64, 158, 255, 0.5);
+                background: rgb(64, 158, 255, 0.15);
+                border: 1px solid rgb(64, 158, 255, 0.5);
                 border-radius: 3px;
                 display: flex;
                 align-items: center;
@@ -545,8 +545,8 @@ const confirmInsertDetailed = async () => {
                 transition: all 0.3s ease;
 
                 &.invalid {
-                    background: rgba(245, 108, 108, 0.15);
-                    border-color: rgba(245, 108, 108, 0.5);
+                    background: rgb(245, 108, 108, 0.15);
+                    border-color: rgb(245, 108, 108, 0.5);
 
                     .preview-label {
                         color: #f56c6c;
@@ -554,7 +554,7 @@ const confirmInsertDetailed = async () => {
                 }
 
                 &:hover {
-                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                    box-shadow: 0 2px 8px rgb(0, 0, 0, 0.15);
                     z-index: 10;
                 }
             }

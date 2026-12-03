@@ -26,7 +26,7 @@ class ComponentStateManager {
                     opacity: initialStyle.opacity,
                 },
                 isDirty: false,
-                lastUpdateTime: 0
+                lastUpdateTime: 0,
             })
         }
         return this.componentStates.get(componentId)

@@ -7,7 +7,7 @@
                     v-model="imagesText"
                     type="textarea"
                     :rows="5"
-                    placeholder='["https://example.com/a.png", "https://example.com/b.png"]'
+                    placeholder="[&quot;https://example.com/a.png&quot;, &quot;https://example.com/b.png&quot;]"
                 />
             </el-form-item>
             <el-form-item label="切换间隔">

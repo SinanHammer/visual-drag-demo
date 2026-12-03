@@ -11,7 +11,7 @@
             </div>
             <div v-show="!group.collapsed" class="group-items">
                 <div
-                    v-for="(item, index) in group.items"
+                    v-for="item in group.items"
                     :key="item.component"
                     class="component-card"
                     draggable="true"
@@ -124,7 +124,7 @@ const handleDragStart = (e) => {
         user-select: none;
 
         &:hover {
-            background: rgba(0, 0, 0, 0.02);
+            background: rgb(0, 0, 0, 0.02);
         }
 
         .group-title {
@@ -170,7 +170,7 @@ const handleDragStart = (e) => {
 
     &:hover {
         border-color: var(--card-hover-border, #409eff);
-        box-shadow: var(--card-hover-shadow, 0 2px 8px rgba(64, 158, 255, 0.15));
+        box-shadow: var(--card-hover-shadow, 0 2px 8px rgb(64, 158, 255, 0.15));
         background: #fff;
         transform: translateY(-1px);
     }

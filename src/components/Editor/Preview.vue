@@ -1,5 +1,10 @@
 <template>
-    <div ref="container" class="bg" @mousedown.stop @click.stop>
+    <div
+        ref="container"
+        class="bg"
+        @mousedown.stop
+        @click.stop
+    >
         <el-button v-if="!isScreenshot" class="close" @click="close">关闭</el-button>
         <el-button v-else class="close" @click="htmlToImage">确定</el-button>
         <div class="canvas-container">

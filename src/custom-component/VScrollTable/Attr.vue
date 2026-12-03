@@ -7,7 +7,7 @@
                     v-model="columnsText"
                     type="textarea"
                     :rows="4"
-                    placeholder='[{"key":"name","label":"名称"},{"key":"value","label":"数值"}]'
+                    placeholder="[{&quot;key&quot;:&quot;name&quot;,&quot;label&quot;:&quot;名称&quot;},{&quot;key&quot;:&quot;value&quot;,&quot;label&quot;:&quot;数值&quot;}]"
                 />
             </el-form-item>
             <el-form-item label="数据行">
@@ -15,7 +15,7 @@
                     v-model="rowsText"
                     type="textarea"
                     :rows="6"
-                    placeholder='[{"name":"设备 A","value":"98.2%"}]'
+                    placeholder="[{&quot;name&quot;:&quot;设备 A&quot;,&quot;value&quot;:&quot;98.2%&quot;}]"
                 />
             </el-form-item>
             <el-form-item label="滚动间隔">

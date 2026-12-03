@@ -38,7 +38,7 @@ export function useOnEvent(props) {
     // GIS 区域点击联动
     const onGisRegionClick = ({ componentId, regionName }) => {
         const data = linkage?.data?.filter(
-            item => item.id === componentId && item.event === 'gis:region-click'
+            item => item.id === componentId && item.event === 'gis:region-click',
         ) || []
         if (data.length > 0) {
             changeStyle(data)
@@ -47,7 +47,7 @@ export function useOnEvent(props) {
         // 如果配置了数据过滤，通知该组件更新
         if (element.propValue?.filters !== undefined) {
             const filterConfig = linkage?.data?.find(
-                item => item.id === componentId && item.event === 'gis:region-click'
+                item => item.id === componentId && item.event === 'gis:region-click',
             )
             if (filterConfig?.filterKey) {
                 element.propValue.filters = {
@@ -61,7 +61,7 @@ export function useOnEvent(props) {
     // GIS 点位点击联动
     const onGisPointClick = ({ componentId, lng, lat }) => {
         const data = linkage?.data?.filter(
-            item => item.id === componentId && item.event === 'gis:point-click'
+            item => item.id === componentId && item.event === 'gis:point-click',
         ) || []
         if (data.length > 0) {
             changeStyle(data)

@@ -1,40 +1,40 @@
 <template>
-  <div class="v-timeline-container" :class="{ dark: isDark }">
-    <div class="timeline-header">
-      <span class="timeline-title">{{ propValue.title || '时间轴' }}</span>
+    <div class="v-timeline-container" :class="{ dark: isDark }">
+        <div class="timeline-header">
+            <span class="timeline-title">{{ propValue.title || '时间轴' }}</span>
+        </div>
+        <div class="timeline-controls">
+            <button class="ctrl-btn" title="回到起点" @click="skipToStart">
+                ⏮
+            </button>
+            <button class="ctrl-btn play-btn" :title="playing ? '暂停' : '播放'" @click="togglePlay">
+                {{ playing ? '⏸' : '▶' }}
+            </button>
+            <button class="ctrl-btn" title="跳到终点" @click="skipToEnd">
+                ⏭
+            </button>
+            <div class="timeline-slider">
+                <input
+                    v-model.number="currentFrame"
+                    type="range"
+                    :min="0"
+                    :max="maxFrame"
+                    class="slider"
+                    @input="onSliderInput"
+                />
+            </div>
+            <span class="frame-label">{{ currentLabel }}</span>
+            <select v-model.number="interval" class="speed-select" title="播放速度">
+                <option :value="2000">0.5x</option>
+                <option :value="1000">1x</option>
+                <option :value="500">2x</option>
+                <option :value="250">4x</option>
+            </select>
+        </div>
+        <div class="timeline-progress">
+            <div class="progress-bar" :style="{ width: progressPercent + '%' }"></div>
+        </div>
     </div>
-    <div class="timeline-controls">
-      <button class="ctrl-btn" @click="skipToStart" title="回到起点">
-        ⏮
-      </button>
-      <button class="ctrl-btn play-btn" @click="togglePlay" :title="playing ? '暂停' : '播放'">
-        {{ playing ? '⏸' : '▶' }}
-      </button>
-      <button class="ctrl-btn" @click="skipToEnd" title="跳到终点">
-        ⏭
-      </button>
-      <div class="timeline-slider">
-        <input
-          type="range"
-          :min="0"
-          :max="maxFrame"
-          v-model.number="currentFrame"
-          class="slider"
-          @input="onSliderInput"
-        />
-      </div>
-      <span class="frame-label">{{ currentLabel }}</span>
-      <select class="speed-select" v-model.number="interval" title="播放速度">
-        <option :value="2000">0.5x</option>
-        <option :value="1000">1x</option>
-        <option :value="500">2x</option>
-        <option :value="250">4x</option>
-      </select>
-    </div>
-    <div class="timeline-progress">
-      <div class="progress-bar" :style="{ width: progressPercent + '%' }"></div>
-    </div>
-  </div>
 </template>
 
 <script setup>
@@ -43,15 +43,15 @@ import eventBus from '@/utils/eventBus'
 import { useOnEvent } from '@/custom-component/common/useOnEvent'
 
 const props = defineProps({
-  propValue: {
-    type: Object,
-    required: true,
-    default: () => ({})
-  },
-  element: {
-    type: Object,
-    default: () => ({})
-  }
+    propValue: {
+        type: Object,
+        required: true,
+        default: () => ({}),
+    },
+    element: {
+        type: Object,
+        default: () => ({}),
+    },
 })
 
 useOnEvent(props)
@@ -67,81 +67,81 @@ const maxFrame = computed(() => Math.max(0, timestamps.value.length - 1))
 const isDark = computed(() => props.propValue.darkMode !== false)
 
 const currentLabel = computed(() => {
-  if (timestamps.value.length === 0) return '--'
-  return timestamps.value[currentFrame.value] || '--'
+    if (timestamps.value.length === 0) return '--'
+    return timestamps.value[currentFrame.value] || '--'
 })
 
 const progressPercent = computed(() => {
-  if (maxFrame.value === 0) return 0
-  return (currentFrame.value / maxFrame.value) * 100
+    if (maxFrame.value === 0) return 0
+    return (currentFrame.value / maxFrame.value) * 100
 })
 
 // 播放/暂停
 const togglePlay = () => {
-  playing.value = !playing.value
-  if (playing.value) {
-    startPlayback()
-  } else {
-    stopPlayback()
-  }
+    playing.value = !playing.value
+    if (playing.value) {
+        startPlayback()
+    } else {
+        stopPlayback()
+    }
 }
 
 const startPlayback = () => {
-  stopPlayback()
-  timer = setInterval(() => {
-    if (currentFrame.value >= maxFrame.value) {
-      // 循环播放
-      currentFrame.value = 0
-    } else {
-      currentFrame.value++
-    }
-  }, interval.value)
+    stopPlayback()
+    timer = setInterval(() => {
+        if (currentFrame.value >= maxFrame.value) {
+            // 循环播放
+            currentFrame.value = 0
+        } else {
+            currentFrame.value++
+        }
+    }, interval.value)
 }
 
 const stopPlayback = () => {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
+    if (timer) {
+        clearInterval(timer)
+        timer = null
+    }
 }
 
 const skipToStart = () => {
-  currentFrame.value = 0
+    currentFrame.value = 0
 }
 
 const skipToEnd = () => {
-  currentFrame.value = maxFrame.value
+    currentFrame.value = maxFrame.value
 }
 
 const onSliderInput = () => {
-  // 手动拖拽时暂停播放
-  if (playing.value) {
-    stopPlayback()
-    playing.value = false
-  }
+    // 手动拖拽时暂停播放
+    if (playing.value) {
+        stopPlayback()
+        playing.value = false
+    }
 }
 
 // 速度变化时，如果正在播放则重启定时器
 watch(interval, () => {
-  if (playing.value) {
-    startPlayback()
-  }
+    if (playing.value) {
+        startPlayback()
+    }
 })
 
 // 帧变化时广播 gis:time-change 事件
 watch(currentFrame, (frame) => {
-  const timestamp = timestamps.value[frame]
-  if (timestamp !== undefined) {
-    eventBus.emit('gis:time-change', {
-      componentId: props.element.id,
-      timestamp,
-      frame,
-    })
-  }
+    const timestamp = timestamps.value[frame]
+    if (timestamp !== undefined) {
+        eventBus.emit('gis:time-change', {
+            componentId: props.element.id,
+            timestamp,
+            frame,
+        })
+    }
 })
 
 onBeforeUnmount(() => {
-  stopPlayback()
+    stopPlayback()
 })
 </script>
 
@@ -153,9 +153,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   padding: 8px 16px;
-  background: rgba(10, 22, 40, 0.85);
+  background: rgb(10, 22, 40, 0.85);
   border-radius: 6px;
-  border: 1px solid rgba(78, 174, 247, 0.3);
+  border: 1px solid rgb(78, 174, 247, 0.3);
   color: #fff;
   font-size: 12px;
   box-sizing: border-box;
@@ -180,8 +180,8 @@ onBeforeUnmount(() => {
 .ctrl-btn {
   width: 28px;
   height: 28px;
-  border: 1px solid rgba(78, 174, 247, 0.5);
-  background: rgba(78, 174, 247, 0.1);
+  border: 1px solid rgb(78, 174, 247, 0.5);
+  background: rgb(78, 174, 247, 0.1);
   color: #fff;
   border-radius: 4px;
   cursor: pointer;
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 }
 
 .ctrl-btn:hover {
-  background: rgba(78, 174, 247, 0.3);
+  background: rgb(78, 174, 247, 0.3);
 }
 
 .play-btn {
@@ -209,15 +209,15 @@ onBeforeUnmount(() => {
 .slider {
   width: 100%;
   height: 4px;
-  -webkit-appearance: none;
-  background: rgba(78, 174, 247, 0.2);
+  appearance: none;
+  background: rgb(78, 174, 247, 0.2);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
 }
 
 .slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
+  appearance: none;
   width: 12px;
   height: 12px;
   background: #4eaef7;
@@ -233,8 +233,8 @@ onBeforeUnmount(() => {
 }
 
 .speed-select {
-  background: rgba(78, 174, 247, 0.1);
-  border: 1px solid rgba(78, 174, 247, 0.5);
+  background: rgb(78, 174, 247, 0.1);
+  border: 1px solid rgb(78, 174, 247, 0.5);
   color: #fff;
   border-radius: 4px;
   padding: 2px 6px;
@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
 
 .timeline-progress {
   height: 3px;
-  background: rgba(78, 174, 247, 0.15);
+  background: rgb(78, 174, 247, 0.15);
   border-radius: 2px;
   margin-top: 6px;
   overflow: hidden;

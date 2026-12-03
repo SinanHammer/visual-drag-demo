@@ -173,7 +173,7 @@ export const useMainStore = defineStore('main', () => {
         undoStack.value.push({
             command,
             description: command.description,
-            timestamp: Date.now()
+            timestamp: Date.now(),
         })
         redoStack.value = []
         trimStack()
@@ -190,7 +190,7 @@ export const useMainStore = defineStore('main', () => {
             const command = new SnapshotCommand({
                 patches,
                 inversePatches,
-                description
+                description,
             })
             executeCommand(command)
         }
@@ -210,7 +210,7 @@ export const useMainStore = defineStore('main', () => {
             } else {
                 setCurComponent({ 
                     component: currentComponent, 
-                    index: componentData.value.indexOf(currentComponent) 
+                    index: componentData.value.indexOf(currentComponent), 
                 })
             }
         }
@@ -228,7 +228,7 @@ export const useMainStore = defineStore('main', () => {
             if (currentComponent) {
                 setCurComponent({ 
                     component: currentComponent, 
-                    index: componentData.value.indexOf(currentComponent) 
+                    index: componentData.value.indexOf(currentComponent), 
                 })
             }
         }
@@ -243,7 +243,7 @@ export const useMainStore = defineStore('main', () => {
         undoCount: undoStack.value.length,
         redoCount: redoStack.value.length,
         canUndo: canUndo.value,
-        canRedo: canRedo.value
+        canRedo: canRedo.value,
     })
 
     // ==================== 组件操作方法（带快照记录） ====================
@@ -441,7 +441,7 @@ export const useMainStore = defineStore('main', () => {
         const { command, nextState } = await ComposeCommand.create(
             componentData.value,
             areaData.value.components,
-            groupComponent
+            groupComponent,
         )
         componentData.value = nextState
         executeCommand(command)
@@ -462,7 +462,7 @@ export const useMainStore = defineStore('main', () => {
         const { BatchDeleteCommand } = await import('@/utils/history')
         const { command, nextState } = BatchDeleteCommand.create(
             componentData.value,
-            idsToDelete
+            idsToDelete,
         )
         componentData.value = nextState
         executeCommand(command)
@@ -486,7 +486,7 @@ export const useMainStore = defineStore('main', () => {
         const { command, nextState } = DecomposeCommand.create(
             componentData.value,
             groupId,
-            newComponents
+            newComponents,
         )
         componentData.value = nextState
         executeCommand(command)

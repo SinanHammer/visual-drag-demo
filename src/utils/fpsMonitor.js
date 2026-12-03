@@ -28,8 +28,8 @@ const measureFPS = () => {
         console.log(
             `%c[FPS Monitor] Current: ${fps}fps | Avg: ${avgFPS}fps | Min: ${minFPS}fps | Max: ${maxFPS}fps`,
             fps >= 50 ? 'color: green; font-weight: bold;' :
-            fps >= 30 ? 'color: orange; font-weight: bold;' :
-            'color: red; font-weight: bold;'
+                fps >= 30 ? 'color: orange; font-weight: bold;' :
+                    'color: red; font-weight: bold;',
         )
 
         frameCount = 0
@@ -68,6 +68,6 @@ export function getFPSStats() {
         average: Math.round(fpsHistory.reduce((a, b) => a + b, 0) / fpsHistory.length),  // 平均 FPS
         min: Math.min(...fpsHistory),                  // 最低 FPS
         max: Math.max(...fpsHistory),                 // 最高 FPS
-        samples: fpsHistory.length                    // 样本数量
+        samples: fpsHistory.length,                    // 样本数量
     }
 }

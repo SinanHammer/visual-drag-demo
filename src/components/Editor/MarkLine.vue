@@ -192,7 +192,7 @@ const chooseTheTureLine = (needToShow, isDownward, isRightward) => {
             lineStatus.yl = true
         }
     } else {
-        // eslint-disable-next-line no-lonely-if
+         
         if (needToShow.includes('yl')) {
             lineStatus.yl = true
         } else if (needToShow.includes('yc')) {
@@ -211,7 +211,7 @@ const chooseTheTureLine = (needToShow, isDownward, isRightward) => {
             lineStatus.xt = true
         }
     } else {
-        // eslint-disable-next-line no-lonely-if
+         
         if (needToShow.includes('xt')) {
             lineStatus.xt = true
         } else if (needToShow.includes('xc')) {

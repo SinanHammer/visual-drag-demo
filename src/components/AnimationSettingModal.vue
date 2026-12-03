@@ -1,7 +1,7 @@
 <template>
     <el-dialog
-        :title="`${config.label} 动画配置`"
         v-model="centerDialogVisible"
+        :title="`${config.label} 动画配置`"
         width="30%"
         center
         @close="handleCloseModal"

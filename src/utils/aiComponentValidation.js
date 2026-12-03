@@ -31,7 +31,7 @@ export function parseAndValidateComponents(content, options = {}) {
         return required.isValid ? [] : required.errors.map((error) => `组件[${index}] ${error}`)
     })
     const geometryErrors = validateComponentsAgainstExisting(components, [], canvas, 20)
-        .flatMap((item) => item.isValid ? [] : item.errors.map((error) => `组件[${item.index}] ${error}`))
+    .flatMap((item) => item.isValid ? [] : item.errors.map((error) => `组件[${item.index}] ${error}`))
     const allErrors = [...semanticErrors, ...geometryErrors]
     if (allErrors.length > 0) {
         throw new Error(`生成组件语义校验失败: ${allErrors.join('; ')}`)
