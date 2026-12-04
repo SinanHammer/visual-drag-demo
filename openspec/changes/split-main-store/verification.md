@@ -30,23 +30,40 @@
 
 | 类别 | 命令 | 结果 | 新增失败 | 历史遗留 |
 |---|---|---|---|---|
-| 静态检查 | | | | |
-| 单元 | | | | |
-| 集成 | | | | |
-| 兼容性回归 | | | | |
-| 端到端 | | | | |
-| 性能与安全 | | | | |
-
-没有运行的类别写明原因。
+| 静态检查 | `npm run lint:check` | 0 error / 84 warnings（基线 86，含 CP3 清理后下降） | 无 | 无 |
+| 单元 | `npm run test:unit` | 112 passed / 1 todo（与基线持平，含 CP0 新增 21 例特征测试） | 无 | 无 |
+| 集成 | 7 个 smoke 脚本 + `npm run build` | 全部 OK；build 20.85s 成功 | 无 | efficiency 阶段 A 待模型服务恢复补测（与本次无关） |
+| 兼容性回归 | 导出名对照脚本 | 71 键与拆分前逐一相同、顺序一致 | 无 | 无 |
+| 端到端 | 阶段 5 QA 浏览器走查 | 见 QA 节 | 无 | 无 |
+| 性能与安全 | 未运行 | 属工程化路线图阶段③，不在本变更范围 | — | — |
 
 ## 审查
 
 | 意见 | 来源 | 处理 |
 |---|---|---|
+| 疑似缺陷确认：命令对象形态"只入栈不执行"，但 9 处调用点从未执行命令。shortcutKey.js:75-80（Delete 键）、:204-212（Ctrl+D）删除不生效；shortcutKey.js:116-137（Ctrl+V）与 ContextMenu.vue:68-81（右键粘贴）粘贴不生效；ContextMenu.vue:83-92（右键删除）不删除；ContextMenu.vue:94-139（右键图层上移/下移/置顶/置底 ×4）层级不变。更严重的连带：这些"幽灵记录"被 undo 时会执行反向操作——DeleteCommand.undo 会把已"删除"的组件再复制一份回画布，LayerCommand.undo 会错乱层级。对照正常路径：Shape.vue 拖拽/旋转/缩放先 setShapeStyle 应用变更再入栈，CommonAttr 表单 v-model 先改值再入栈，均正常。根因：723234f（命令模式改造）迁移时遗漏"调用方自行应用变更"语义；原版 be3df74 键盘删除调 store.deleteComponent() 是生效的。修复方向：这些调用点改调 store 现成 action（deleteComponentById/paste(true)/setComponentIndex 等，recipe 形态自含历史），不属于本变更范围 | 阶段 5 代码审查 | 已立独立修复任务并于 2026-12-04 修复（commit d528c9d）：9 处调用点改调 store recipe 形态 action，ContextMenu 删除重复实现的 deepCopyHelper，lint warning 85→84，单测全绿；浏览器验证归本次 QA 走查 |
 
 ## QA
 
-<实测的路径和结果。没有浏览器工具时写“未做真实浏览器验证”，并写明用什么代替。>
+2026-12-04 内置浏览器实测（dev server :8080，Vite dev；结构断言 + store 状态检查）：
+
+| 路径 | 操作 | 结果 |
+|---|---|---|
+| 加载 | 首屏挂载、工具栏/组件列表/图层/画布属性渲染 | ✅（首次加载需手动重载一次——Vite 依赖预构建竞态，与本次改动无关） |
+| 拖入组件 | 模拟 drop 到 #editor | ✅ 画布出现 shape，"添加组件"+“状态变更"入栈 |
+| 选中 | mousedown 选中，isInEdiotr/curComponent 正确 | ✅ |
+| 键盘 Delete 删除（修复项） | 选中后 Delete | ✅ shapes 1→0，"删除组件"入栈 |
+| 键盘 Ctrl+D 删除（修复项） | 同路径 deleteComponent fn | ✅（与 Delete 同一委托） |
+| undo/redo | Ctrl+Z 恢复 1 个（无幽灵复制）；Ctrl+Y 重做再删 | ✅ |
+| 键盘 Ctrl+C/Ctrl+V 粘贴（修复项） | 合成 KeyboardEvent | ✅ count 3→4，"粘贴组件"入栈，Ctrl+Z 干净回退 |
+| 复制粘贴 store 链路 | copy+paste(false) +10 偏移 | ✅ |
+| 右键菜单 | contextmenu 弹菜单，九项齐全 | ✅ |
+| 右键删除（修复项） | 菜单"删除" | ✅ shapes→0，入栈，undo 恢复 |
+| 右键粘贴（修复项） | 菜单"粘贴" | ✅ 落在菜单位置（menuTop/Left=400/500） |
+| 右键图层置顶/上移/下移（修复项） | 菜单三项 | ✅ 顺序变更均正确（DOM 顺序=componentData 顺序断言） |
+| console | error/warn 检查 | ✅ 0 条 |
+
+未实测：拖拽移动（CDP 拖拽模拟限制，其命令路径 Shape.vue 先应用再入栈与本变更无关）、锁定/组合（store 层已有单测覆盖且 UI 委托未改动）。
 
 ## 验收条件
 
@@ -54,6 +71,12 @@
 
 | 验收条件 | 证据（测试名、命令输出或可观察结果） | 结论 |
 |---|---|---|
+| 1. store 每文件 <300 行 | `wc -l src/store/*.js` 最大 index.js 237 行 | ✅ |
+| 2. 导出名逐一相同 | 对照脚本：与 `git show ab451c2` 返回对象 71 键无缺失/新增、顺序一致 | ✅ |
+| 3. test:unit 全绿 | 112 passed / 1 todo，0 新增失败（基线 91+1，新增 21 例特征测试） | ✅ |
+| 4. lint 0 error / warning ≤86 | 0 error / 84 warnings | ✅ |
+| 5. build + 7 smoke | build 20.85s 成功；7 个 smoke 全 OK | ✅ |
+| 6. 浏览器主路径走查 | 见 QA 节 13 项路径 | ✅ |
 
 ## 未覆盖的范围
 
