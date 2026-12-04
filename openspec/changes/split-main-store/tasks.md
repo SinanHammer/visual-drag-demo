@@ -15,19 +15,19 @@
 
 ## 2. CP1：状态层拆分
 
-- [ ] 2.1 拆 componentState.js
+- [x] 2.1 拆 componentState.js
     - Files: src/store/componentState.js（新建）、src/store/index.js（改）
     - Steps: 原样搬移 componentData/curComponent/curComponentIndex/isClickComponent 四个 ref 与 setCurComponent/setShapeStyle/setShapeSingleStyle/setComponentData 到 `useComponentState()`；index.js 改为组装调用，返回对象逐项列出不变
     - Verify: `npm run test:unit` 全绿；`grep -c "export" src/store/componentState.js` 正常导出
     - Depends on: 1.2
     - No test needed: 搬运性重构，行为由 1.1/1.2 特征测试保护
-- [ ] 2.2 拆 canvasState.js 与 editorArea.js
+- [x] 2.2 拆 canvasState.js 与 editorArea.js
     - Files: src/store/canvasState.js、src/store/editorArea.js（新建）、src/store/index.js（改）
     - Steps: 原样搬移编辑器/画布状态 6 ref + 9 方法（aceSetcurComponent 接收 componentState 的 componentData/curComponent）；editor/areaData/menuTop/menuLeft/menuShow + getEditor/setAreaData/showContextMenu/hideContextMenu 到 editorArea
     - Verify: `npm run test:unit` 全绿
     - Depends on: 2.1
     - No test needed: 搬运性重构，行为由特征测试与既有单测保护
-- [ ] 2.3 CP1 检查点验证
+- [x] 2.3 CP1 检查点验证
     - Files: 无新增
     - Steps: 运行验收矩阵（lint、单测、导出名与拆分前 git 版本逐一对照 `git show ab451c2:src/store/index.js` 的返回对象清单）；通过后提交 `refactor(store): CP1 状态层拆分`
     - Verify: `npm run lint:check` 0 error；`npm run test:unit` 全绿；导出名 diff 为空

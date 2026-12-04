@@ -10,6 +10,9 @@
 |---|---|---|---|
 | 1.1 | `npx vitest run src/store/__tests__/storeBehavior.spec.js` | 10 passed | 首轮 1 例失败系测试预期写错（误以为 recordSnapshot 会调 execute）；核实 Shape.vue:133-143 真实调用方后修正为"只入栈不执行"，全绿。**顺带发现疑似缺陷**：shortcutKey.js:75-80 键盘删除只把 DeleteCommand 入栈但从不执行（无调用方调 execute），组件可能并未被删除——待阶段 5 审查确认，不在本重构范围内修改 |
 | 1.2 | `npm run test:unit` | 112 passed / 1 todo | 首轮 2 例失败均系测试预期与真实行为偏差：①粘贴后只清 copyData，isCut 保持 true（按实际捕获）；②真实组件自带 animations: [] 数组。修正后全量 112 passed / 1 todo，无回归 |
+| 2.1 | `npm run test:unit` | 112 passed / 1 todo | componentState.js 新建（47 行），4 ref + 4 方法原样搬移；index.js 改组装调用。No test needed：行为由 1.1/1.2 特征测试保护 |
+| 2.2 | `npm run test:unit` | 112 passed / 1 todo | canvasState.js（87 行，6 ref + 9 方法，aceSetcurComponent/setClickComponentStatus 显式接收 componentState 依赖）与 editorArea.js（47 行，editor/areaData/menu 三态 + 4 方法）新建。No test needed：搬运性重构 |
+| 2.3 | `npm run lint:check` + `npm run test:unit` + 导出名对照脚本 | 0 error / 112 passed / 71 键逐一相同 | 导出名对照：与 `git show ab451c2:src/store/index.js` 的返回对象逐一比对，71 键无缺失无新增且顺序一致；warning 与 CP0 基线持平（eslint . 89 条全仓，store 目录 7 条均为既有存量）；index.js 787→697 行 |
 
 ## 规格一致性
 

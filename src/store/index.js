@@ -5,12 +5,14 @@ import toast from '@/utils/toast'
 import generateID from '@/utils/generateID'
 import eventBus from '@/utils/eventBus'
 import decomposeComponent from '@/utils/decomposeComponent'
-import { $ } from '@/utils/utils'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import { createGroupStyle } from '@/utils/style'
 import changeComponentsSizeWithScale from '@/utils/changeComponentsSizeWithScale'
 import { produceWithPatches, applyPatches, enablePatches, setAutoFreeze } from 'immer'
 import { SnapshotCommand } from '@/utils/history'
+import { useComponentState } from './componentState'
+import { useCanvasState } from './canvasState'
+import { useEditorArea } from './editorArea'
 
 enablePatches()
 setAutoFreeze(false)
@@ -22,35 +24,50 @@ export function setDefaultcomponentData(data = []) {
 }
 
 export const useMainStore = defineStore('main', () => {
-    // ==================== 编辑器状态 ====================
-    const editMode = ref('edit')
+    // ==================== 域模块组装（依赖序） ====================
+    // 1. componentState：组件数据与选中态
+    const {
+        componentData,
+        curComponent,
+        curComponentIndex,
+        isClickComponent,
+        setCurComponent,
+        setShapeStyle,
+        setShapeSingleStyle,
+        setComponentData,
+    } = useComponentState()
 
-    const canvasStyleData = ref({
-        width: 1200,
-        height: 740,
-        scale: 100,
-        color: '#000',
-        opacity: 1,
-        background: '#fff',
-        fontSize: 14,
-    })
+    // 2. canvasState：编辑器/画布模式（依赖 componentState）
+    const {
+        editMode,
+        canvasStyleData,
+        isInEdiotr,
+        rightList,
+        isDarkMode,
+        lastScale,
+        aceSetCanvasData,
+        setLastScale,
+        aceSetcurComponent,
+        setClickComponentStatus,
+        isShowRightList,
+        toggleDarkMode,
+        setEditMode,
+        setInEditorStatus,
+        setCanvasStyle,
+    } = useCanvasState({ componentData, curComponent, isClickComponent })
 
-    const isInEdiotr = ref(false)
-
-    // ==================== 组件状态 ====================
-    const componentData = ref([])
-
-    const curComponent = ref(null)
-
-    const curComponentIndex = ref(null)
-
-    const isClickComponent = ref(false)
-
-    const rightList = ref(true)
-
-    const isDarkMode = ref(false)
-
-    const lastScale = ref(100)
+    // 3. editorArea：编辑器/区域/右键菜单（无跨域依赖）
+    const {
+        areaData,
+        editor,
+        menuTop,
+        menuLeft,
+        menuShow,
+        getEditor,
+        setAreaData,
+        showContextMenu,
+        hideContextMenu,
+    } = useEditorArea()
 
     // ==================== 历史记录状态 ====================
     const MAX_HISTORY_SIZE = 50
@@ -60,94 +77,9 @@ export const useMainStore = defineStore('main', () => {
     const canUndo = computed(() => undoStack.value.length > 0)
     const canRedo = computed(() => redoStack.value.length > 0)
 
-    // ==================== 区域选择状态 ====================
-    const areaData = ref({
-        style: { top: 0, left: 0, width: 0, height: 0 },
-        components: [],
-    })
-
-    const editor = ref(null)
-
-    // ==================== 右键菜单状态 ====================
-    const menuTop = ref(0)
-    const menuLeft = ref(0)
-    const menuShow = ref(false)
-
     // ==================== 复制粘贴状态 ====================
     const copyData = ref(null)
     const isCut = ref(false)
-
-    // ==================== 画布相关方法 ====================
-
-    const aceSetCanvasData = (value) => {
-        canvasStyleData.value = value
-    }
-
-    const setLastScale = (value) => {
-        lastScale.value = value
-    }
-
-    const aceSetcurComponent = (value) => {
-        for (let i = 0; i < componentData.value.length; i++) {
-            if (componentData.value[i].id === value.id) {
-                componentData.value.splice(i, 1)
-            }
-        }
-        componentData.value.push(value)
-        curComponent.value = value
-    }
-
-    const setClickComponentStatus = (status) => {
-        isClickComponent.value = status
-    }
-
-    const isShowRightList = () => {
-        rightList.value = !rightList.value
-    }
-
-    const toggleDarkMode = (status) => {
-        isDarkMode.value = status
-        canvasStyleData.value.background = status ? '#817f7f' : '#fff'
-        localStorage.setItem('isDarkMode', JSON.stringify(isDarkMode.value))
-    }
-
-    const setEditMode = (mode) => {
-        editMode.value = mode
-    }
-
-    const setInEditorStatus = (status) => {
-        isInEdiotr.value = status
-    }
-
-    const setCanvasStyle = (style) => {
-        canvasStyleData.value = style
-    }
-
-    // ==================== 组件操作方法 ====================
-
-    const setCurComponent = ({ component, index }) => {
-        curComponent.value = component
-        curComponentIndex.value = index
-    }
-
-    const setShapeStyle = ({ top, left, width, height, rotate, padding }) => {
-        if (!curComponent.value) return
-        if (top !== undefined) curComponent.value.style.top = Math.round(top)
-        if (left !== undefined) curComponent.value.style.left = Math.round(left)
-        if (width) curComponent.value.style.width = Math.round(width)
-        if (padding) curComponent.value.style.padding = Math.round(padding)
-        if (height) curComponent.value.style.height = Math.round(height)
-        if (rotate) curComponent.value.style.rotate = Math.round(rotate)
-    }
-
-    const setShapeSingleStyle = ({ key, value }) => {
-        if (!curComponent.value) return
-        curComponent.value.style[key] = value
-    }
-
-    const setComponentData = (data = []) => {
-        componentData.value = data
-    }
 
     // ==================== 历史记录方法（纯 Command 模式） ====================
 
@@ -163,13 +95,13 @@ export const useMainStore = defineStore('main', () => {
 
     const executeCommand = (command) => {
         const lastSnapshot = undoStack.value[undoStack.value.length - 1]
-        
+
         if (lastSnapshot && lastSnapshot.command.canMerge(command)) {
             lastSnapshot.command.merge(command)
             lastSnapshot.timestamp = Date.now()
             return
         }
-        
+
         undoStack.value.push({
             command,
             description: command.description,
@@ -186,7 +118,7 @@ export const useMainStore = defineStore('main', () => {
             const recipe = recipeOrCommand || (draft => {})
             const [nextState, patches, inversePatches] = produceWithPatches(componentData.value, recipe)
             componentData.value = nextState
-            
+
             const command = new SnapshotCommand({
                 patches,
                 inversePatches,
@@ -198,19 +130,19 @@ export const useMainStore = defineStore('main', () => {
 
     const undo = async () => {
         if (undoStack.value.length === 0) return
-        
+
         const snapshot = undoStack.value.pop()
         await snapshot.command.undo()
         redoStack.value.push(snapshot)
-        
+
         if (curComponent.value) {
             const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
             if (!currentComponent) {
                 setCurComponent({ component: null, index: null })
             } else {
-                setCurComponent({ 
-                    component: currentComponent, 
-                    index: componentData.value.indexOf(currentComponent), 
+                setCurComponent({
+                    component: currentComponent,
+                    index: componentData.value.indexOf(currentComponent),
                 })
             }
         }
@@ -218,17 +150,17 @@ export const useMainStore = defineStore('main', () => {
 
     const redo = async () => {
         if (redoStack.value.length === 0) return
-        
+
         const snapshot = redoStack.value.pop()
         await snapshot.command.redo()
         undoStack.value.push(snapshot)
-        
+
         if (curComponent.value) {
             const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
             if (currentComponent) {
-                setCurComponent({ 
-                    component: currentComponent, 
-                    index: componentData.value.indexOf(currentComponent), 
+                setCurComponent({
+                    component: currentComponent,
+                    index: componentData.value.indexOf(currentComponent),
                 })
             }
         }
@@ -394,16 +326,6 @@ export const useMainStore = defineStore('main', () => {
         }, '修改动画')
     }
 
-    // ==================== 编辑器/区域方法 ====================
-
-    const getEditor = () => {
-        editor.value = $('#editor')
-    }
-
-    const setAreaData = (data) => {
-        areaData.value = data
-    }
-
     // ==================== 组合/解组方法 ====================
 
     const compose = async () => {
@@ -458,7 +380,7 @@ export const useMainStore = defineStore('main', () => {
 
     const batchDeleteComponent = async (deleteData) => {
         const idsToDelete = deleteData.map(c => c.id)
-        
+
         const { BatchDeleteCommand } = await import('@/utils/history')
         const { command, nextState } = BatchDeleteCommand.create(
             componentData.value,
@@ -470,7 +392,7 @@ export const useMainStore = defineStore('main', () => {
 
     const decompose = async () => {
         if (!curComponent.value || curComponent.value.component !== 'Group') return
-        
+
         const parentStyle = { ...curComponent.value.style }
         const components = curComponent.value.propValue
         const editorRect = editor.value.getBoundingClientRect()
@@ -490,18 +412,6 @@ export const useMainStore = defineStore('main', () => {
         )
         componentData.value = nextState
         executeCommand(command)
-    }
-
-    // ==================== 右键菜单方法 ====================
-
-    const showContextMenu = ({ top, left }) => {
-        menuShow.value = true
-        menuTop.value = top
-        menuLeft.value = left
-    }
-
-    const hideContextMenu = () => {
-        menuShow.value = false
     }
 
     // ==================== 复制粘贴剪切方法 ====================
