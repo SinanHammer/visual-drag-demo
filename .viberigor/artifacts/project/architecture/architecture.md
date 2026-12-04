@@ -20,9 +20,9 @@
 | `src/store/`（2026-12-04 由 787 行单文件拆分，行为不变） | `index.js` 为 `useMainStore` facade（237 行，71 个导出键逐一不变）；8 个域模块显式传参组装：componentState（组件数组与选中态）、canvasState（画布/编辑模式/深色模式）、editorArea（区域选择/右键菜单）、history（undo/redo 双栈与 recordSnapshot 双形态）、componentActions（增删改/位置样式）、componentMeta（动画/事件/层级/锁定）、clipboard（复制粘贴剪切）、compose（组合/解组/批量删除）；全部文件 <300 行 | 域模块依赖 utils（deepCopy/toast/generateID/eventBus/style/decomposeComponent/$/swap）、custom-component/component-list（commonStyle/commonAttr）、utils/history（SnapshotCommand）；compose 内三处运行时动态 import（见 ADR-0001） | `useMainStore`：componentData、canvasStyleData、curComponent、undo/redo、图层、组合/拆分、动画/事件、锁定、复制粘贴 |
 | `src/utils/history/` | 撤销/重做命令层：HistoryManager（双栈 + 500ms 合并窗口）、BaseCommand、10 余个命令类 | immer、store（**运行时动态 import**，见 ADR-0001） | 命令类与 undoStack/redoStack 操作 |
 | `src/custom-component/` | 组件库：component-list.js（组件清单/默认数据）+ 组件目录（Component.vue + Attr.vue）+ gis/ + common/（useOnEvent 联动） | store（27 处）、utils/runAnimation、eventBus | 已注册组件、组件默认数据 |
-| `src/utils/`（其余） | 纯函数与浏览器工具：jsonRepair、componentValidator、canvasPersistence、geometry、shortcutKey、events、style、gis/ | 无 store 依赖（history 除外） | 可单测的纯函数 |
+| `src/utils/`（其余） | 纯函数与浏览器工具：jsonRepair、componentValidator、canvasPersistence、geometry、shortcutKey、events、style、gis/、aiGeneration（2026-12-04 拆分：画布上下文/prompt 增强/组件规范化/带重试的 /api/generate 调用，重试副作用经 onRetry 回调） | 无 store 依赖（history 除外） | 可单测的纯函数 |
 | `src/schemas/component.schema.js` | 组件/画布 schema 校验与数值裁剪 | 无 | validateComponent / validateCanvasDocument / validateAndClamp / safeParse |
-| `src/composables/` | useDragState（Shape 拖拽状态） | store | 拖拽组合式函数 |
+| `src/composables/` | useDragState（Shape 拖拽状态）；useAIGenerator（2026-12-04 拆分：AI 对话框全部响应式状态与 generate/regenerate/confirm 编排，纯逻辑下沉 utils） | store、utils | 拖拽与 AI 生成的组合式函数 |
 | `ai-backend/` | Express 服务（server.js 单文件）：LLM 代理与输出校验 | @anthropic-ai/sdk、OpenAI 兼容 fetch、**前端 src/utils/aiComponentValidation.js（跨包复用）** | HTTP 接口（见接口契约） |
 | `scripts/`、`experiments/` | smoke 脚本、commit-msg 校验、GIS 搭建效率实验协议 | node | 命令行工具 |
 
@@ -32,7 +32,7 @@
 
 - **画布数据**：componentData 是唯一事实源，所有编辑操作经 store action（或命令）改写；渲染由 Editor/index.vue 的 `<component :is>` 响应式驱动。
 - **持久化**：保存时 serializeCanvasDocument → localStorage `canvasDocument`（v1 文档，兼容双写旧键）；恢复在 Home.vue onMounted，优先 v1 文档 + schema 校验，失败回退旧键。
-- **AI 链路**：画布上下文 + 用户输入 → POST /api/generate → LLM 文本 → 后端 parseAndValidateComponents → 前端 intelligentJSONExtract（jsonRepair）→ validateComponentData → normalizeComponent + validateAndClamp → 预览 → 逐个 addComponent 入画布（走快照）。
+- **AI 链路**：AIGenerator.vue（模板接线）→ useAIGenerator（编排）→ utils/aiGeneration 纯函数：画布上下文 + 用户输入 → POST /api/generate → LLM 文本 → 后端 parseAndValidateComponents → 前端 intelligentJSONExtract（jsonRepair）→ validateComponentData → normalizeComponent + validateAndClamp → 预览 → 逐个 addComponent 入画布（走快照）。
 
 ## 实体与关系
 
@@ -66,7 +66,7 @@
 
 | 层 | 覆盖 | 运行方式 |
 |---|---|---|
-| 单元（vitest，9 个文件 85 用例） | utils 纯函数（jsonRepair、componentValidator、canvasPersistence、apiRetry、geometry、aiComponentValidation）、store 操作、history 命令、组件注册 | `npm run test:unit`，pre-commit 必跑 |
+| 单元（vitest，12 个文件 128 用例 + 1 todo） | utils 纯函数（jsonRepair、componentValidator、canvasPersistence、apiRetry、geometry、aiComponentValidation、aiGeneration）、store 操作、history 命令、组件注册 | `npm run test:unit`，pre-commit 必跑 |
 | smoke（node 脚本） | geometry、mouse-delta、persistence、retry、gis-source、ai-validation、efficiency | `npm run test:*`，CI 必跑 |
 | 静态 | eslint（0 error 门禁）、stylelint | pre-commit / CI |
 | 人工 | UI 交互主路径（拖拽、属性配置、撤销重做、预览） | 浏览器走查 |
