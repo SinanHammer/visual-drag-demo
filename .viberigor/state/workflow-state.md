@@ -5,13 +5,13 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 1（接入）
+- 活跃执行段：执行段 2（前置阶段）
 - 分支：`main`
-- 当前阶段与步骤：S1-1 至 S1-4 全部完成，执行段已关闭
-- 当前需求及其目录：无（接入只配置工程体系，前置阶段和业务研发等用户提出时再开始）
-- 本任务起点提交与最近一次提交：起点 372dbff（skills 迁移提交）；接入产物待提交
+- 当前阶段与步骤：前置阶段 1（代码库扫描）进行中
+- 当前需求及其目录：无
+- 本任务起点提交与最近一次提交：起点 dc6a581（接入提交）
 - 阻塞与所需输入：无
-- 下一动作：等待用户发起前置阶段（代码库扫描）或第一个任务
+- 下一动作：完成 `.viberigor/artifacts/project/context/overview.md`，过门禁后输出阶段小结等确认
 - 最后更新时间：2026-12-04
 
 ## 安装结果
@@ -76,7 +76,7 @@
 | S1-1 | 安装核对 | 环境检查（Git、Node ≥22）与 37 个 vr-* Skill 安装核对 | vr-onboard | 已完成 | Git ✓、Node v22.23.3 ✓；`.qoder/skills/` 下 37 个 Skill 齐全，`skills-lock.json` 一致；缺口：无；同名提醒：用户级 `brainstorming` | 进入 S1-2 |
 | S1-2 | 配置工作流 | 历史项目前置阶段 + 任务流程写入 engineering.md；项目版 Engine、模板、README 索引 | vr-workflow-setup | 已完成 | `.viberigor/workflow/engineering.md`、`engine.md`、`templates/`×5、`.viberigor/README.md`；文中引用均为项目内已存在文件 | 进入 S1-3 |
 | S1-3 | 建设规则 | 迁移 agents.md 规则正文到三层规则体系（经用户确认：迁移到新体系） | vr-rule-system | 已完成 | `.viberigor/rules/project.md`、`scopes/`×4（store-history、custom-component、utils、ai-backend）、`topics/`×2（git-workflow、frontend）；验证命令均实际存在于 package.json | 进入 S1-4 |
-| S1-4 | 写入口并验收 | 受管区块写入 agents.md 与 CLAUDE.md；record + stamp + verify；汇报 | vr-onboard | 已完成 | agents.md、CLAUDE.md 瘦身为入口 + 受管区块；`manifest.mjs verify` 全部 ok，version step=none | 执行段关闭，等用户确认提交 |
+| S1-4 | 写入口并验收 | 受管区块写入 agents.md 与 CLAUDE.md；record + stamp + verify；汇报 | vr-onboard | 已完成 | agents.md、CLAUDE.md 瘦身为入口 + 受管区块；`manifest.mjs verify` 全部 ok，version step=none | 执行段关闭 |
 
 ### 事件历史
 
@@ -84,9 +84,38 @@
 - 2026-12-04 `S1-2`：工作流配置完成，产物写入 `.viberigor/workflow/`。
 - 2026-12-04 `S1-3`：规则体系建成，agents.md 正文迁入 `.viberigor/rules/`，agents.md 瘦身为入口。
 - 2026-12-04 `S1-4`：入口受管区块写入，manifest 登记 + 版本戳 + 核对通过。
+- 2026-12-04 `S1-4`：接入产物经用户确认提交为 dc6a581（pre-commit 通过：eslint 0 error / 88 warning，单测 85 passed / 1 todo）。
 
 ### 本次交付
 
-- 已交付范围与证据：工程体系配置完成——工作流、项目版 Engine、模板、三层规则、双入口受管区块、manifest（含哈希与版本）。接入本身不改业务代码。
-- 剩余事项：接入产物本地提交待用户确认；用户级同名 Skill `brainstorming` 建议停用或卸载；各 Skill 的“已实测”标记待流程中首次使用时更新。
-- 下次从哪里开始：用户提出需求时，先读执行记录本文件；历史项目前置阶段（代码库扫描）尚未执行，建议第一个任务前先跑前置阶段。
+- 已交付范围与证据：工程体系配置完成——工作流、项目版 Engine、模板、三层规则、双入口受管区块、manifest（含哈希与版本）。接入本身不改业务代码。提交 dc6a581。
+- 剩余事项：用户级同名 Skill `brainstorming` 建议停用或卸载；各 Skill 的“已实测”标记待流程中首次使用时更新；单测基线数字待更新（文档记 84，实测 85）。
+- 下次从哪里开始：前置阶段（执行段 2）。
+
+## 执行段 2（前置阶段）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：前置阶段（历史项目，只做一次）
+- 目标与范围：代码库扫描 → 架构还原 → 测试基线 → 收尾更新受管文件；不改业务代码
+- 关联需求或任务编号、需求目录：无
+- 任务等级（L0–L4）：不适用
+- 开始时间：2026-12-04
+- 结束时间：
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S2-1 | 代码库扫描 | 沿真实代码还原行为与调用链，产出项目概况，过门禁：能定位核心功能、讲清主链路、给出构建和测试命令 | 主执行者（反方检查按需） | 已完成 | `.viberigor/artifacts/project/context/overview.md`（Explore agent 扫描 + 模板落稿）；test:unit 85 passed / 1 todo、lint:check 0 error / 88 warning 为本次实跑证据；5 条主链路均有文件+行号证据 | 阶段小结待用户确认 |
+| S2-2 | 架构还原 | 按代码实际结构写架构与术语表，过门禁：任何修改都能找到对应模块边界和契约 | 主执行者 | 待执行 | | |
+| S2-3 | 测试基线 | 执行全部检查并记录，缺保护的模块补特征测试，过门禁：失败可区分新增与历史遗留 | 主执行者 | 待执行 | | |
+| S2-收尾 | 收尾 | 经用户同意后更新规则、流程命令表、README 索引并重新登记哈希 | vr-onboard | 待执行 | | |
+
+### 事件历史
+
+- 2026-12-04 `S2-1`：用户确认开始前置阶段；执行段 2 登记，S2-1 进行中。
+
+### 本次交付
+
+- 已交付范围与证据：（待阶段完成）
+- 剩余事项：
+- 下次从哪里开始：
