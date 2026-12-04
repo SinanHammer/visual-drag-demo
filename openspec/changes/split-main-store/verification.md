@@ -16,6 +16,9 @@
 | 3.1 | `npm run test:unit` | 112 passed / 1 todo | history.js 新建（121 行），双栈 + 8 方法原样搬移，isCommand 与 recordSnapshot 双形态判断只留本文件；index.js 相应段落删除。No test needed：行为由 1.1 特征测试保护 |
 | 3.2 | `npm run test:unit`（含 mainStore.spec.js） | 112 passed / 1 todo | componentActions.js 新建（129 行），10 个 action 原样搬移，显式依赖 { componentData, curComponent, curComponentIndex, recordSnapshot }；mainStore.spec.js 4 例通过。No test needed：行为由既有单测保护 |
 | 3.3 | `npm run lint:check` + `npm run test:unit` + `npm run test:persistence` + 导出名对照脚本 | 0 error / 112 passed / PERSISTENCE_SMOKE_OK / 71 键逐一相同 | warning 与 CP1 基线持平（89 条全仓）；index.js 697→505 行 |
+| 4.1 | `npm run test:unit` | 112 passed / 1 todo | componentMeta.js（141 行）、clipboard.js（99 行）、compose.js（100 行）新建，原样搬移；compose 三处动态 import 命令类保留（ADR-0001）。No test needed：行为由 1.1/1.2 特征测试保护 |
+| 4.2 | `npm run lint:check` + `npm run test:unit` | 0 error / 85 warnings / 112 passed | 删除 changeComponentsSizeWithScale、applyPatches、defaultcomponentData 死变量（grep 确认全仓无读取方，导出 setDefaultcomponentData 保留为空操作兼容调用）与 recordSnapshot 默认 recipe 的未使用 draft 参数；warning 89→85 <86 达标 |
+| 4.3 | `npm run lint:check` + `npm run test:unit` + 7 个 smoke + `npm run build` + 行数核查 + 导出名对照 | 全部通过 | lint 0 error/85 warnings；单测 112 passed / 1 todo；geometry/ai-validation/persistence/retry/gis-source/mouse-delta/efficiency 全 OK（efficiency 阶段 A 待模型服务恢复补测，与本次重构无关）；build 20.85s 成功；`src/store/` 最大文件 index.js 237 行 <300；导出名 71 键逐一相同、顺序一致 |
 
 ## 规格一致性
 

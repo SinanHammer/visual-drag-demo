@@ -55,18 +55,18 @@
 
 ## 4. CP3：收尾与集成
 
-- [ ] 4.1 拆 componentMeta.js、clipboard.js、compose.js
+- [x] 4.1 拆 componentMeta.js、clipboard.js、compose.js
     - Files: src/store/componentMeta.js、src/store/clipboard.js、src/store/compose.js（新建）、src/store/index.js（改）
     - Steps: 原样搬移动画/事件/锁定/图层到 componentMeta；复制粘贴剪切到 clipboard（依赖 recordSnapshot、componentState、componentActions、menuTop/menuLeft）；组合/解组/批量删除到 compose（三处动态 import 命令类原样保留）
     - Verify: `npm run test:unit` 全绿（剪贴板与图层用例通过）
     - Depends on: 3.3
     - No test needed: 搬运性重构，行为由 1.2 特征测试保护
-- [ ] 4.2 清理 index.js 未使用导入
+- [x] 4.2 清理 index.js 未使用导入
     - Files: src/store/index.js
     - Steps: 删除 changeComponentsSizeWithScale、applyPatches、defaultcomponentData 未使用导入与 recordSnapshot 的未使用 `draft` 参数（ADR-0001 Consequences 已记载的存量 warning）；保留 enablePatches/setAutoFreeze 副作用与 setDefaultcomponentData 导出
     - Verify: `npm run lint:check` warning 数 <86；`npm run test:unit` 全绿
     - Depends on: 4.1
-- [ ] 4.3 集成检查
+- [x] 4.3 集成检查
     - Files: 无新增
     - Steps: 全量验收矩阵——lint、单测、7 个 smoke、build、行数核查（`wc -l src/store/*.js` 全部 <300）、导出名与拆分前逐一对照；提交 `refactor(store): CP3 收尾`
     - Verify: 全部命令通过；`src/store/` 无文件 ≥300 行；导出名 diff 为空
@@ -74,4 +74,4 @@
 
 ## 集成检查
 
-- [ ] 4.3 即本变更的端到端验证：全部检查命令一次跑通 + 导出名对照 + 行数上限。浏览器主路径走查归阶段 5 QA，不在此重复。
+- [x] 4.3 即本变更的端到端验证：全部检查命令一次跑通 + 导出名对照 + 行数上限。浏览器主路径走查归阶段 5 QA，不在此重复。

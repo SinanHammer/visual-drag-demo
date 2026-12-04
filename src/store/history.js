@@ -43,7 +43,7 @@ export function useHistory(componentData, curComponent, setCurComponent) {
         if (isCommand(recipeOrCommand)) {
             executeCommand(recipeOrCommand)
         } else {
-            const recipe = recipeOrCommand || (draft => {})
+            const recipe = recipeOrCommand || (() => {})
             const [nextState, patches, inversePatches] = produceWithPatches(componentData.value, recipe)
             componentData.value = nextState
 
