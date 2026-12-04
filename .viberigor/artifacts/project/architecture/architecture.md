@@ -75,4 +75,4 @@
 
 - 必须保持：`/api/generate` 请求响应字段；`canvasDocument` v1 文档格式与旧键回退读取；组件 schema 必填字段与白名单（存量画布数据兼容）；AI 输出契约字段（SYSTEM_PROMPT 与前端 normalizeComponent 对应）。
 - 已确认决策：[ADR-0001](decisions/0001-history-command-pattern.md)、[ADR-0002](decisions/0002-canvas-document-v1.md)、[ADR-0003](decisions/0003-ai-validation-pipeline.md)、[ADR-0004](decisions/0004-quality-gate.md)。
-- 遗留问题（记为后续任务，不在前置阶段处理）：`isInEdiotr` 拼写、`src/composables/useSnapshot.js` 疑似死代码、根目录 babel.config.js/vue.config.js 待确认用途、84 个 eslint warning 存量。（store 拆分与 legacyUndo/Redo 双路径已于 2026-12-04 完成/删除）
+- 遗留问题（记为后续任务，不在前置阶段处理）：`isInEdiotr` 拼写、`src/composables/useSnapshot.js` 疑似死代码、84 个 eslint warning 存量。（store 拆分与 legacyUndo/Redo 双路径已于 2026-12-04 完成/删除；根目录 babel.config.js/vue.config.js 已确认为 vue-cli 时代死配置并于 2026-12-04 删除）

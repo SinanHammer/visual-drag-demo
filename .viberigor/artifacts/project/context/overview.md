@@ -11,7 +11,7 @@
 | 类别 | 使用的技术与版本 | 依据（文件或命令） |
 |---|---|---|
 | 框架 | Vue ^3.4.0 + Pinia ^2.1.7 + vue-router ^4.2.5，UI 用 element-plus ^2.4.4 | package.json:24-56 |
-| 构建 | Vite ^5.0.10（dev server 代理 /api → 3001）；根目录另有遗留 babel.config.js、vue.config.js | package.json、vite.config.js:35-39 |
+| 构建 | Vite ^5.0.10（dev server 代理 /api → 3001）；vue-cli 时代的 babel.config.js、vue.config.js 已于 2026-12-04 确认死配置并删除 | package.json、vite.config.js:35-39 |
 | 测试 | vitest ^3.2.7（单元）+ 7 个 node smoke 脚本 | package.json:6-23 |
 | Lint | eslint ^10.16.0（flat config）+ stylelint ^18.1.0 + husky ^9.1.7 | eslint.config.js、.husky/、package.json |
 | 数据处理 | immer ^11.1.4（快照 patch）、lodash-es、mathjs、nanoid、mitt | package.json |
@@ -70,5 +70,5 @@
 
 - `npm run build`、`npm run dev`、`npm run lint:style` 与各 smoke 脚本本次未实际运行（CI 配置存在，留测试基线阶段逐项验证）。
 - `src/composables/useSnapshot.js` 未被引用，疑似死代码（仅静态扫描，待架构还原阶段确认）。
-- 根目录遗留 `babel.config.js`、`vue.config.js` 是否仍被任何工具使用，未确认。
+- 根目录遗留 `babel.config.js`、`vue.config.js` 是否仍被任何工具使用，未确认。（2026-12-04 更新：已确认无任何工具引用，两文件已删除）
 - 历史文档：2026-12-02 工程化改造的记录提到过 `docs/engineering/`、`docs/rules/`、`docs/superpowers/`，但当前仓库已无 `docs/` 目录——这些文档在 GitHub 迁移（727ca05）前后被移除或未迁入，具体去向待用户确认。
