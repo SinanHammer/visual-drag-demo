@@ -9,6 +9,7 @@
 | 任务 | 运行的命令或检查 | 结果 | 备注 |
 |---|---|---|---|
 | 1.1 | `npx vitest run src/store/__tests__/storeBehavior.spec.js` | 10 passed | 首轮 1 例失败系测试预期写错（误以为 recordSnapshot 会调 execute）；核实 Shape.vue:133-143 真实调用方后修正为"只入栈不执行"，全绿。**顺带发现疑似缺陷**：shortcutKey.js:75-80 键盘删除只把 DeleteCommand 入栈但从不执行（无调用方调 execute），组件可能并未被删除——待阶段 5 审查确认，不在本重构范围内修改 |
+| 1.2 | `npm run test:unit` | 112 passed / 1 todo | 首轮 2 例失败均系测试预期与真实行为偏差：①粘贴后只清 copyData，isCut 保持 true（按实际捕获）；②真实组件自带 animations: [] 数组。修正后全量 112 passed / 1 todo，无回归 |
 
 ## 规格一致性
 

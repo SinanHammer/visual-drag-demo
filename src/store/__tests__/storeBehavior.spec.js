@@ -11,6 +11,7 @@ function makeComponent(id, style = {}) {
         id,
         component: 'VText',
         label: `组件${id}`,
+        animations: [],
         style: { left: 0, top: 0, width: 100, height: 30, ...style },
     }
 }
@@ -47,6 +48,138 @@ describe('recordSnapshot 双形态', () => {
         expect(executed).toBe(false)
         expect(store.undoStack).toHaveLength(1)
         expect(store.undoStack[0].command.description).toBe('外部命令')
+    })
+})
+
+describe('剪贴板行为', () => {
+    beforeEach(() => {
+        store.setComponentData([makeComponent('a1', { top: 100, left: 200 })])
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+    })
+
+    it('复制后非鼠标路径粘贴：新 id 且 top/left 各偏移 10', () => {
+        store.copy()
+        store.paste(false)
+
+        expect(store.componentData).toHaveLength(2)
+        const pasted = store.componentData[1]
+        expect(pasted.id).not.toBe('a1')
+        expect(pasted.style.top).toBe(110)
+        expect(pasted.style.left).toBe(210)
+        expect(store.canUndo).toBe(true)
+    })
+
+    it('鼠标路径粘贴落到右键菜单位置', () => {
+        store.showContextMenu({ top: 55, left: 66 })
+        store.copy()
+        store.paste(true)
+
+        const pasted = store.componentData[1]
+        expect(pasted.style.top).toBe(55)
+        expect(pasted.style.left).toBe(66)
+    })
+
+    it('未选中组件时复制提示且不记录', () => {
+        store.setCurComponent({ component: null, index: null })
+        store.copy()
+
+        expect(toast).toHaveBeenCalledWith('请选择组件')
+        expect(store.copyData).toBeNull()
+    })
+
+    it('剪切后粘贴：组件回到画布且剪贴板清空', () => {
+        store.cut()
+        expect(store.componentData).toHaveLength(0)
+        expect(store.isCut).toBe(true)
+
+        store.paste(false)
+        expect(store.componentData).toHaveLength(1)
+        expect(store.componentData[0].id).not.toBe('a1')
+        expect(store.copyData).toBeNull()
+    })
+
+    it('剪切未粘贴时再次复制：先恢复被剪组件到原位置', () => {
+        store.setComponentData([
+            makeComponent('a1'),
+            makeComponent('a2'),
+        ])
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+
+        store.cut()
+        expect(store.componentData.map(c => c.id)).toEqual(['a2'])
+
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+        store.copy()
+
+        expect(store.componentData.map(c => c.id)).toEqual(['a1', 'a2'])
+        expect(store.copyData.data.id).toBe('a2')
+        expect(store.isCut).toBe(false)
+    })
+})
+
+describe('图层调整行为', () => {
+    it('topComponent：移到末位且选中索引同步', () => {
+        store.setComponentData([makeComponent('a1'), makeComponent('a2')])
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+
+        store.topComponent()
+
+        expect(store.componentData.map(c => c.id)).toEqual(['a2', 'a1'])
+        expect(store.curComponentIndex).toBe(1)
+    })
+
+    it('末位再上移：提示"已经到顶了"且顺序不变', () => {
+        store.setComponentData([makeComponent('a1'), makeComponent('a2')])
+        store.setCurComponent({ component: store.componentData[1], index: 1 })
+
+        store.upComponent()
+
+        expect(toast).toHaveBeenCalledWith('已经到顶了')
+        expect(store.componentData.map(c => c.id)).toEqual(['a1', 'a2'])
+        expect(store.curComponentIndex).toBe(1)
+    })
+
+    it('首位再下移：提示"已经到底了"且顺序不变', () => {
+        store.setComponentData([makeComponent('a1'), makeComponent('a2')])
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+
+        store.downComponent()
+
+        expect(toast).toHaveBeenCalledWith('已经到底了')
+        expect(store.componentData.map(c => c.id)).toEqual(['a1', 'a2'])
+        expect(store.curComponentIndex).toBe(0)
+    })
+
+    it('bottomComponent：移到首位且选中索引归零', () => {
+        store.setComponentData([makeComponent('a1'), makeComponent('a2')])
+        store.setCurComponent({ component: store.componentData[1], index: 1 })
+
+        store.bottomComponent()
+
+        expect(store.componentData.map(c => c.id)).toEqual(['a2', 'a1'])
+        expect(store.curComponentIndex).toBe(0)
+    })
+})
+
+describe('选中组件元信息操作', () => {
+    it('未选中时 addAnimation 为无操作', () => {
+        store.setComponentData([makeComponent('a1')])
+        store.setCurComponent({ component: null, index: null })
+
+        store.addAnimation({ name: 'fadeIn' })
+
+        expect(store.componentData[0].animations).toEqual([])
+        expect(store.undoStack).toHaveLength(0)
+    })
+
+    it('选中时 addAnimation 写入组件且入栈', () => {
+        store.setComponentData([makeComponent('a1')])
+        store.setCurComponent({ component: store.componentData[0], index: 0 })
+
+        store.addAnimation({ name: 'fadeIn' })
+
+        expect(store.componentData[0].animations).toHaveLength(1)
+        expect(store.undoStack).toHaveLength(1)
     })
 })
 

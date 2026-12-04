@@ -7,7 +7,7 @@
     - Steps: 顶部 `vi.mock('@/utils/toast')` 替换为 spy；用例——recipe 形态应用变更入栈、命令对象形态直接入栈（自建 stub 命令）、同描述连续变更合并为一条、新变更清空 redoStack、50 条上限裁剪、undo 后选中组件被删时选中态清空、undo/redo 往返恢复位置
     - Verify: `npm run test:unit` 在未拆分代码上全绿（含新用例）
     - No test needed: 不适用（本任务就是写测试）
-- [ ] 1.2 剪贴板与图层特征测试
+- [x] 1.2 剪贴板与图层特征测试
     - Files: src/store/__tests__/storeBehavior.spec.js（续写）
     - Steps: 用例——复制后非鼠标路径粘贴新 id 且偏移 10px、鼠标路径粘贴落到菜单位置、剪切后粘贴清空剪贴板、剪切未粘贴时再次复制先恢复原组件、upComponent 在末位时 toast 且顺序不变、topComponent 移到末位且索引同步、未选中时 addAnimation 无操作
     - Verify: `npm run test:unit` 全绿（基线 91+ 新增，0 失败）
