@@ -5,7 +5,7 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：无（执行段 5 已关闭）
+- 活跃执行段：执行段 6（任务：拆 AIGenerator.vue，L2）
 - 分支：`main`
 - 当前阶段与步骤：执行段 4 全部 7 阶段完成；需求目录已归档到 `openspec/changes/archive/2026-12-04-split-main-store/`
 - 当前需求及其目录：split-main-store（已归档）
