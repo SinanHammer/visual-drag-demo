@@ -61,7 +61,7 @@ export const useMainStore = defineStore('main', () => {
     const {
         editMode,
         canvasStyleData,
-        isInEdiotr,
+        isInEditor,
         rightList,
         isDarkMode,
         lastScale,
@@ -140,7 +140,7 @@ export const useMainStore = defineStore('main', () => {
         // 状态
         editMode,
         canvasStyleData,
-        isInEdiotr,
+        isInEditor,
         componentData,
         curComponent,
         curComponentIndex,

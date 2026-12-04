@@ -14,7 +14,7 @@ export function useCanvasState({ componentData, curComponent, isClickComponent }
         fontSize: 14,
     })
 
-    const isInEdiotr = ref(false)
+    const isInEditor = ref(false)
 
     const rightList = ref(true)
 
@@ -59,7 +59,7 @@ export function useCanvasState({ componentData, curComponent, isClickComponent }
     }
 
     const setInEditorStatus = (status) => {
-        isInEdiotr.value = status
+        isInEditor.value = status
     }
 
     const setCanvasStyle = (style) => {
@@ -69,7 +69,7 @@ export function useCanvasState({ componentData, curComponent, isClickComponent }
     return {
         editMode,
         canvasStyleData,
-        isInEdiotr,
+        isInEditor,
         rightList,
         isDarkMode,
         lastScale,

@@ -8,7 +8,7 @@ export type EditMode = 'edit' | 'preview'
 export interface MainStoreState {
   editMode: EditMode
   canvasStyleData: CanvasStyle
-  isInEdiotr: boolean
+  isInEditor: boolean
   componentData: CanvasComponent[]
   curComponent: CanvasComponent | null
   curComponentIndex: number | null

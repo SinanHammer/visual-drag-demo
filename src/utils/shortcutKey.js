@@ -59,7 +59,7 @@ export function listenGlobalKeyDown() {
     const store = useMainStore()
 
     window.onkeydown = (e) => {
-        if (!store.isInEdiotr) return
+        if (!store.isInEditor) return
 
         const { curComponent } = store
         const { keyCode } = e
