@@ -167,3 +167,5 @@
 |---|---|---|---|---|---|---|
 | S4-1 | 需求与分级 | proposal.md 落稿，范围与验收经用户确认 | vr-spec-propose | 已完成 | proposal.md（L3 定级、6 条验收、editor-store 能力补记）；提交 1c865e1 | 进入 S4-2 |
 | S4-2 | 方案 | design.md 落稿 + 工程评审 | vr-spec-propose + 评审 agent | 进行中 | design.md（8 域模块分组、依赖显式传参、4 检查点）；工程评审：0 BLOCKER / 3 MAJOR 已修（editorArea 组装顺序前移、clipboard 依赖清单补全、toast mock 方案） | 门禁：用户确认方案 |
+- 2026-12-04 `S4-2`：design.md 经用户确认；工程评审 3 处 MAJOR 修正已入稿。
+- 2026-12-04 `S4-3`（规格与任务）：editor-store 规格补记（9 条需求）+ tasks.md（4 组 9 任务，CP0–CP3）落稿；阶段 3 门禁自检通过。
