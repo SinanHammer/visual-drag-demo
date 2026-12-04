@@ -6,7 +6,7 @@ import globals from 'globals'
 // 插件未安装且规则全为 off，剔除无行为变化。
 export default [
     {
-        ignores: ['dist/**', 'node_modules/**', '.qoder/**', '**/iconfont/**'],
+        ignores: ['dist/**', 'node_modules/**', '.qoder/**', '.claude/**', '**/iconfont/**'],
     },
     ...pluginVue.configs['flat/recommended'],
     {
