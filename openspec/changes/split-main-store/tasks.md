@@ -2,7 +2,7 @@
 
 ## 1. CP0：特征测试（拆分前）
 
-- [ ] 1.1 recordSnapshot 双形态与历史栈特征测试
+- [x] 1.1 recordSnapshot 双形态与历史栈特征测试
     - Files: src/store/__tests__/storeBehavior.spec.js（新建）
     - Steps: 顶部 `vi.mock('@/utils/toast')` 替换为 spy；用例——recipe 形态应用变更入栈、命令对象形态直接入栈（自建 stub 命令）、同描述连续变更合并为一条、新变更清空 redoStack、50 条上限裁剪、undo 后选中组件被删时选中态清空、undo/redo 往返恢复位置
     - Verify: `npm run test:unit` 在未拆分代码上全绿（含新用例）
