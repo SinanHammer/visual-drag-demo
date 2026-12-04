@@ -151,3 +151,19 @@
 - 已交付范围与证据：死代码 392 行删除（3 文件 + 2 个导出行）；legacyUndo/Redo 双路径随之消除；eslint warning 存量 88→86。
 - 剩余事项：无
 - 下次从哪里开始：回到任务流程阶段 1 接下一个任务；候选：拆 store（L3）、isInEdiotr 拼写、babel.config.js/vue.config.js 去留。
+
+## 执行段 4（任务：拆 787 行 store，L3）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：任务（架构重构）
+- 目标与范围：按 openspec/changes/split-main-store/ 拆分主 store 为域模块；useMainStore facade 对外导出零变化
+- 关联需求或任务编号、需求目录：split-main-store；`openspec/changes/split-main-store/`
+- 任务等级（L0–L4）：L3（C4 跨模块 / R2 核心链路）
+- 开始时间：2026-12-04
+- 结束时间：（进行中）
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S4-1 | 需求与分级 | proposal.md 落稿，范围与验收经用户确认 | vr-spec-propose | 已完成 | proposal.md（L3 定级、6 条验收、editor-store 能力补记）；提交 1c865e1 | 进入 S4-2 |
+| S4-2 | 方案 | design.md 落稿 + 工程评审 | vr-spec-propose + 评审 agent | 进行中 | design.md（8 域模块分组、依赖显式传参、4 检查点）；工程评审：0 BLOCKER / 3 MAJOR 已修（editorArea 组装顺序前移、clipboard 依赖清单补全、toast mock 方案） | 门禁：用户确认方案 |
