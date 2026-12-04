@@ -10,9 +10,10 @@
 | Stylelint | `npm run lint:style` |
 | smoke 脚本 | `npm run test:geometry` / `npm run test:mouse-delta` / `npm run test:persistence` / `npm run test:retry` / `npm run test:gis-source` / `npm run test:ai-validation` |
 | 类型检查 | 无（JavaScript 项目，未接入类型检查） |
-| 项目概况 | 待前置阶段确定（`.viberigor/artifacts/project/context/overview.md`） |
-| 测试基线 | 待前置阶段确定（`.viberigor/artifacts/project/context/baseline.md`） |
-| 架构文档 | 待前置阶段确定（`.viberigor/artifacts/project/architecture/architecture.md`） |
+| AI 后端 | `cd ai-backend && npm start`（Express，端口 3001；仅 AI 生成功能需要） |
+| 项目概况 | `.viberigor/artifacts/project/context/overview.md`（2026-12-04） |
+| 测试基线 | `.viberigor/artifacts/project/context/baseline.md`（2026-12-04，基于 3edead2） |
+| 架构文档 | `.viberigor/artifacts/project/architecture/architecture.md`（含术语表与 ADR） |
 | 项目规则正文 | `.viberigor/rules/project.md` |
 | 执行记录 | `.viberigor/state/workflow-state.md` |
 | 项目版 Engine | `.viberigor/workflow/engine.md` |

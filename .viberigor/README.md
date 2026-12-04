@@ -9,6 +9,11 @@
 5. **项目版 Engine**：`.viberigor/workflow/engine.md`——能力对应哪个 Skill 在这里查。
 6. **模板**：`.viberigor/workflow/templates/`——验证记录、经验记录、架构、测试基线、项目概况。
 7. **需求产物**：`openspec/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）、正式规格 `openspec/specs/`。
-8. **项目资料**：`.viberigor/artifacts/project/`（前置阶段执行后产生）。
+8. **项目资料**（前置阶段产物，2026-12-04）：
+   - `.viberigor/artifacts/project/context/overview.md`——项目概况（技术栈、代码地图、主链路）
+   - `.viberigor/artifacts/project/context/baseline.md`——测试基线（检查结果、已知失败、覆盖缺口）
+   - `.viberigor/artifacts/project/architecture/architecture.md`——架构（模块依赖、数据流、接口契约）
+   - `.viberigor/artifacts/project/architecture/domain-model.md`——领域术语表
+   - `.viberigor/artifacts/project/architecture/decisions/`——ADR（0001 历史命令模式、0002 画布文档 v1、0003 AI 校验管线、0004 质量门禁）
 
 受管文件清单与哈希见 `.viberigor/manifest.json`。

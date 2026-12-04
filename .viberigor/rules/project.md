@@ -44,12 +44,23 @@
 - 样式使用 SCSS，全局自动注入 `@/styles/variable.scss`；样式规则由 `lint:style` 检查。
 - 优先复用现有逻辑，不过度抽象；只修改任务相关内容。
 
+### 架构约束
+
+模块边界、接口契约与数据流以 [架构文档](../artifacts/project/architecture/architecture.md) 为准，重要决策见其 `decisions/` 下的 ADR。改代码前必须遵守的硬约束：
+
+- `src/utils/history/**` 与 store 的运行时循环引用是**有意保留**（动态 import 避开加载期循环），不要顺手改成静态 import，也不要在命令模块顶层使用 store（ADR-0001）。
+- AI 返回文本必须走三段校验管线（jsonRepair → validateComponentData → schema 裁剪），任何一段失败整批拒绝；ai-backend 复用前端校验工具是有意的，不要在服务端另写一份（ADR-0003）。
+- 画布持久化文档 `{ version: 1, components, canvasStyle }` 改结构必须升版本并补 `migrateCanvasDocument` 分支；迁移期旧键 `canvasData`/`canvasStyle` 不能删（ADR-0002）。
+- 新增组件类型需同时登记：component-list.js、schema 白名单（21 种）、左侧列表分组。
+- 破坏这些约束的重构属 L3+ 任务，按工程流程走方案与评审。
+
 ## 工程流程与恢复入口
 
 已接入工程流程。开始工作前先读执行记录 `.viberigor/state/workflow-state.md`，核对未完成步骤的实际状态，再从那里继续。
 
 - 工程流程：`.viberigor/workflow/engineering.md`（前置阶段 + 任务流程）
 - 项目版 Engine：`.viberigor/workflow/engine.md`（能力对应哪个 Skill 查它）
+- 项目资料：`.viberigor/artifacts/project/`——概况 `context/overview.md`、测试基线 `context/baseline.md`、架构 `architecture/architecture.md`、术语表 `architecture/domain-model.md`、ADR `architecture/decisions/`
 - 需求产物：`openspec/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）；正式规格 `openspec/specs/`
 - 其余文件的索引：`.viberigor/README.md`
 
@@ -91,7 +102,7 @@
 | 任何提交推送后 | GitHub Actions `.github/workflows/ci.yml`：lint + stylelint + 单测 + build + 全部 smoke | 已接入，合并前须 CI 绿灯 |
 | 构建产物 | `npm run build` | 只能手工运行 |
 
-- 基线（2026-12-02）：eslint 0 error / 88 warning（warning 存量不阻断）；单测 84 passed / 1 todo；build 通过（主 chunk > 500 kB 警告，性能优化阶段处理，非阻断）。
+- 基线（2026-12-04，详见 `.viberigor/artifacts/project/context/baseline.md`）：单测 10 文件 91 passed / 1 todo；eslint 0 error / 88 warning（warning 存量不阻断，不得新增 error）；build 通过（主 chunk > 500 kB 警告，性能优化阶段处理，非阻断）；7 项 smoke 全部通过。
 - 说「做完」前报实际跑过的命令和结果；没跑或跑不了要说明原因。
 
 ## 安全与授权
