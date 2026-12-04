@@ -17,7 +17,7 @@
 | 模块 | 职责 | 依赖 | 对外提供 |
 |---|---|---|---|
 | `src/views/` + `src/components/`（UI 层） | 编辑器界面：画布（Editor/）、左侧列表、工具栏、AI 面板、属性面板 | store、custom-component、utils、composables | 视图与交互入口 |
-| `src/store/index.js` | 全局状态与全部画布操作（约 60 个 state/action，787 行） | utils（deepCopy/toast/generateID/eventBus/style/decompose/changeComponentsSizeWithScale）、custom-component/component-list（commonStyle/commonAttr）、utils/history（SnapshotCommand） | `useMainStore`：componentData、canvasStyleData、curComponent、undo/redo、图层、组合/拆分、动画/事件、锁定、复制粘贴 |
+| `src/store/`（2026-12-04 由 787 行单文件拆分，行为不变） | `index.js` 为 `useMainStore` facade（237 行，71 个导出键逐一不变）；8 个域模块显式传参组装：componentState（组件数组与选中态）、canvasState（画布/编辑模式/深色模式）、editorArea（区域选择/右键菜单）、history（undo/redo 双栈与 recordSnapshot 双形态）、componentActions（增删改/位置样式）、componentMeta（动画/事件/层级/锁定）、clipboard（复制粘贴剪切）、compose（组合/解组/批量删除）；全部文件 <300 行 | 域模块依赖 utils（deepCopy/toast/generateID/eventBus/style/decomposeComponent/$/swap）、custom-component/component-list（commonStyle/commonAttr）、utils/history（SnapshotCommand）；compose 内三处运行时动态 import（见 ADR-0001） | `useMainStore`：componentData、canvasStyleData、curComponent、undo/redo、图层、组合/拆分、动画/事件、锁定、复制粘贴 |
 | `src/utils/history/` | 撤销/重做命令层：HistoryManager（双栈 + 500ms 合并窗口）、BaseCommand、10 余个命令类 | immer、store（**运行时动态 import**，见 ADR-0001） | 命令类与 undoStack/redoStack 操作 |
 | `src/custom-component/` | 组件库：component-list.js（组件清单/默认数据）+ 组件目录（Component.vue + Attr.vue）+ gis/ + common/（useOnEvent 联动） | store（27 处）、utils/runAnimation、eventBus | 已注册组件、组件默认数据 |
 | `src/utils/`（其余） | 纯函数与浏览器工具：jsonRepair、componentValidator、canvasPersistence、geometry、shortcutKey、events、style、gis/ | 无 store 依赖（history 除外） | 可单测的纯函数 |
@@ -75,4 +75,4 @@
 
 - 必须保持：`/api/generate` 请求响应字段；`canvasDocument` v1 文档格式与旧键回退读取；组件 schema 必填字段与白名单（存量画布数据兼容）；AI 输出契约字段（SYSTEM_PROMPT 与前端 normalizeComponent 对应）。
 - 已确认决策：[ADR-0001](decisions/0001-history-command-pattern.md)、[ADR-0002](decisions/0002-canvas-document-v1.md)、[ADR-0003](decisions/0003-ai-validation-pipeline.md)、[ADR-0004](decisions/0004-quality-gate.md)。
-- 遗留问题（记为后续任务，不在前置阶段处理）：store 787 行待拆、`isInEdiotr` 拼写、legacyUndo/Redo 双路径、`src/composables/useSnapshot.js` 疑似死代码、根目录 babel.config.js/vue.config.js 待确认用途、88 个 eslint warning 存量。
+- 遗留问题（记为后续任务，不在前置阶段处理）：`isInEdiotr` 拼写、`src/composables/useSnapshot.js` 疑似死代码、根目录 babel.config.js/vue.config.js 待确认用途、84 个 eslint warning 存量。（store 拆分与 legacyUndo/Redo 双路径已于 2026-12-04 完成/删除）

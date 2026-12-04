@@ -5,13 +5,13 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 4（任务：拆 787 行 store，L3）
+- 活跃执行段：无（执行段 4 已关闭）
 - 分支：`main`
-- 当前阶段与步骤：任务流程阶段 1（需求与分级），proposal.md 已落稿，待用户确认范围与验收
-- 当前需求及其目录：split-main-store；`openspec/changes/split-main-store/`
-- 本任务起点提交与最近一次提交：起点 ab451c2；最近一次提交见下
-- 阻塞与所需输入：阶段 1 门禁——用户确认范围和验收条件
-- 下一动作：用户确认 proposal 后提交规划产物，进入阶段 2 方案（含工程评审）
+- 当前阶段与步骤：执行段 4 全部 7 阶段完成；需求目录已归档到 `openspec/changes/archive/2026-12-04-split-main-store/`
+- 当前需求及其目录：split-main-store（已归档）
+- 本任务起点提交与最近一次提交：起点 ab451c2；终点见执行段 4 交付
+- 阻塞与所需输入：无；`.claude/skills/`（37 个 vr-* skills，untracked）与 `skills-lock.json` 改动待用户决定是否提交
+- 下一动作：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写（留作独立任务）、babel.config.js/vue.config.js 去留
 - 最后更新时间：2026-12-04
 
 ## 安装结果
@@ -159,13 +159,30 @@
 - 关联需求或任务编号、需求目录：split-main-store；`openspec/changes/split-main-store/`
 - 任务等级（L0–L4）：L3（C4 跨模块 / R2 核心链路）
 - 开始时间：2026-12-04
-- 结束时间：（进行中）
+- 结束时间：2026-12-04
 
 ### 步骤表
 
 | 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
 |---|---|---|---|---|---|---|
 | S4-1 | 需求与分级 | proposal.md 落稿，范围与验收经用户确认 | vr-spec-propose | 已完成 | proposal.md（L3 定级、6 条验收、editor-store 能力补记）；提交 1c865e1 | 进入 S4-2 |
-| S4-2 | 方案 | design.md 落稿 + 工程评审 | vr-spec-propose + 评审 agent | 进行中 | design.md（8 域模块分组、依赖显式传参、4 检查点）；工程评审：0 BLOCKER / 3 MAJOR 已修（editorArea 组装顺序前移、clipboard 依赖清单补全、toast mock 方案） | 门禁：用户确认方案 |
+| S4-2 | 方案 | design.md 落稿 + 工程评审 | vr-spec-propose + 评审 agent | 已完成 | design.md（8 域模块分组、依赖显式传参、4 检查点）；工程评审：0 BLOCKER / 3 MAJOR 已修 | 进入 S4-3 |
+| S4-3 | 规格与任务 | editor-store 规格补记 + tasks.md（CP0–CP3） | vr-spec-propose | 已完成 | specs/editor-store/spec.md（9 条需求）+ tasks.md（4 组 9 任务） | 进入 S4-4 |
+| S4-4 | 开发与验证 | CP0 特征测试 → CP1 状态层 → CP2 行为层 → CP3 收尾，按检查点分段提交 | 主执行者（TDD） | 已完成 | CP0 395bfb6/60151ea、CP1 e659bfc、CP2 1ac2423、CP3 f122c1b；store 787→9 文件最大 237 行；导出 71 键逐一不变；lint 0 error / 84 warning、单测 112 passed / 1 todo、7 smoke+build 通过 | 进入 S4-5 |
+| S4-5 | 审查与回归 | 阶段 5 审查 + 缺陷修复 + 浏览器 QA 主路径走查 | 主执行者 | 已完成 | 审查确认 9 处失效调用点（根因 723234f），修复 d528c9d；QA 13 项路径全过、console 无错误；证据入 verification.md（3a5d36a） | 进入 S4-6 |
+| S4-6 | 规格同步 | editor-store delta 同步到主 specs | vr-spec-sync | 已完成 | openspec/specs/editor-store/spec.md 新建（9 条 ADDED 需求合并，自检通过） | 进入 S4-7 |
+| S4-7 | 归档 | knowledge.md + 变更目录归档 + 架构文档更新 + 执行段关闭 | vr-spec-archive | 已完成 | knowledge.md（recordSnapshot 双形态缺陷与拆分经验）；归档到 openspec/changes/archive/2026-12-04-split-main-store/；architecture.md store 模块行与遗留清单、ADR-0001 Consequences 已更新 | 执行段关闭 |
+
+### 事件历史
+
 - 2026-12-04 `S4-2`：design.md 经用户确认；工程评审 3 处 MAJOR 修正已入稿。
 - 2026-12-04 `S4-3`（规格与任务）：editor-store 规格补记（9 条需求）+ tasks.md（4 组 9 任务，CP0–CP3）落稿；阶段 3 门禁自检通过。
+- 2026-12-04 `S4-4`：四个检查点经用户逐段确认（CP1/CP2/CP3 各一次"继续"）。
+- 2026-12-04 `S4-5`：用户先要求确认键盘删除疑似缺陷，确认后要求修复再做 QA；9 处缺陷修复与 13 项 QA 走查一次完成。
+- 2026-12-04 `S4-7`：阶段 6/7 一次完成（用户"继续"确认）；阶段 5 收尾时 `.claude/skills/` 138 个 lint error 阻塞 pre-commit，eslint ignores 加 `.claude/**`（0f9223e）。
+
+### 本次交付
+
+- 已交付范围与证据：787 行 store 拆为 9 文件（最大 237 行），useMainStore 对外 71 键零变化、60 个消费文件零改动；顺带修复 723234f 遗留的 9 处"命令只入栈不执行"缺陷；editor-store 能力首次规格化并同步到主 specs；变更已归档。验证：lint 0 error / 84 warning、单测 112 passed / 1 todo、7 smoke、build、QA 13 项全过。
+- 剩余事项：`.claude/skills/` 与 skills-lock.json 待用户决定是否提交。
+- 下次从哪里开始：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写、babel.config.js/vue.config.js 去留；阶段③性能+安全（manualChunks 分包、XSS 审计、ai-backend 加固）。
