@@ -5,7 +5,7 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：无（执行段 4 已关闭）
+- 活跃执行段：无（执行段 5 已关闭）
 - 分支：`main`
 - 当前阶段与步骤：执行段 4 全部 7 阶段完成；需求目录已归档到 `openspec/changes/archive/2026-12-04-split-main-store/`
 - 当前需求及其目录：split-main-store（已归档）
@@ -186,3 +186,25 @@
 - 已交付范围与证据：787 行 store 拆为 9 文件（最大 237 行），useMainStore 对外 71 键零变化、60 个消费文件零改动；顺带修复 723234f 遗留的 9 处"命令只入栈不执行"缺陷；editor-store 能力首次规格化并同步到主 specs；变更已归档。验证：lint 0 error / 84 warning、单测 112 passed / 1 todo、7 smoke、build、QA 13 项全过。
 - 剩余事项：无（`.claude/skills/` 与 skills-lock.json 已经用户决定提交，662d642）
 - 下次从哪里开始：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写、babel.config.js/vue.config.js 去留；阶段③性能+安全（manualChunks 分包、XSS 审计、ai-backend 加固）。
+
+## 执行段 5（任务：清小尾巴，L1×2）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：任务（两个独立 L1）
+- 目标与范围：①`isInEdiotr` → `isInEditor` 全仓改名（7 处 4 文件，纯内部状态无外部契约）；②删除 babel.config.js（引用未安装的 @vue/cli-plugin-babel）与 vue.config.js（vue-cli webpack 配置，compression-webpack-plugin 未安装，项目实际用 Vite）
+- 关联需求或任务编号、需求目录：无（L1，无需求目录）
+- 任务等级（L0–L4）：L1（C1 局部 / R1 无行为变化）
+- 开始时间：2026-12-04
+- 结束时间：2026-12-04
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S5-1 | 需求与分级 | 核实两任务证据（isInEdiotr 全仓 7 处 4 文件；两个配置的依赖包均未安装） | 主执行者 | 已完成 | 证据核实于会话，用户指令即范围确认 | 进入 S5-2 |
+| S5-2 | 开发与验证 | 删 babel.config.js/vue.config.js（提交 b0e5218）→ isInEdiotr→isInEditor 改名（提交 a6f1664） | 主执行者 | 已完成 | 删除后单测+build 通过；改名后 lint 0 error / 84 warning、单测 112 passed；架构文档两处遗留记载同步更新 | 执行段关闭 |
+
+### 本次交付
+
+- 已交付范围与证据：两个 L1 小尾巴清完——vue-cli 时代死配置删除、isInEditor 拼写改正。阶段② 仅剩拆 AIGenerator.vue。
+- 剩余事项：无
+- 下次从哪里开始：任务流程阶段 1 接「拆 AIGenerator.vue」；之后阶段③性能+安全。
