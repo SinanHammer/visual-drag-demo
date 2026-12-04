@@ -10,7 +10,7 @@
 - 当前阶段与步骤：执行段 4 全部 7 阶段完成；需求目录已归档到 `openspec/changes/archive/2026-12-04-split-main-store/`
 - 当前需求及其目录：split-main-store（已归档）
 - 本任务起点提交与最近一次提交：起点 ab451c2；终点见执行段 4 交付
-- 阻塞与所需输入：无；`.claude/skills/`（37 个 vr-* skills，untracked）与 `skills-lock.json` 改动待用户决定是否提交
+- 阻塞与所需输入：无
 - 下一动作：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写（留作独立任务）、babel.config.js/vue.config.js 去留
 - 最后更新时间：2026-12-04
 
@@ -184,5 +184,5 @@
 ### 本次交付
 
 - 已交付范围与证据：787 行 store 拆为 9 文件（最大 237 行），useMainStore 对外 71 键零变化、60 个消费文件零改动；顺带修复 723234f 遗留的 9 处"命令只入栈不执行"缺陷；editor-store 能力首次规格化并同步到主 specs；变更已归档。验证：lint 0 error / 84 warning、单测 112 passed / 1 todo、7 smoke、build、QA 13 项全过。
-- 剩余事项：`.claude/skills/` 与 skills-lock.json 待用户决定是否提交。
+- 剩余事项：无（`.claude/skills/` 与 skills-lock.json 已经用户决定提交，662d642）
 - 下次从哪里开始：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写、babel.config.js/vue.config.js 去留；阶段③性能+安全（manualChunks 分包、XSS 审计、ai-backend 加固）。
