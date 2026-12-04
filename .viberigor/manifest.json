@@ -1,0 +1,43 @@
+{
+  "targets": [
+    {
+      "agent": "qoder",
+      "entry": "agents.md"
+    },
+    {
+      "agent": "claude-code",
+      "entry": "CLAUDE.md"
+    }
+  ],
+  "paths": {
+    "index": ".viberigor/README.md",
+    "state": ".viberigor/state/workflow-state.md",
+    "workflow": ".viberigor/workflow/engineering.md",
+    "engine": ".viberigor/workflow/engine.md",
+    "templates": ".viberigor/workflow/templates",
+    "rules": ".viberigor/rules/project.md",
+    "projectArtifacts": ".viberigor/artifacts/project",
+    "changes": "openspec/changes",
+    "specs": "openspec/specs"
+  },
+  "files": {
+    ".viberigor/README.md": "sha256:705deec057c55e064c8eb62d78d96a8ac368226f8a6d225ccdba9bbfe9c88c56",
+    ".viberigor/workflow/engineering.md": "sha256:f57d29a30e617eef06c410f3aafb0cbe312da0168576eb7f24f1c9b502ab7ca4",
+    ".viberigor/workflow/engine.md": "sha256:643a20a2cf21f5b8ae7be812e48a4e37c569d0e2ddeb80b6dbf9bb62606caa24",
+    ".viberigor/workflow/templates/verification-template.md": "sha256:ef6131f41f54c7e6a3206ef57c00929a6ec18950385275a8ee82f457932e2b73",
+    ".viberigor/workflow/templates/knowledge-template.md": "sha256:b0b6191ce9b14d3d883abed0ea5a6dbfafb3ad0b730c8adb83d78ea990964624",
+    ".viberigor/workflow/templates/architecture-template.md": "sha256:43f333ac1a6c2492ed605be16eba89ecfd2566dc8e18862c64c5c304008f02ce",
+    ".viberigor/workflow/templates/baseline-template.md": "sha256:21ef43da9e56f870676ac5800ad1dee91ac53472d4f974d425f4b52e39465417",
+    ".viberigor/workflow/templates/overview-template.md": "sha256:34e713ae2ae2e557c67f131cac5ab0bf29119a16c4dc3ffe6fea38c62e794185",
+    ".viberigor/rules/project.md": "sha256:7b6e9fe2abe10b85c3546ecfb70fc0e9a4dfca48ab7f92f181a6bc6fad74c69b",
+    ".viberigor/rules/scopes/store-history.md": "sha256:b0405b8922720295babb273a14f1afc300c1697c900d9ac49aed055d7c60c82f",
+    ".viberigor/rules/scopes/custom-component.md": "sha256:3b789841283b698a25cab8909385b769f40957eb98bc33d560315c95964e7915",
+    ".viberigor/rules/scopes/utils.md": "sha256:5004480ceedd28df1f929774056de314bc141692190150a60af95885470d44e0",
+    ".viberigor/rules/scopes/ai-backend.md": "sha256:96b3d76066a962c0b82ce10beda8b8f6c348cf79cf6934b0f3a594deba7ef16e",
+    ".viberigor/rules/topics/git-workflow.md": "sha256:b3c0e4495f616d04bad5e1f87a96d6daa6e2f1cce05d7b64de945de3a529cb7b",
+    ".viberigor/rules/topics/frontend.md": "sha256:a747911de5750956692a075d0e7f8f1f49ad96a5481896efdda8c9ad4f2b6b1b",
+    "agents.md#viberigor": "sha256:d9738ac870e32674d16163db04074e0a71a0279dc849fb35ffa8510f36aea712",
+    "CLAUDE.md#viberigor": "sha256:d9738ac870e32674d16163db04074e0a71a0279dc849fb35ffa8510f36aea712"
+  },
+  "version": "0.1.1"
+}
