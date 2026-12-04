@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { swap, deepCopy } from '@/utils/utils'
 import toast from '@/utils/toast'
 import generateID from '@/utils/generateID'
@@ -8,11 +8,12 @@ import decomposeComponent from '@/utils/decomposeComponent'
 import { commonStyle, commonAttr } from '@/custom-component/component-list'
 import { createGroupStyle } from '@/utils/style'
 import changeComponentsSizeWithScale from '@/utils/changeComponentsSizeWithScale'
-import { produceWithPatches, applyPatches, enablePatches, setAutoFreeze } from 'immer'
-import { SnapshotCommand } from '@/utils/history'
+import { applyPatches, enablePatches, setAutoFreeze } from 'immer'
 import { useComponentState } from './componentState'
 import { useCanvasState } from './canvasState'
 import { useEditorArea } from './editorArea'
+import { useHistory } from './history'
+import { useComponentActions } from './componentActions'
 
 enablePatches()
 setAutoFreeze(false)
@@ -37,7 +38,35 @@ export const useMainStore = defineStore('main', () => {
         setComponentData,
     } = useComponentState()
 
-    // 2. canvasState：编辑器/画布模式（依赖 componentState）
+    // 2. history：撤销/重做（依赖 componentState）
+    const {
+        undoStack,
+        redoStack,
+        canUndo,
+        canRedo,
+        executeCommand,
+        recordSnapshot,
+        undo,
+        redo,
+        clearHistory,
+        getHistoryInfo,
+    } = useHistory(componentData, curComponent, setCurComponent)
+
+    // 3. componentActions：组件增删改查（依赖 history.recordSnapshot）
+    const {
+        addComponent,
+        deleteComponent,
+        updateComponentPosition,
+        updateComponentStyle,
+        getComponentById,
+        getComponentIndexById,
+        deleteComponentById,
+        deleteComponentByIndex,
+        addComponentAtIndex,
+        setComponentIndex,
+    } = useComponentActions({ componentData, curComponent, curComponentIndex, recordSnapshot })
+
+    // 4. canvasState：编辑器/画布模式（依赖 componentState）
     const {
         editMode,
         canvasStyleData,
@@ -56,7 +85,7 @@ export const useMainStore = defineStore('main', () => {
         setCanvasStyle,
     } = useCanvasState({ componentData, curComponent, isClickComponent })
 
-    // 3. editorArea：编辑器/区域/右键菜单（无跨域依赖）
+    // 5. editorArea：编辑器/区域/右键菜单（无跨域依赖）
     const {
         areaData,
         editor,
@@ -69,230 +98,9 @@ export const useMainStore = defineStore('main', () => {
         hideContextMenu,
     } = useEditorArea()
 
-    // ==================== 历史记录状态 ====================
-    const MAX_HISTORY_SIZE = 50
-    const undoStack = ref([])
-    const redoStack = ref([])
-
-    const canUndo = computed(() => undoStack.value.length > 0)
-    const canRedo = computed(() => redoStack.value.length > 0)
-
     // ==================== 复制粘贴状态 ====================
     const copyData = ref(null)
     const isCut = ref(false)
-
-    // ==================== 历史记录方法（纯 Command 模式） ====================
-
-    const trimStack = () => {
-        if (undoStack.value.length > MAX_HISTORY_SIZE) {
-            undoStack.value.shift()
-        }
-    }
-
-    const isCommand = (obj) => {
-        return obj && typeof obj.execute === 'function' && typeof obj.undo === 'function'
-    }
-
-    const executeCommand = (command) => {
-        const lastSnapshot = undoStack.value[undoStack.value.length - 1]
-
-        if (lastSnapshot && lastSnapshot.command.canMerge(command)) {
-            lastSnapshot.command.merge(command)
-            lastSnapshot.timestamp = Date.now()
-            return
-        }
-
-        undoStack.value.push({
-            command,
-            description: command.description,
-            timestamp: Date.now(),
-        })
-        redoStack.value = []
-        trimStack()
-    }
-
-    const recordSnapshot = (recipeOrCommand, description = '状态变更') => {
-        if (isCommand(recipeOrCommand)) {
-            executeCommand(recipeOrCommand)
-        } else {
-            const recipe = recipeOrCommand || (draft => {})
-            const [nextState, patches, inversePatches] = produceWithPatches(componentData.value, recipe)
-            componentData.value = nextState
-
-            const command = new SnapshotCommand({
-                patches,
-                inversePatches,
-                description,
-            })
-            executeCommand(command)
-        }
-    }
-
-    const undo = async () => {
-        if (undoStack.value.length === 0) return
-
-        const snapshot = undoStack.value.pop()
-        await snapshot.command.undo()
-        redoStack.value.push(snapshot)
-
-        if (curComponent.value) {
-            const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
-            if (!currentComponent) {
-                setCurComponent({ component: null, index: null })
-            } else {
-                setCurComponent({
-                    component: currentComponent,
-                    index: componentData.value.indexOf(currentComponent),
-                })
-            }
-        }
-    }
-
-    const redo = async () => {
-        if (redoStack.value.length === 0) return
-
-        const snapshot = redoStack.value.pop()
-        await snapshot.command.redo()
-        undoStack.value.push(snapshot)
-
-        if (curComponent.value) {
-            const currentComponent = componentData.value.find(c => c.id === curComponent.value.id)
-            if (currentComponent) {
-                setCurComponent({
-                    component: currentComponent,
-                    index: componentData.value.indexOf(currentComponent),
-                })
-            }
-        }
-    }
-
-    const clearHistory = () => {
-        undoStack.value = []
-        redoStack.value = []
-    }
-
-    const getHistoryInfo = () => ({
-        undoCount: undoStack.value.length,
-        redoCount: redoStack.value.length,
-        canUndo: canUndo.value,
-        canRedo: canRedo.value,
-    })
-
-    // ==================== 组件操作方法（带快照记录） ====================
-
-    const addComponent = ({ component, index }) => {
-        recordSnapshot(draft => {
-            if (index !== undefined) {
-                draft.splice(index, 0, component)
-            } else {
-                draft.push(component)
-            }
-        }, '添加组件')
-    }
-
-    const deleteComponent = (index) => {
-        if (index === undefined) {
-            index = curComponentIndex.value
-        }
-
-        if (index == curComponentIndex.value) {
-            curComponentIndex.value = null
-            curComponent.value = null
-        }
-
-        if (/\d/.test(index)) {
-            recordSnapshot(draft => {
-                draft.splice(index, 1)
-            }, '删除组件')
-        }
-    }
-
-    const updateComponentPosition = (componentId, position) => {
-        recordSnapshot(draft => {
-            const component = draft.find(c => c.id === componentId)
-            if (component) {
-                if (position.top !== undefined) component.style.top = Math.round(position.top)
-                if (position.left !== undefined) component.style.left = Math.round(position.left)
-            }
-        }, '移动组件')
-    }
-
-    const updateComponentStyle = (componentId, style) => {
-        recordSnapshot(draft => {
-            const component = draft.find(c => c.id === componentId)
-            if (component) {
-                Object.keys(style).forEach(key => {
-                    if (style[key] !== undefined) {
-                        component.style[key] = Math.round(style[key])
-                    }
-                })
-            }
-        }, '修改样式')
-    }
-
-    const getComponentById = (componentId) => {
-        return componentData.value.find(c => c.id === componentId)
-    }
-
-    const getComponentIndexById = (componentId) => {
-        return componentData.value.findIndex(c => c.id === componentId)
-    }
-
-    const deleteComponentById = (componentId) => {
-        const index = componentData.value.findIndex(c => c.id === componentId)
-        if (index !== -1) {
-            recordSnapshot(draft => {
-                const idx = draft.findIndex(c => c.id === componentId)
-                if (idx !== -1) {
-                    draft.splice(idx, 1)
-                }
-            }, '删除组件')
-            if (curComponent.value && curComponent.value.id === componentId) {
-                curComponent.value = null
-                curComponentIndex.value = null
-            }
-        }
-    }
-
-    const deleteComponentByIndex = (index) => {
-        if (index >= 0 && index < componentData.value.length) {
-            recordSnapshot(draft => {
-                draft.splice(index, 1)
-            }, '删除组件')
-            if (curComponentIndex.value === index) {
-                curComponent.value = null
-                curComponentIndex.value = null
-            } else if (curComponentIndex.value > index) {
-                curComponentIndex.value--
-            }
-        }
-    }
-
-    const addComponentAtIndex = ({ component, index }) => {
-        recordSnapshot(draft => {
-            if (index !== undefined && index >= 0) {
-                draft.splice(index, 0, component)
-            } else {
-                draft.push(component)
-            }
-        }, '添加组件')
-    }
-
-    const setComponentIndex = (componentId, newIndex) => {
-        const currentIndex = componentData.value.findIndex(c => c.id === componentId)
-        if (currentIndex !== -1 && newIndex >= 0 && newIndex < componentData.value.length) {
-            recordSnapshot(draft => {
-                const idx = draft.findIndex(c => c.id === componentId)
-                if (idx !== -1) {
-                    const [comp] = draft.splice(idx, 1)
-                    draft.splice(newIndex, 0, comp)
-                }
-            }, '调整层级')
-            if (curComponent.value && curComponent.value.id === componentId) {
-                curComponentIndex.value = newIndex
-            }
-        }
-    }
 
     // ==================== 动画方法 ====================
 

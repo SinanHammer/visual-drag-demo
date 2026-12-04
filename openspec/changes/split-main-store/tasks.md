@@ -35,19 +35,19 @@
 
 ## 3. CP2：行为层拆分
 
-- [ ] 3.1 拆 history.js
+- [x] 3.1 拆 history.js
     - Files: src/store/history.js（新建）、src/store/index.js（改）
     - Steps: 原样搬移 undoStack/redoStack/canUndo/canRedo 与 trimStack/isCommand/executeCommand/recordSnapshot/undo/redo/clearHistory/getHistoryInfo 到 `useHistory(componentData, curComponent, setCurComponent)`；isCommand 与双形态判断只留此文件
     - Verify: `npm run test:unit` 全绿（storeBehavior.spec.js 的历史栈用例全部通过）
     - Depends on: 2.3
     - No test needed: 搬运性重构，行为由 1.1 特征测试保护
-- [ ] 3.2 拆 componentActions.js
+- [x] 3.2 拆 componentActions.js
     - Files: src/store/componentActions.js（新建）、src/store/index.js（改）
     - Steps: 原样搬移 addComponent/deleteComponent/updateComponentPosition/updateComponentStyle/getComponentById/getComponentIndexById/deleteComponentById/deleteComponentByIndex/addComponentAtIndex/setComponentIndex 到 `useComponentActions({ componentData, curComponent, curComponentIndex, recordSnapshot })`
     - Verify: `npm run test:unit` 全绿；mainStore.spec.js 4 例通过
     - Depends on: 3.1
     - No test needed: 搬运性重构，行为由既有单测保护
-- [ ] 3.3 CP2 检查点验证
+- [x] 3.3 CP2 检查点验证
     - Files: 无新增
     - Steps: lint + 单测 + test:persistence smoke；提交 `refactor(store): CP2 行为层拆分`
     - Verify: `npm run lint:check` 0 error；`npm run test:unit` 全绿；`npm run test:persistence` 通过

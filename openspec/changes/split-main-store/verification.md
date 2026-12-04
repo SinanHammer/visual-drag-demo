@@ -13,6 +13,9 @@
 | 2.1 | `npm run test:unit` | 112 passed / 1 todo | componentState.js 新建（47 行），4 ref + 4 方法原样搬移；index.js 改组装调用。No test needed：行为由 1.1/1.2 特征测试保护 |
 | 2.2 | `npm run test:unit` | 112 passed / 1 todo | canvasState.js（87 行，6 ref + 9 方法，aceSetcurComponent/setClickComponentStatus 显式接收 componentState 依赖）与 editorArea.js（47 行，editor/areaData/menu 三态 + 4 方法）新建。No test needed：搬运性重构 |
 | 2.3 | `npm run lint:check` + `npm run test:unit` + 导出名对照脚本 | 0 error / 112 passed / 71 键逐一相同 | 导出名对照：与 `git show ab451c2:src/store/index.js` 的返回对象逐一比对，71 键无缺失无新增且顺序一致；warning 与 CP0 基线持平（eslint . 89 条全仓，store 目录 7 条均为既有存量）；index.js 787→697 行 |
+| 3.1 | `npm run test:unit` | 112 passed / 1 todo | history.js 新建（121 行），双栈 + 8 方法原样搬移，isCommand 与 recordSnapshot 双形态判断只留本文件；index.js 相应段落删除。No test needed：行为由 1.1 特征测试保护 |
+| 3.2 | `npm run test:unit`（含 mainStore.spec.js） | 112 passed / 1 todo | componentActions.js 新建（129 行），10 个 action 原样搬移，显式依赖 { componentData, curComponent, curComponentIndex, recordSnapshot }；mainStore.spec.js 4 例通过。No test needed：行为由既有单测保护 |
+| 3.3 | `npm run lint:check` + `npm run test:unit` + `npm run test:persistence` + 导出名对照脚本 | 0 error / 112 passed / PERSISTENCE_SMOKE_OK / 71 键逐一相同 | warning 与 CP1 基线持平（89 条全仓）；index.js 697→505 行 |
 
 ## 规格一致性
 
