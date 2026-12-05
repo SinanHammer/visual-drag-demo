@@ -21,17 +21,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import { useMainStore } from '@/store'
 import { storeToRefs } from 'pinia'
-import { DeleteCommand, LayerCommand, AddCommand } from '@/utils/history'
-import { deepCopy } from '@/utils/utils'
-import generateID from '@/utils/generateID'
 
 const store = useMainStore()
-const { menuTop, menuLeft, menuShow, curComponent, curComponentIndex, componentData } = storeToRefs(store)
-
-const copyData = ref(null)
+const { menuTop, menuLeft, menuShow, curComponent } = storeToRefs(store)
 
 const lock = () => {
     store.lock()
@@ -54,89 +48,28 @@ const copy = () => {
     store.copy()
 }
 
-const deepCopyHelper = (data) => {
-    const result = deepCopy(data)
-    result.id = generateID()
-    if (result.component === 'Group') {
-        result.propValue.forEach((component, i) => {
-            result.propValue[i] = deepCopyHelper(component)
-        })
-    }
-    return result
-}
-
 const paste = () => {
-    const copyDataValue = store.copyData
-    if (!copyDataValue) return
-    
-    const data = deepCopyHelper(copyDataValue.data)
-    data.style.top = menuTop.value
-    data.style.left = menuLeft.value
-    
-    const command = new AddCommand({
-        component: data,
-        index: undefined,
-    })
-    store.recordSnapshot(command)
+    store.paste(true)
 }
 
 const deleteComponent = () => {
-    if (!curComponent.value) return
-    
-    const command = new DeleteCommand({
-        componentId: curComponent.value.id,
-        component: curComponent.value,
-        index: curComponentIndex.value,
-    })
-    store.recordSnapshot(command)
+    store.deleteComponent()
 }
 
 const upComponent = () => {
-    if (!curComponent.value || curComponentIndex.value >= componentData.value.length - 1) return
-    
-    const command = new LayerCommand({
-        componentId: curComponent.value.id,
-        action: 'up',
-        prevIndex: curComponentIndex.value,
-        newIndex: curComponentIndex.value + 1,
-    })
-    store.recordSnapshot(command)
+    store.upComponent()
 }
 
 const downComponent = () => {
-    if (!curComponent.value || curComponentIndex.value <= 0) return
-    
-    const command = new LayerCommand({
-        componentId: curComponent.value.id,
-        action: 'down',
-        prevIndex: curComponentIndex.value,
-        newIndex: curComponentIndex.value - 1,
-    })
-    store.recordSnapshot(command)
+    store.downComponent()
 }
 
 const topComponent = () => {
-    if (!curComponent.value || curComponentIndex.value >= componentData.value.length - 1) return
-    
-    const command = new LayerCommand({
-        componentId: curComponent.value.id,
-        action: 'top',
-        prevIndex: curComponentIndex.value,
-        newIndex: componentData.value.length - 1,
-    })
-    store.recordSnapshot(command)
+    store.topComponent()
 }
 
 const bottomComponent = () => {
-    if (!curComponent.value || curComponentIndex.value <= 0) return
-    
-    const command = new LayerCommand({
-        componentId: curComponent.value.id,
-        action: 'bottom',
-        prevIndex: curComponentIndex.value,
-        newIndex: 0,
-    })
-    store.recordSnapshot(command)
+    store.bottomComponent()
 }
 </script>
 

@@ -1,8 +1,5 @@
 import { useMainStore } from '@/store'
 import eventBus from '@/utils/eventBus'
-import { DeleteCommand, AddCommand } from '@/utils/history'
-import { deepCopy } from '@/utils/utils'
-import generateID from '@/utils/generateID'
 
 // 键盘按键码定义
 const ctrlKey = 17
@@ -62,7 +59,7 @@ export function listenGlobalKeyDown() {
     const store = useMainStore()
 
     window.onkeydown = (e) => {
-        if (!store.isInEdiotr) return
+        if (!store.isInEditor) return
 
         const { curComponent } = store
         const { keyCode } = e
@@ -72,12 +69,7 @@ export function listenGlobalKeyDown() {
             isCtrlOrCommandDown = true
         } else if (keyCode == deleteKey && curComponent) {
             // 删除组件
-            const command = new DeleteCommand({
-                componentId: curComponent.id,
-                component: curComponent,
-                index: store.curComponentIndex,
-            })
-            store.recordSnapshot(command)
+            store.deleteComponent()
         } else if (isCtrlOrCommandDown) {
             // 根据组件锁定状态执行对应快捷键
             if (unlockMap[keyCode] && (!curComponent || !curComponent.isLock)) {
@@ -115,26 +107,7 @@ function copy() {
  */
 function paste() {
     const store = useMainStore()
-    const copyDataValue = store.copyData
-    if (!copyDataValue) return
-    
-    const data = deepCopy(copyDataValue.data)
-    data.id = generateID()
-    if (data.component === 'Group') {
-        data.propValue.forEach((component, i) => {
-            data.propValue[i] = deepCopy(data.propValue[i])
-            data.propValue[i].id = generateID()
-        })
-    }
-    // 粘贴位置偏移 10px
-    data.style.top += 10
-    data.style.left += 10
-    
-    const command = new AddCommand({
-        component: data,
-        index: undefined,
-    })
-    store.recordSnapshot(command)
+    store.paste(false)
 }
 
 /**
@@ -203,14 +176,7 @@ function preview() {
  */
 function deleteComponent() {
     const store = useMainStore()
-    if (store.curComponent) {
-        const command = new DeleteCommand({
-            componentId: store.curComponent.id,
-            component: store.curComponent,
-            index: store.curComponentIndex,
-        })
-        store.recordSnapshot(command)
-    }
+    store.deleteComponent()
 }
 
 /**

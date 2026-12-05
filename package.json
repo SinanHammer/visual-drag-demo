@@ -6,10 +6,12 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "check:bundle": "node scripts/check-bundle.mjs",
         "preview": "vite preview",
         "test:unit": "vitest run",
         "test:geometry": "node scripts/geometry-smoke.mjs",
         "test:ai-validation": "node scripts/ai-validation-smoke.mjs",
+        "test:backend-hardening": "node scripts/backend-hardening-smoke.mjs",
         "test:persistence": "node scripts/persistence-smoke.mjs",
         "test:retry": "node scripts/api-retry-smoke.mjs",
         "test:gis-source": "node scripts/gis-source-smoke.mjs",
@@ -24,6 +26,7 @@
     "dependencies": {
         "ace-builds": "^1.12.3",
         "debug": "^4.4.3",
+        "dompurify": "^3.5.1",
         "echarts": "^5.4.1",
         "element-plus": "^2.4.4",
         "html-to-image": "^1.9.0",
@@ -43,6 +46,7 @@
         "eslint-plugin-vue": "^10.13.0",
         "globals": "^17.15.0",
         "husky": "^9.1.7",
+        "jsdom": "^31.0.1",
         "postcss-html": "^2.0.1",
         "postcss-scss": "^4.0.9",
         "sass": "^1.69.5",

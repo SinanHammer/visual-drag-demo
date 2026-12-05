@@ -6,7 +6,56 @@ import { parseAndValidateComponents } from '../src/utils/aiComponentValidation.j
 const app = express()
 
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '1mb' }))
+
+// /api/generate 限流：每 IP 固定窗口 60 秒 10 次（本地工具级，手写实现）
+const RATE_LIMIT_MAX = 10
+const RATE_LIMIT_WINDOW_MS = 60 * 1000
+const rateLimitStore = new Map()
+
+app.use('/api/generate', (req, res, next) => {
+    const ip = req.ip || 'unknown'
+    const now = Date.now()
+    let entry = rateLimitStore.get(ip)
+    if (!entry || now >= entry.resetAt) {
+        entry = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS }
+        rateLimitStore.set(ip, entry)
+    }
+    entry.count += 1
+    if (entry.count > RATE_LIMIT_MAX) {
+        return res.status(429).json({
+            success: false,
+            error: '请求过于频繁，请稍后再试',
+        })
+    }
+    next()
+})
+
+// 请求体超限（express.json limit）返回 JSON 413；畸形 JSON 返回 400，覆盖默认的 HTML 错误页
+app.use((err, req, res, next) => {
+    if (err && err.type === 'entity.too.large') {
+        return res.status(413).json({
+            success: false,
+            error: '请求体过大（上限 1MB）',
+        })
+    }
+    if (err && err.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            success: false,
+            error: '请求体格式错误，请检查 JSON',
+        })
+    }
+    next(err)
+})
+
+// 终态兜底：未预期错误返回通用 JSON 500，不落默认 handler 泄露 stack
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars -- Express 错误中间件须为 4 参签名
+    console.error('❌ 未处理内部错误:', err)
+    res.status(500).json({
+        success: false,
+        error: '内部服务错误，请稍后重试',
+    })
+})
 
 const config = {
     provider: process.env.AI_PROVIDER || 'anthropic',
@@ -15,6 +64,7 @@ const config = {
     baseUrl: process.env.AI_BASE_URL || '',
     maxTokens: parseInt(process.env.AI_MAX_TOKENS) || 4096,
     temperature: parseFloat(process.env.AI_TEMPERATURE) || 0.7,
+    timeoutMs: parseInt(process.env.AI_TIMEOUT_MS) || 60 * 1000,
 }
 
 const SYSTEM_PROMPT = `你是一个专业的低代码 GIS 大屏配置生成器。根据用户需求生成 Vue 组件配置。
@@ -163,7 +213,7 @@ const isRetryableError = (error) => {
 
 async function callAnthropic(prompt) {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
-    const client = new Anthropic({ apiKey: config.apiKey })
+    const client = new Anthropic({ apiKey: config.apiKey, timeout: config.timeoutMs })
     
     const response = await client.messages.create({
         model: config.model,
@@ -193,6 +243,7 @@ async function callOpenAI(prompt) {
             max_tokens: config.maxTokens,
             temperature: config.temperature,
         }),
+        signal: AbortSignal.timeout(config.timeoutMs),
     })
     
     if (!response.ok) {
@@ -258,10 +309,13 @@ app.post('/api/generate', async (req, res) => {
         })
 
     } catch (error) {
+        // 错误二分：自有错误（校验失败等）返回具体文案；内部错误记全量日志、返回通用文案，不外泄细节
         console.error('❌ AI 生成失败:', error)
-        res.status(500).json({ 
+        const ownMessages = ['AI 响应必须是非空组件数组', '生成组件校验失败', '生成组件语义校验失败']
+        const isOwnError = ownMessages.some((m) => error?.message?.startsWith(m))
+        res.status(500).json({
             success: false,
-            error: error.message, 
+            error: isOwnError ? error.message : '生成失败，请稍后重试',
         })
     }
 })

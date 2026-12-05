@@ -19,8 +19,10 @@
                     :title="item.label"
                     @dragstart="handleDragStart"
                 >
-                    <!-- SVG 图标 -->
-                    <span class="card-icon" v-html="getIcon(item)"></span>
+                    <!-- SVG 图标：开发者静态数据，经 sanitizeHtml 净化后渲染 -->
+                    <!-- eslint-disable-next-line vue/no-v-html -->
+                    <span v-if="svgIcons[item.component]" class="card-icon" v-html="getIcon(item)"></span>
+                    <span v-else class="card-icon iconfont" :class="'icon-' + item.icon"></span>
                     <span class="card-label">{{ item.label }}</span>
                 </div>
             </div>
@@ -31,6 +33,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import componentList from '@/custom-component/component-list'
+import { sanitizeHtml } from '@/utils/sanitizeHtml.js'
 
 // 按类别分组
 const basicComponents = ['VText', 'VButton', 'Picture', 'VTable', 'VChart']
@@ -80,13 +83,7 @@ const svgIcons = {
     VTimeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
 }
 
-const getIcon = (item) => {
-    if (svgIcons[item.component]) {
-        return svgIcons[item.component]
-    }
-    // fallback to iconfont
-    return `<span class="iconfont icon-${item.icon}"></span>`
-}
+const getIcon = (item) => sanitizeHtml(svgIcons[item.component])
 
 const handleDragStart = (e) => {
     const card = e.target.closest('.component-card')
@@ -195,7 +192,8 @@ const handleDragStart = (e) => {
             height: 100%;
         }
 
-        :deep(.iconfont) {
+        // iconfont fallback 类直接落在 .card-icon 上（:class 绑定），需匹配同元素而非后代
+        &.iconfont {
             font-size: 20px;
         }
     }
