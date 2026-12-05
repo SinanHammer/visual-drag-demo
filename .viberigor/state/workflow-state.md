@@ -5,13 +5,13 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 6（split-ai-generator）已交付关闭；执行段 7（升级 0.1.1→0.3.0）已完成
+- 活跃执行段：执行段 8（stage3-perf-security，停在阶段 1 门禁待用户确认）；执行段 6/7 已完成
 - 分支：`main`
-- 当前阶段与步骤：任务流程空闲，阶段② 架构重构全部收官；下一任务是阶段③ 性能+安全
-- 当前需求及其目录：无活跃需求；归档见 `.viberigor/changes/archive/`
-- 本任务起点提交与最近一次提交：最近提交 49aa67b（split-ai-generator 交付产物）
-- 阻塞与所需输入：升级改动（.claude/skills 删除、.qoder/skills 0.3.0、skills-lock.json、openspec→.viberigor 重命名、.viberigor 升级文档与 workflow-state.md）留工作区待用户自查提交
-- 下一动作：阶段③ 性能+安全（manualChunks 分包主 chunk<300kB、XSS 审计、ai-backend 加固）；先处理 issues.md 2 条存档问题
+- 当前阶段与步骤：stage3-perf-security 阶段 1 门禁待用户确认 proposal（范围与验收）
+- 当前需求及其目录：stage3-perf-security；`.viberigor/changes/stage3-perf-security/`
+- 本任务起点提交与最近一次提交：起点 3ee871a（升级批次提交后干净工作区）
+- 阻塞与所需输入：用户待办——轮换 LLM API key（.env 已出库后执行）、真实浏览器确认 AI 对话框取消动画
+- 下一动作：门禁确认后进入阶段 2 design
 - 最后更新时间：2026-12-04
 
 ## 安装结果
@@ -259,3 +259,18 @@
 
 - 改动均未提交（升级不做本地提交），留给用户检查后自行提交：.viberigor/ 全部升级改动、.claude/skills/ 删除、skills-lock.json 更新。
 - split-ai-generator 需求目录已迁移到 `.viberigor/changes/split-ai-generator/`，从阶段 2 起按 0.3.0 流程继续。
+
+## 执行段 8（任务：阶段③ 性能+安全，L2）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：任务
+- 变更名与目录：stage3-perf-security；`.viberigor/changes/stage3-perf-security/`
+- 开始时间：2026-12-05
+- 进行中的阶段：阶段 1（proposal 落稿，待用户确认范围与验收门禁）
+- 范围（用户确认的共享理解）：manualChunks 分包（不改引入方式）+ 主 chunk<300kB（原始体积）+ CI 体积门禁；VText v-html CRITICAL 修复（DOMPurify，唯一新增运行时依赖）+ ComponentList 图标渲染去 v-html；ai-backend 本地工具级加固（body 限制/速率限制/超时/错误不外泄，不加新依赖）；.env 出库（用户本人轮换 key，不在任务内）；issues.md 2 条并入。不做：TS 迁移、账号云持久化、新功能、生产级后端加固、git 历史重写。
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S8-0 | 前置调研 | 独立子 agent 查明现状：主 chunk 1028.86kB(gzip 340.61)、element-plus 全量、VText v-html CRITICAL 链路、ai-backend 无限制、.env 已推 origin/main | Explore 子 agent | 已完成 | 调研报告（见 grilling 会话记录与 proposal 现状引用） | 阶段 1 |
+| S8-1 | 需求与分级 | proposal.md 落稿（L2 定级、8 条验收、text-sanitization 与 ai-backend-service 两个新能力）；升级批次已提交 3ee871a、工作区干净 | vr-spec-propose | 已完成 | change.yaml；proposal.md | 门禁：用户确认范围与验收 |
