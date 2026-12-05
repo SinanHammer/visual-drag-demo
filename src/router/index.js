@@ -11,7 +11,7 @@ const routes = [
 
 // 创建路由实例
 const router = createRouter({
-    history: createWebHistory(),  // 使用 HTML5 History 模式
+    history: createWebHistory(import.meta.env.BASE_URL),
     routes,                       // 路由规则
 })
 
