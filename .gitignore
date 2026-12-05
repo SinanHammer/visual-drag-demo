@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # husky
 .husky/_
+
+# ai-backend 本地环境变量
+ai-backend/.env
