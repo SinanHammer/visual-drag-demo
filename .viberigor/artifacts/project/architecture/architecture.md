@@ -20,11 +20,11 @@
 | `src/store/`（2026-12-04 由 787 行单文件拆分，行为不变） | `index.js` 为 `useMainStore` facade（237 行，71 个导出键逐一不变）；8 个域模块显式传参组装：componentState（组件数组与选中态）、canvasState（画布/编辑模式/深色模式）、editorArea（区域选择/右键菜单）、history（undo/redo 双栈与 recordSnapshot 双形态）、componentActions（增删改/位置样式）、componentMeta（动画/事件/层级/锁定）、clipboard（复制粘贴剪切）、compose（组合/解组/批量删除）；全部文件 <300 行 | 域模块依赖 utils（deepCopy/toast/generateID/eventBus/style/decomposeComponent/$/swap）、custom-component/component-list（commonStyle/commonAttr）、utils/history（SnapshotCommand）；compose 内三处运行时动态 import（见 ADR-0001） | `useMainStore`：componentData、canvasStyleData、curComponent、undo/redo、图层、组合/拆分、动画/事件、锁定、复制粘贴 |
 | `src/utils/history/` | 撤销/重做命令层：HistoryManager（双栈 + 500ms 合并窗口）、BaseCommand、10 余个命令类 | immer、store（**运行时动态 import**，见 ADR-0001） | 命令类与 undoStack/redoStack 操作 |
 | `src/custom-component/` | 组件库：component-list.js（组件清单/默认数据）+ 组件目录（Component.vue + Attr.vue）+ gis/ + common/（useOnEvent 联动） | store（27 处）、utils/runAnimation、eventBus | 已注册组件、组件默认数据 |
-| `src/utils/`（其余） | 纯函数与浏览器工具：jsonRepair、componentValidator、canvasPersistence、geometry、shortcutKey、events、style、gis/、aiGeneration（2026-12-04 拆分：画布上下文/prompt 增强/组件规范化/带重试的 /api/generate 调用，重试副作用经 onRetry 回调） | 无 store 依赖（history 除外） | 可单测的纯函数 |
+| `src/utils/`（其余） | 纯函数与浏览器工具：jsonRepair、componentValidator、canvasPersistence、geometry、shortcutKey、events、style、gis/、aiGeneration（2026-12-04 拆分：画布上下文/prompt 增强/组件规范化/带重试的 /api/generate 调用，重试副作用经 onRetry 回调；normalizeComponent 2026-12-05 起不可变写入）、**sanitizeHtml（2026-12-05：DOMPurify 白名单净化，唯一信任边界，所有 v-html 渲染与富文本写回必经）** | 无 store 依赖（history 除外） | 可单测的纯函数 |
 | `src/schemas/component.schema.js` | 组件/画布 schema 校验与数值裁剪 | 无 | validateComponent / validateCanvasDocument / validateAndClamp / safeParse |
 | `src/composables/` | useDragState（Shape 拖拽状态）；useAIGenerator（2026-12-04 拆分：AI 对话框全部响应式状态与 generate/regenerate/confirm 编排，纯逻辑下沉 utils） | store、utils | 拖拽与 AI 生成的组合式函数 |
-| `ai-backend/` | Express 服务（server.js 单文件）：LLM 代理与输出校验 | @anthropic-ai/sdk、OpenAI 兼容 fetch、**前端 src/utils/aiComponentValidation.js（跨包复用）** | HTTP 接口（见接口契约） |
-| `scripts/`、`experiments/` | smoke 脚本、commit-msg 校验、GIS 搭建效率实验协议 | node | 命令行工具 |
+| `ai-backend/` | Express 服务（server.js 单文件）：LLM 代理与输出校验；2026-12-05 加固：请求体 1MB（413）、每 IP 60s/10 次限流（429）、LLM 调用超时（AI_TIMEOUT_MS，默认 60s）、错误二分（自有错误具体文案 / 内部错误通用文案不外泄） | @anthropic-ai/sdk、OpenAI 兼容 fetch（AbortSignal.timeout）、**前端 src/utils/aiComponentValidation.js（跨包复用）** | HTTP 接口（见接口契约） |
+| `scripts/`、`experiments/` | smoke 脚本（含 backend-hardening）、体积门禁 check-bundle、commit-msg 校验、GIS 搭建效率实验协议 | node | 命令行工具 |
 
 依赖方向：UI 层 → store → utils/history →（运行时）store；store → custom-component/component-list；utils（纯函数）不依赖 store；schemas 无依赖。
 
@@ -47,7 +47,7 @@
 已被外部依赖、不能随意改动的接口：
 
 1. **HTTP**（ai-backend/server.js，前端 AIGenerator.vue 依赖其字段）：
-   - `POST /api/generate`：请求 `{ prompt }`；成功 `{ success: true, data: Component[] }`，失败 `{ success: false, error }`。
+   - `POST /api/generate`：请求 `{ prompt }`；成功 `{ success: true, data: Component[] }`，失败 `{ success: false, error }`；2026-12-05 起附加约束：请求体 ≤1MB（超限 413）、每 IP 60 秒 10 次（超限 429）、LLM 调用超时默认 60s（AI_TIMEOUT_MS 可覆盖）、error 字段二分——自有错误（缺 prompt、校验失败、限流）回传具体文案，内部错误（网络/超时/上游异常）回传通用文案「生成失败，请稍后重试」且不含内部细节与密钥。
    - `GET /api/health`：`{ status:'ok', config:{ provider, model, hasApiKey } }`。
    - `GET /api/config`：`{ provider, model, maxTokens, temperature, baseUrl }`。
 2. **localStorage**：`canvasDocument`（v1：`{ version, components, canvasStyle }`）、迁移期双写旧键 `canvasData`/`canvasStyle`、`isDarkMode`。
@@ -66,13 +66,14 @@
 
 | 层 | 覆盖 | 运行方式 |
 |---|---|---|
-| 单元（vitest，12 个文件 128 用例 + 1 todo） | utils 纯函数（jsonRepair、componentValidator、canvasPersistence、apiRetry、geometry、aiComponentValidation、aiGeneration）、store 操作、history 命令、组件注册 | `npm run test:unit`，pre-commit 必跑 |
-| smoke（node 脚本） | geometry、mouse-delta、persistence、retry、gis-source、ai-validation、efficiency | `npm run test:*`，CI 必跑 |
+| 单元（vitest，13 个文件 134 用例 + 1 todo） | utils 纯函数（jsonRepair、componentValidator、canvasPersistence、apiRetry、geometry、aiComponentValidation、aiGeneration、sanitizeHtml）、store 操作、history 命令、组件注册 | `npm run test:unit`，pre-commit 必跑 |
+| smoke（node 脚本） | geometry、mouse-delta、persistence、retry、gis-source、ai-validation、efficiency、backend-hardening | `npm run test:*`，CI 必跑 |
 | 静态 | eslint（0 error 门禁）、stylelint | pre-commit / CI |
-| 人工 | UI 交互主路径（拖拽、属性配置、撤销重做、预览） | 浏览器走查 |
+| 构建产物 | check-bundle（主 chunk <300kB 门禁） | `npm run check:bundle`，build 后 CI 必跑 |
+| 人工 | UI 交互主路径（拖拽、属性配置、撤销重做、预览、AI 生成） | 浏览器走查 |
 
 ## 兼容约束与已确认的决策
 
 - 必须保持：`/api/generate` 请求响应字段；`canvasDocument` v1 文档格式与旧键回退读取；组件 schema 必填字段与白名单（存量画布数据兼容）；AI 输出契约字段（SYSTEM_PROMPT 与前端 normalizeComponent 对应）。
 - 已确认决策：[ADR-0001](decisions/0001-history-command-pattern.md)、[ADR-0002](decisions/0002-canvas-document-v1.md)、[ADR-0003](decisions/0003-ai-validation-pipeline.md)、[ADR-0004](decisions/0004-quality-gate.md)。
-- 遗留问题（记为后续任务，不在前置阶段处理）：`src/composables/useSnapshot.js` 疑似死代码、84 个 eslint warning 存量。（store 拆分与 legacyUndo/Redo 双路径已于 2026-12-04 完成/删除；`isInEdiotr` 拼写已于 2026-12-04 改正；根目录 babel.config.js/vue.config.js 已确认为 vue-cli 时代死配置并于 2026-12-04 删除）
+- 遗留问题（记为后续任务，不在前置阶段处理）：`src/composables/useSnapshot.js` 疑似死代码、82 个 eslint warning 存量。（store 拆分与 legacyUndo/Redo 双路径已于 2026-12-04 完成/删除；`isInEdiotr` 拼写已于 2026-12-04 改正；根目录 babel.config.js/vue.config.js 已确认为 vue-cli 时代死配置并于 2026-12-04 删除；主 chunk 分包 1028.86 kB→11.09 kB 与 ai-backend 加固、ai-backend/.env 出库已于 2026-12-05 完成，见 issues.md 新增 3 条走查发现）
