@@ -1,16 +1,16 @@
 # Change format
 
-The directory layout and file formats stay compatible with OpenSpec, so a project can run the `openspec` CLI over the same files if it wants to. Nothing here needs the CLI.
+Changes and specs live inside the project's `.viberigor/` directory, next to the workflow and rules. Everything is plain files; no command-line tool is involved.
 
 ## Layout
 
 ```
-openspec/
+.viberigor/
 ├── specs/                         main specs: what the system does today
 │   └── <capability-path>/spec.md
 └── changes/
     ├── <change-name>/             one active change
-    │   ├── .openspec.yaml
+    │   ├── change.yaml
     │   ├── proposal.md
     │   ├── design.md
     │   ├── tasks.md
@@ -24,10 +24,9 @@ openspec/
 - `<capability-path>` is the spec directory relative to `specs/` ("user-auth" or "identity/user-auth"). Keep an existing capability's exact path; follow the project's existing organization for new ones.
 - Directories are created when something is first written into them; do not create empty ones.
 
-## .openspec.yaml
+## change.yaml
 
 ```yaml
-schema: spec-driven
 created: YYYY-MM-DD
 ```
 
@@ -87,7 +86,7 @@ Rules:
 - MODIFIED: copy the entire requirement block from the main spec, header text unchanged, then edit it. A partial block loses detail when it is merged. To add a concern without changing existing behavior, use ADDED.
 - REMOVED: give **Reason** and **Migration**.
 - `## Purpose` goes only in the delta for a new capability. To change an existing capability's Purpose, edit the main spec directly.
-- A change has at least one delta spec unless `.openspec.yaml` sets `skip_specs: true`.
+- A change has at least one delta spec unless `change.yaml` sets `skip_specs: true`.
 
 ## Main spec
 

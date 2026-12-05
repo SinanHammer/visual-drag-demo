@@ -1,6 +1,6 @@
 ---
 name: vr-spec-propose
-description: Create or continue a change under openspec/changes/ with its planning artifacts - proposal, delta specs, design and tasks. Use when a requirement needs a written proposal, when the specs or the task list for a change must be drafted or revised, or when the user asks to propose or plan a change.
+description: Create or continue a change under .viberigor/changes/ with its planning artifacts - proposal, delta specs, design and tasks. Use when a requirement needs a written proposal, when the specs or the task list for a change must be drafted or revised, or when the user asks to propose or plan a change.
 license: MIT
 ---
 
@@ -31,11 +31,11 @@ File formats and rules are in [change-format.md](references/change-format.md); r
 
 2. **Find or create the change directory**
 
-   Look in `openspec/changes/` (ignore `archive/`). If a change with this name exists, continue it; do not create a second one. Otherwise create `openspec/changes/<change-name>/` with `.openspec.yaml` as described in the format reference. Do not create other directories ahead of time; `openspec/specs/` and `openspec/changes/archive/` appear when a sync or an archive first writes into them.
+   Look in `.viberigor/changes/` (ignore `archive/`). If a change with this name exists, continue it; do not create a second one. Otherwise create `.viberigor/changes/<change-name>/` with `change.yaml` as described in the format reference. Do not create other directories ahead of time; `.viberigor/specs/` and `.viberigor/changes/archive/` appear when a sync or an archive first writes into them.
 
 3. **Inspect the project before drafting**
 
-   Read the relevant implementation, nearby tests, configuration and docs. Read every main spec in `openspec/specs/` that looks related, in full, including scenarios. Ground scope, approach and tasks in what you find; separate observed behavior from assumptions; surface conflicts with existing specs instead of silently picking a side. Do this discovery now rather than leaving "explore the codebase" as a task.
+   Read the relevant implementation, nearby tests, configuration and docs. Read every main spec in `.viberigor/specs/` that looks related, in full, including scenarios. Ground scope, approach and tasks in what you find; separate observed behavior from assumptions; surface conflicts with existing specs instead of silently picking a side. Do this discovery now rather than leaving "explore the codebase" as a task.
 
 4. **Write each requested artifact, in order**
 
@@ -52,13 +52,13 @@ File formats and rules are in [change-format.md](references/change-format.md); r
 - Why in one or two sentences. What Changes as specific bullets, breaking changes marked **BREAKING**.
 - Classification, Existing Behavior To Preserve and Acceptance Criteria are filled in; each acceptance criterion can be checked by a test, a command or an observable result.
 - Capabilities is the contract with the specs: every capability listed gets a spec file. Reuse an existing capability's exact path rather than adding a near-duplicate. List a capability as modified only when its requirements change, not just its implementation.
-- No capability at all means the change alters no behavior: set `skip_specs: true` in `.openspec.yaml`.
+- No capability at all means the change alters no behavior: set `skip_specs: true` in `change.yaml`.
 - One to two pages. How it is built belongs in `design.md`.
 
 **specs**
 
 - One delta file per capability in the proposal, written one at a time; say which capability before each. Do not rewrite a delta that already exists unless asked.
-- For a modified capability, confirm the path exists under `openspec/specs/` and follow the MODIFIED rules in the format reference.
+- For a modified capability, confirm the path exists under `.viberigor/specs/` and follow the MODIFIED rules in the format reference.
 
 **design.md**
 
@@ -76,5 +76,5 @@ File formats and rules are in [change-format.md](references/change-format.md); r
 
 - Planning only: no project code, no implementation.
 - Re-read dependency artifacts from disk, not from memory of the conversation.
-- Never write a main spec under `openspec/specs/` from this skill; main specs change only through `vr-spec-sync` or `vr-spec-archive`.
+- Never write a main spec under `.viberigor/specs/` from this skill; main specs change only through `vr-spec-sync` or `vr-spec-archive`.
 - If the project's rules or context files constrain an artifact, apply them without copying their text into it.

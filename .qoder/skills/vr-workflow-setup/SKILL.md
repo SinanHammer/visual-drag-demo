@@ -32,7 +32,7 @@ description: 为新项目或历史项目配置规格驱动的工程流程：一�
 2. 把 `assets/` 下的模板复制到 `.viberigor/workflow/templates/`：验证记录、经验记录、架构、测试基线；新项目另加 PRD 和首版拆分，历史项目另加项目概况。
 3. 生成 `.viberigor/README.md`，列出各份正文的位置和读取顺序。尚未产生的文件（如前置阶段的产物）不列，等前置阶段的收尾步骤再补。
 
-`openspec/` 下的目录不在这里创建，第一个需求建立时由变更提案的 Skill 创建。
+`.viberigor/changes/` 和 `.viberigor/specs/` 不在这里创建，第一个需求建立时由变更提案的 Skill 创建。
 
 完成标准：流程正文和项目版 Engine 里的每个引用都指向项目内存在的文件；流程里出现的每个能力都能在项目版 Engine 里查到，或在 Engine 里写明由主执行者直接做。
 

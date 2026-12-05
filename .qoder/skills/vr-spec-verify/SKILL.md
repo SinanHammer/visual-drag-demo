@@ -12,11 +12,11 @@ This check reads artifacts and searches code. It does not run tests or builds, s
 
 1. **Select the change**
 
-   Use the name given. Otherwise infer it from the conversation, or pick the only active change in `openspec/changes/` (ignore `archive/`). If several qualify, ask. Announce "Using change: <name>".
+   Use the name given. Otherwise infer it from the conversation, or pick the only active change in `.viberigor/changes/` (ignore `archive/`). If several qualify, ask. Announce "Using change: <name>".
 
 2. **Read the artifacts**
 
-   Read `proposal.md`, `tasks.md`, `design.md` if present, and every delta spec under `specs/`. Note `skip_specs: true` in `.openspec.yaml`.
+   Read `proposal.md`, `tasks.md`, `design.md` if present, and every delta spec under `specs/`. Note `skip_specs: true` in `change.yaml`.
 
    A check whose artifact is intentionally absent (`skip_specs`, no `design.md`) is **Not applicable**. A check whose evidence is missing or unreadable is **Not verified**, with the reason. Never score either as passing.
 
@@ -27,7 +27,7 @@ This check reads artifacts and searches code. It does not run tests or builds, s
    **Spec coverage.** Extract every requirement from the delta specs and note its section.
 
    - ADDED or MODIFIED: search the code for the behavior (for MODIFIED, the text in the delta, not the old wording). If it appears unimplemented: CRITICAL "Requirement not found: <name>".
-   - REMOVED: the behavior should be gone, so invert the check. The delta gives only the name, so first read the requirement's baseline in the main spec; if a sync already removed it, recover it from version control history of that spec file. With no usable baseline, mark it Not verified and do not search. Then search for the behavior; matches in `openspec/` or docs are not evidence. If a code path still delivers it: CRITICAL "Removed requirement still implemented: <name>", with file and lines. Never report a REMOVED requirement as missing.
+   - REMOVED: the behavior should be gone, so invert the check. The delta gives only the name, so first read the requirement's baseline in the main spec; if a sync already removed it, recover it from version control history of that spec file. With no usable baseline, mark it Not verified and do not search. Then search for the behavior; matches in `.viberigor/` or docs are not evidence. If a code path still delivers it: CRITICAL "Removed requirement still implemented: <name>", with file and lines. Never report a REMOVED requirement as missing.
    - RENAMED: the name changes and the behavior stays. Read the baseline under the FROM name (or the TO name if already synced) and check that behavior is still implemented. If not: CRITICAL "Renamed requirement not found: <TO name>". Do not require code identifiers to be renamed. If the TO name is also MODIFIED, check it there instead.
 
 4. **Correctness**

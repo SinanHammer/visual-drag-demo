@@ -61,7 +61,7 @@
 - 工程流程：`.viberigor/workflow/engineering.md`（前置阶段 + 任务流程）
 - 项目版 Engine：`.viberigor/workflow/engine.md`（能力对应哪个 Skill 查它）
 - 项目资料：`.viberigor/artifacts/project/`——概况 `context/overview.md`、测试基线 `context/baseline.md`、架构 `architecture/architecture.md`、术语表 `architecture/domain-model.md`、ADR `architecture/decisions/`
-- 需求产物：`openspec/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）；正式规格 `openspec/specs/`
+- 需求产物：`.viberigor/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）；正式规格 `.viberigor/specs/`
 - 其余文件的索引：`.viberigor/README.md`
 
 ## 规则维护

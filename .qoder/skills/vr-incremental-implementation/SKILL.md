@@ -132,6 +132,8 @@ NOTICED BUT NOT TOUCHING:
 → Want me to create tasks for these?
 ```
 
+In a VibeRigor project, a defect noticed this way (wrong behavior, not style) goes into the project's issue list through `vr-issue-capture`, then you continue the current task. Style and refactoring ideas stay in a note like the one above.
+
 ### Rule 1: One Thing at a Time
 
 Each increment changes one logical thing. Don't mix concerns:

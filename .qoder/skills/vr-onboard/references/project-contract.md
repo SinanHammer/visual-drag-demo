@@ -18,8 +18,9 @@
 | 目录规则 | `.viberigor/rules/scopes/<模块名>.md`；Agent 原生位置只放指向它的加载入口 |
 | 规则专题 | `.viberigor/rules/topics/<专题名>.md` |
 | 跨需求的项目资料 | `.viberigor/artifacts/project/` |
-| 单个需求的全部文档 | `openspec/changes/<需求名>/`，见“需求产物” |
-| 正式规格 | `openspec/specs/<能力>/spec.md` |
+| 单个需求的全部文档 | `.viberigor/changes/<需求名>/`，见“需求产物” |
+| 正式规格 | `.viberigor/specs/<能力>/spec.md` |
+| 范围外问题清单 | `.viberigor/issues.md`，第一次记录时由 `vr-issue-capture` 创建 |
 | 技能、CI、检查脚本 | 各工具和 Agent 的原生位置 |
 
 写入分工：入口文件、manifest 和执行记录由主执行者统一写；模块只写自己的正文。
@@ -74,7 +75,7 @@ node <vr-onboard 的目录>/scripts/manifest.mjs stamp                   # 把�
 
 - `targets`：本项目接入的 Agent。每项写 Agent 的标识和它的入口文件。
 - `paths`：文件布局表各项的实际路径，未接入的填 `null`。`index`、`state`、`workflow`、`engine`、`rules` 填文件，其余填目录。
-- `files`：受管文件的键到哈希的映射，只由脚本写。受管文件是本体系生成的索引（`.viberigor/README.md`）、流程正文、项目版 Engine、模板、全局规则正文、目录规则、专题，以及入口文件的受管区块。执行记录、项目资料和各需求目录里的文档不算受管文件。
+- `files`：受管文件的键到哈希的映射，只由脚本写。受管文件是本体系生成的索引（`.viberigor/README.md`）、流程正文、项目版 Engine、模板、全局规则正文、目录规则、专题，以及入口文件的受管区块。执行记录、项目资料、范围外问题清单和各需求目录里的文档不算受管文件。
 - `version`：受管文件是照哪一版 Skill 生成的，只由脚本的 `stamp` 写，完整接入和升级结束时各写一次。没有这个字段或值为 `null` 的是加入版本号之前的旧接入。版本号的含义见 [升级说明](upgrade-notes.md)。
 
 填好的例子：
@@ -90,8 +91,8 @@ node <vr-onboard 的目录>/scripts/manifest.mjs stamp                   # 把�
     "templates": ".viberigor/workflow/templates",
     "rules": ".viberigor/rules/project.md",
     "projectArtifacts": ".viberigor/artifacts/project",
-    "changes": "openspec/changes",
-    "specs": "openspec/specs"
+    "changes": ".viberigor/changes",
+    "specs": ".viberigor/specs"
   },
   "files": {
     ".viberigor/workflow/engineering.md": "sha256:3f2a…",
@@ -125,11 +126,11 @@ node <vr-onboard 的目录>/scripts/manifest.mjs stamp                   # 把�
 
 ## 需求产物
 
-一个 L2 及以上需求的全部文档放在同一个需求目录 `openspec/changes/<需求名>/`：
+一个 L2 及以上需求的全部文档放在同一个需求目录 `.viberigor/changes/<需求名>/`：
 
 | 文件 | 内容 | 写入阶段 |
 |---|---|---|
-| `.openspec.yaml` | 变更的元信息 | 1 |
+| `change.yaml` | 变更的元信息 | 1 |
 | `proposal.md` | 为什么做、改什么、等级、需保留的行为、验收条件 | 1 |
 | `design.md` | 影响分析、技术决策、兼容、回归范围、回退 | 2 |
 | `specs/<能力>/spec.md` | 规格变更 | 3 |
@@ -137,9 +138,9 @@ node <vr-onboard 的目录>/scripts/manifest.mjs stamp                   # 把�
 | `verification.md` | 任务验证、规格一致性、回归、审查、QA、验收证据、交付状态 | 4–6 |
 | `knowledge.md` | 本需求沉淀的经验 | 7 |
 
-目录结构和文件格式与 OpenSpec 兼容，细则见 `vr-spec-propose` 的格式说明。正式规格在 `openspec/specs/<能力>/spec.md`，只通过规格同步或变更归档修改；现有能力还没有正式规格时的做法见工程流程阶段 3。
+目录结构和文件格式的细则见 `vr-spec-propose` 的格式说明。正式规格在 `.viberigor/specs/<能力>/spec.md`，只通过规格同步或变更归档修改；现有能力还没有正式规格时的做法见工程流程阶段 3。
 
-需求结束时整个目录移到 `openspec/changes/archive/YYYY-MM-DD-<需求名>/`。跨需求共享的资料放 `.viberigor/artifacts/project/`，需求文档引用它们：
+需求结束时整个目录移到 `.viberigor/changes/archive/YYYY-MM-DD-<需求名>/`。跨需求共享的资料放 `.viberigor/artifacts/project/`，需求文档引用它们：
 
 | 资料 | 位置 |
 |---|---|

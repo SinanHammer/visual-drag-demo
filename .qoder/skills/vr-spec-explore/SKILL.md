@@ -101,14 +101,14 @@ Unicode diagram glyphs can render at different widths across terminals, fonts, a
 
 ## Change Awareness
 
-You know how changes and specs are organized under `openspec/`. Use that naturally; don't force it.
+You know how changes and specs are organized under `.viberigor/`. Use that naturally; don't force it.
 
 ### Check for context
 
 At the start, quickly check what exists:
 
-- Active changes: the directories under `openspec/changes/`, ignoring `archive/`. Their `proposal.md` and `tasks.md` show what is in flight and how far along it is.
-- Capabilities: the main specs under `openspec/specs/<capability-path>/spec.md`. These are what the project already claims to do. Skim each spec's Purpose and requirement names first; before deciding what is already covered or what should change, read the relevant specs in full, including scenarios.
+- Active changes: the directories under `.viberigor/changes/`, ignoring `archive/`. Their `proposal.md` and `tasks.md` show what is in flight and how far along it is.
+- Capabilities: the main specs under `.viberigor/specs/<capability-path>/spec.md`. These are what the project already claims to do. Skim each spec's Purpose and requirement names first; before deciding what is already covered or what should change, read the relevant specs in full, including scenarios.
 - Project context: in a project using the VibeRigor workflow, the overview, architecture and rules indexed in `.viberigor/README.md`.
 
 Ground your thinking in these. They are constraints to follow, not content to reproduce: do not copy them into the conversation or into any artifact you create.
@@ -122,14 +122,14 @@ Think freely. When insights crystallize, you might offer:
 
 A user's request to capture a new change confirms creation and the artifacts they requested. An accepted offer confirms only what you offered. Ask before expanding the capture scope. Never implement code in Explore.
 
-To capture, use `vr-spec-propose` for the artifacts the user confirmed; it creates the change directory and its `.openspec.yaml`. If they asked only to start a change, stop after the proposal. When the requested capture is done, stop there and say where the work continues. Capturing artifacts never starts implementing them.
+To capture, use `vr-spec-propose` for the artifacts the user confirmed; it creates the change directory and its `change.yaml`. If they asked only to start a change, stop after the proposal. When the requested capture is done, stop there and say where the work continues. Capturing artifacts never starts implementing them.
 
 ### When a change exists
 
 If the user mentions a change or you detect one is relevant:
 
 1. **Read existing artifacts for context**
-   - Read the files in `openspec/changes/<name>/`: `proposal.md`, `design.md`, `tasks.md` and the delta specs under `specs/`.
+   - Read the files in `.viberigor/changes/<name>/`: `proposal.md`, `design.md`, `tasks.md` and the delta specs under `specs/`.
 
 
 2. **Reference them naturally in conversation**
@@ -309,7 +309,7 @@ But this summary is optional. Sometimes the thinking IS the value.
 - **Don't rush** - Discovery is thinking time, not task time
 - **Don't force structure** - Let patterns emerge naturally
 - **Don't auto-capture** - If you offer to capture, wait for the user's answer before writing any files. For the user's own capture request, follow the capture rules above.
-- **Don't scaffold by hand** - Create a change through `vr-spec-propose`, so the directory and its `.openspec.yaml` follow the format.
+- **Don't scaffold by hand** - Create a change through `vr-spec-propose`, so the directory and its `change.yaml` follow the format.
 - **Do visualize** - A good diagram is worth many paragraphs
 - **Do explore the codebase** - Ground discussions in reality
 - **Do question assumptions** - Including the user's and your own

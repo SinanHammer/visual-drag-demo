@@ -73,6 +73,7 @@ L0 和 L1 任务整个任务只输出一次小结。
 | 增量实现 | `vr-incremental-implementation` | 每个任务的实现，小步切分 |
 | 调试 | `vr-systematic-debugging` | 缺陷或验证失败 |
 | 完成前验证 | `vr-verification-before-completion` | 阶段 4 结束时、交付前，以及任何时候声称“完成”或“通过”之前 |
+| 范围外问题 | `vr-issue-capture` | 任何阶段发现不属于本任务范围的缺陷时记下；阶段 6 经用户同意后提交 |
 
 ### 专项
 

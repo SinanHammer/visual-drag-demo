@@ -1,6 +1,6 @@
 ---
 name: vr-spec-sync
-description: Merge a change's delta specs into the main specs under openspec/specs/, without archiving the change. Use when the main specs must be brought up to date with a delivered change, or when the user asks to sync specs.
+description: Merge a change's delta specs into the main specs under .viberigor/specs/, without archiving the change. Use when the main specs must be brought up to date with a delivered change, or when the user asks to sync specs.
 license: MIT
 ---
 
@@ -12,15 +12,15 @@ You do the merge yourself: read each delta spec and edit the main spec directly.
 
 1. **Select the change**
 
-   Use the name given. Otherwise infer it from the conversation, or pick the only active change in `openspec/changes/` (ignore `archive/`). If several qualify, list those that have a `specs/` directory and ask. Announce "Using change: <name>".
+   Use the name given. Otherwise infer it from the conversation, or pick the only active change in `.viberigor/changes/` (ignore `archive/`). If several qualify, list those that have a `specs/` directory and ask. Announce "Using change: <name>".
 
 2. **Find the delta specs**
 
-   The delta specs are the `spec.md` files under `openspec/changes/<name>/specs/`. If there are none, say so and stop. If the caller named a subset, sync only that subset and never widen it; a named file that does not exist is reported, not dropped.
+   The delta specs are the `spec.md` files under `.viberigor/changes/<name>/specs/`. If there are none, say so and stop. If the caller named a subset, sync only that subset and never widen it; a named file that does not exist is reported, not dropped.
 
 3. **Merge each delta into its main spec**
 
-   For each delta at `specs/<capability-path>/spec.md`, the main spec is `openspec/specs/<capability-path>/spec.md`. Read both before editing.
+   For each delta at `specs/<capability-path>/spec.md`, the main spec is `.viberigor/specs/<capability-path>/spec.md`. Read both before editing.
 
    **The main spec does not exist yet (new capability).** Only ADDED requirements can create it. If the delta has MODIFIED or RENAMED requirements, stop for this capability and report that its main spec does not exist; never invent the missing requirement. Skip REMOVED with a warning. Create the main spec only when there are ADDED requirements to put in it: title `# <capability> Specification`, a `## Purpose` copied verbatim from the delta (a brief TBD placeholder if the delta has none), and `## Requirements` holding the ADDED requirements.
 
@@ -32,8 +32,8 @@ You do the merge yourself: read each delta spec and edit the main spec directly.
 
    1. this run removed the requirements that emptied it; the spec was not already empty;
    2. the spec still has its `## Purpose` and nothing besides the title, Purpose, the Requirements header and requirement blocks;
-   3. the change's `.openspec.yaml` declares `retire_capabilities: true`;
-   4. the file is inside the project's real `openspec/specs/` (do not follow a symlink out of it).
+   3. the change's `change.yaml` declares `retire_capabilities: true`;
+   4. the file is inside the project's real `.viberigor/specs/` (do not follow a symlink out of it).
 
    If any condition fails, leave the main spec untouched, stop for this capability, and say which condition blocked it. When only the marker is missing, say that: it is the one thing the user can add. Never leave an empty `## Requirements` section.
 
@@ -50,7 +50,7 @@ You do the merge yourself: read each delta spec and edit the main spec directly.
    - Content the delta did not mention is unchanged and in its original order.
    - No two requirements in one spec share a name.
 
-   If the `openspec` CLI happens to be installed, also run `openspec validate --specs`. A failed check means the sync failed: report what differs and do not claim success.
+   A failed check means the sync failed: report what differs and do not claim success.
 
 5. **Summarize**
 

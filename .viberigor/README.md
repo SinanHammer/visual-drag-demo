@@ -8,7 +8,7 @@
 4. **工程流程**：`.viberigor/workflow/engineering.md`——历史项目前置阶段 + 七阶段任务流程。
 5. **项目版 Engine**：`.viberigor/workflow/engine.md`——能力对应哪个 Skill 在这里查。
 6. **模板**：`.viberigor/workflow/templates/`——验证记录、经验记录、架构、测试基线、项目概况。
-7. **需求产物**：`openspec/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）、正式规格 `openspec/specs/`。
+7. **需求产物**：`.viberigor/changes/<需求名>/`（第一个 L2 及以上需求建立时创建）、正式规格 `.viberigor/specs/`。
 8. **项目资料**（前置阶段产物，2026-12-04）：
    - `.viberigor/artifacts/project/context/overview.md`——项目概况（技术栈、代码地图、主链路）
    - `.viberigor/artifacts/project/context/baseline.md`——测试基线（检查结果、已知失败、覆盖缺口）

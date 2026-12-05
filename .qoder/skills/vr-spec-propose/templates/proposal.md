@@ -29,7 +29,7 @@
 - `<capability-path>`: <what this capability covers>
 
 ### Modified Capabilities
-<!-- Existing capabilities whose REQUIREMENTS change. Use the exact existing path under openspec/specs/. Leave empty if none. -->
+<!-- Existing capabilities whose REQUIREMENTS change. Use the exact existing path under .viberigor/specs/. Leave empty if none. -->
 - `<existing-capability-path>`: <what requirement is changing>
 
 ## Impact

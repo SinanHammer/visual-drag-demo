@@ -5,13 +5,13 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 6（任务：拆 AIGenerator.vue，L2）
+- 活跃执行段：执行段 6（split-ai-generator）已交付关闭；执行段 7（升级 0.1.1→0.3.0）已完成
 - 分支：`main`
-- 当前阶段与步骤：执行段 4 全部 7 阶段完成；需求目录已归档到 `openspec/changes/archive/2026-12-04-split-main-store/`
-- 当前需求及其目录：split-main-store（已归档）
-- 本任务起点提交与最近一次提交：起点 ab451c2；终点见执行段 4 交付
-- 阻塞与所需输入：无
-- 下一动作：回到任务流程阶段 1 接下一个任务；候选：拆 AIGenerator.vue、isInEdiotr 拼写（留作独立任务）、babel.config.js/vue.config.js 去留
+- 当前阶段与步骤：任务流程空闲，阶段② 架构重构全部收官；下一任务是阶段③ 性能+安全
+- 当前需求及其目录：无活跃需求；归档见 `.viberigor/changes/archive/`
+- 本任务起点提交与最近一次提交：最近提交 49aa67b（split-ai-generator 交付产物）
+- 阻塞与所需输入：升级改动（.claude/skills 删除、.qoder/skills 0.3.0、skills-lock.json、openspec→.viberigor 重命名、.viberigor 升级文档与 workflow-state.md）留工作区待用户自查提交
+- 下一动作：阶段③ 性能+安全（manualChunks 分包主 chunk<300kB、XSS 审计、ai-backend 加固）；先处理 issues.md 2 条存档问题
 - 最后更新时间：2026-12-04
 
 ## 安装结果
@@ -54,6 +54,7 @@
 | vr-systematic-debugging | 已安装 | 待验证 | |
 | vr-test-driven-development | 已安装 | 待验证 | |
 | vr-verification-before-completion | 已安装 | 待验证 | |
+| vr-issue-capture | 已安装 | 待验证 | 0.3.0 新增；问题清单 `.viberigor/issues.md` 首次记录时创建 |
 | vr-workflow-setup | 已安装 | 已实测 | 本次接入按它配置工作流 |
 
 安装方式：Skills CLI 从 `.claude/skills` 迁移/重装到 `.qoder/skills`（提交 372dbff，skills-lock.json 已更新），完整性与 `skills-lock.json` 哈希一致。之后在流程里第一次实际用到某个 Skill 时，把“待验证”改为已实测。
@@ -155,8 +156,8 @@
 ## 执行段 4（任务：拆 787 行 store，L3）
 
 - 类型（接入／升级／前置阶段／首版建设／任务）：任务（架构重构）
-- 目标与范围：按 openspec/changes/split-main-store/ 拆分主 store 为域模块；useMainStore facade 对外导出零变化
-- 关联需求或任务编号、需求目录：split-main-store；`openspec/changes/split-main-store/`
+- 目标与范围：按 .viberigor/changes/split-main-store/ 拆分主 store 为域模块；useMainStore facade 对外导出零变化
+- 关联需求或任务编号、需求目录：split-main-store；`.viberigor/changes/split-main-store/`
 - 任务等级（L0–L4）：L3（C4 跨模块 / R2 核心链路）
 - 开始时间：2026-12-04
 - 结束时间：2026-12-04
@@ -170,8 +171,8 @@
 | S4-3 | 规格与任务 | editor-store 规格补记 + tasks.md（CP0–CP3） | vr-spec-propose | 已完成 | specs/editor-store/spec.md（9 条需求）+ tasks.md（4 组 9 任务） | 进入 S4-4 |
 | S4-4 | 开发与验证 | CP0 特征测试 → CP1 状态层 → CP2 行为层 → CP3 收尾，按检查点分段提交 | 主执行者（TDD） | 已完成 | CP0 395bfb6/60151ea、CP1 e659bfc、CP2 1ac2423、CP3 f122c1b；store 787→9 文件最大 237 行；导出 71 键逐一不变；lint 0 error / 84 warning、单测 112 passed / 1 todo、7 smoke+build 通过 | 进入 S4-5 |
 | S4-5 | 审查与回归 | 阶段 5 审查 + 缺陷修复 + 浏览器 QA 主路径走查 | 主执行者 | 已完成 | 审查确认 9 处失效调用点（根因 723234f），修复 d528c9d；QA 13 项路径全过、console 无错误；证据入 verification.md（3a5d36a） | 进入 S4-6 |
-| S4-6 | 规格同步 | editor-store delta 同步到主 specs | vr-spec-sync | 已完成 | openspec/specs/editor-store/spec.md 新建（9 条 ADDED 需求合并，自检通过） | 进入 S4-7 |
-| S4-7 | 归档 | knowledge.md + 变更目录归档 + 架构文档更新 + 执行段关闭 | vr-spec-archive | 已完成 | knowledge.md（recordSnapshot 双形态缺陷与拆分经验）；归档到 openspec/changes/archive/2026-12-04-split-main-store/；architecture.md store 模块行与遗留清单、ADR-0001 Consequences 已更新 | 执行段关闭 |
+| S4-6 | 规格同步 | editor-store delta 同步到主 specs | vr-spec-sync | 已完成 | .viberigor/specs/editor-store/spec.md 新建（9 条 ADDED 需求合并，自检通过） | 进入 S4-7 |
+| S4-7 | 归档 | knowledge.md + 变更目录归档 + 架构文档更新 + 执行段关闭 | vr-spec-archive | 已完成 | knowledge.md（recordSnapshot 双形态缺陷与拆分经验）；归档到 .viberigor/changes/archive/2026-12-04-split-main-store/；architecture.md store 模块行与遗留清单、ADR-0001 Consequences 已更新 | 执行段关闭 |
 
 ### 事件历史
 
@@ -208,3 +209,53 @@
 - 已交付范围与证据：两个 L1 小尾巴清完——vue-cli 时代死配置删除、isInEditor 拼写改正。阶段② 仅剩拆 AIGenerator.vue。
 - 剩余事项：无
 - 下次从哪里开始：任务流程阶段 1 接「拆 AIGenerator.vue」；之后阶段③性能+安全。
+
+## 执行段 6（任务：拆 AIGenerator.vue，L2）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：任务
+- 目标与范围：AIGenerator.vue（592 行）拆出 utils 纯函数模块与 composable，对外契约零变化
+- 关联需求或任务编号、需求目录：split-ai-generator；`.viberigor/changes/split-ai-generator/`
+- 任务等级（L0–L4）：L2（C1 局部 / R2 AI 链路，无对外契约变化）
+- 开始时间：2026-12-04
+- 结束时间：（进行中）
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S6-1 | 需求与分级 | proposal.md 落稿（L2 定级、6 条验收、ai-generation 能力补记） | vr-spec-propose | 已完成 | proposal.md；提交 ddba195 | 门禁：用户确认范围与验收 |
+| S6-2 | 设计 | design.md 落稿（7 项决策、24 键导出清单、风险对策）；用户确认门禁通过 | vr-spec-propose | 已完成 | design.md | 阶段 3：specs delta + tasks.md |
+| S6-3 | 规格与任务 | ai-generation delta spec（6 需求 14 场景）+ tasks.md（4 组 6 任务）落稿 | vr-spec-propose | 已完成 | specs/ai-generation/spec.md；tasks.md | 阶段 4：开发实施 |
+| S6-4 | 开发实施 | TDD：aiGeneration 16 例先红后绿；utils/composable/接线三文件 <300 行；lint 0 error/84 warning；build 通过；浏览器走查（取消视觉关闭为隐藏标签页 transition 环境因素，旧版对照排除回归）；verification.md、architecture.md 更新 | vr-test-driven-development / vr-incremental-implementation | 已完成 | verification.md；代码提交 68094a8 | 阶段 5：规格一致性检查 |
+| S6-5 | 规格一致性检查 | vr-spec-verify：6/6 任务、6 需求全覆盖实现、7 决策全遵循；1 warning（编排场景自动化缺口，QA/存量佐证） | vr-spec-verify | 已完成 | verification.md「规格一致性」节 | 阶段 6：代码审查 |
+| S6-6 | 代码审查 | 独立子 agent 审查 ddba195..68094a8：无 Critical/Important，4 条 Minor（测试断言偏弱与 normalizeComponent 入参变异记入 issues.md；文档提交留阶段 7；design.md 风险行矛盾已修正）；结论 Ready to merge: Yes | vr-requesting-code-review | 已完成 | verification.md「审查」节；issues.md；design.md | 阶段 7：交付（spec-sync + 归档 + 产物提交） |
+| S6-7 | 交付 | vr-spec-sync：ai-generation 合并进 .viberigor/specs/ai-generation/spec.md（6 需求 14 场景）；vr-spec-archive：归档至 .viberigor/changes/archive/2026-12-04-split-ai-generator/（补 knowledge.md）；verification.md 交付节更新；产物提交 49aa67b（pre-commit 全绿）。执行段 6 关闭 | vr-spec-sync / vr-spec-archive | 已完成（关闭） | 提交 49aa67b；主规格 specs/ai-generation/ | 执行段 6 结束；下一任务：阶段③ 性能+安全 |
+
+## 执行段 6 交付小结
+
+- 变更：split-ai-generator（拆 592 行 AIGenerator.vue），行为零变化
+- 提交：ddba195（proposal）→ 68094a8（代码，4 文件）→ 49aa67b（交付产物，10 文件）
+- 质量证据：128 单测全绿、lint 0 error/84 warning、build 通过、8 路径浏览器走查、规格一致性无 CRITICAL、代码审查 Ready to merge: Yes
+- 遗留：issues.md 2 条（阶段③处理）；升级改动（.claude 删除、.qoder/skills 0.3.0、skills-lock.json、openspec→.viberigor 重命名、.viberigor 升级文档与 workflow-state.md）仍留工作区待用户自查提交
+
+## 执行段 7（升级：Skills 0.1.1 → 0.3.0）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：升级
+- 起止版本号：0.1.1 → 0.3.0（installed 0.3.0 / recorded 0.1.1 / step minor；0.2.0 有迁移事项故执行迁移）
+- 开始时间：2026-12-04
+- 结束时间：2026-12-04
+- 进行中的任务：split-ai-generator（执行段 6）停在阶段 1 门禁，随 changes/ 迁移，升级后从下一阶段按新版流程继续
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S7-1 | 升级准备 | verify/version 核对；执行段 6 登记（proposal 提交 ddba195） | vr-onboard | 已完成 | version 输出 step minor | 迁移 |
+| S7-2 | 0.2.0 迁移 | openspec/changes→.viberigor/changes、openspec/specs→.viberigor/specs（git mv）、.openspec.yaml→change.yaml（git mv×2）、删空 openspec/、manifest paths 更新 | vr-onboard | 已完成 | git mv 保留历史；grep 确认 .viberigor 内 openspec 引用 0 处残留 | 流程更新 |
+| S7-3 | 0.3.0 流程更新 | engineering.md 8 处（范围外问题节、提交约定表、路径）、engine.md 3 处（vr-issue-capture 行等）、verification-template.md 加范围外问题行、README/规则路径更新、安装表加 vr-issue-capture | vr-onboard | 已完成 | 上述文件编辑完成 | 收尾 |
+| S7-4 | 收尾 | record 登记 5 个受管文件、stamp 写入 0.3.0、verify 通过；汇报并提醒用户自行检查提交 | vr-onboard | 已完成 | manifest version=0.3.0；verify 全绿 | 回到 split-ai-generator 阶段 1 门禁 |
+
+### 交付
+
+- 改动均未提交（升级不做本地提交），留给用户检查后自行提交：.viberigor/ 全部升级改动、.claude/skills/ 删除、skills-lock.json 更新。
+- split-ai-generator 需求目录已迁移到 `.viberigor/changes/split-ai-generator/`，从阶段 2 起按 0.3.0 流程继续。

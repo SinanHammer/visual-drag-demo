@@ -17,19 +17,19 @@
     "templates": ".viberigor/workflow/templates",
     "rules": ".viberigor/rules/project.md",
     "projectArtifacts": ".viberigor/artifacts/project",
-    "changes": "openspec/changes",
-    "specs": "openspec/specs"
+    "changes": ".viberigor/changes",
+    "specs": ".viberigor/specs"
   },
   "files": {
-    ".viberigor/README.md": "sha256:17d40790a32524dd5e8efeaed223032a912748939cbb89984421f3a438fdb2a4",
-    ".viberigor/workflow/engineering.md": "sha256:4c98315ed297d5ad5257259723db901d043780081d76770e217478927402f57b",
-    ".viberigor/workflow/engine.md": "sha256:643a20a2cf21f5b8ae7be812e48a4e37c569d0e2ddeb80b6dbf9bb62606caa24",
-    ".viberigor/workflow/templates/verification-template.md": "sha256:ef6131f41f54c7e6a3206ef57c00929a6ec18950385275a8ee82f457932e2b73",
+    ".viberigor/README.md": "sha256:3a44f47d9f5abbb61acb196ea18f7646af4b76601d2bc9e34532802a108ae1f9",
+    ".viberigor/workflow/engineering.md": "sha256:828a56fe704d333d6fb0c40af25ee7b9a49a5202872ca4ab1ad3a6106af58bfb",
+    ".viberigor/workflow/engine.md": "sha256:ee941745b18eb59936f07d2899441e5d74a285b5d6e0c8e5e454c238030bbf6d",
+    ".viberigor/workflow/templates/verification-template.md": "sha256:ea81ba830a02211eb7491c7c38c100fd1f6de364001976ca198e70f052f12ea1",
     ".viberigor/workflow/templates/knowledge-template.md": "sha256:b0b6191ce9b14d3d883abed0ea5a6dbfafb3ad0b730c8adb83d78ea990964624",
     ".viberigor/workflow/templates/architecture-template.md": "sha256:43f333ac1a6c2492ed605be16eba89ecfd2566dc8e18862c64c5c304008f02ce",
     ".viberigor/workflow/templates/baseline-template.md": "sha256:21ef43da9e56f870676ac5800ad1dee91ac53472d4f974d425f4b52e39465417",
     ".viberigor/workflow/templates/overview-template.md": "sha256:34e713ae2ae2e557c67f131cac5ab0bf29119a16c4dc3ffe6fea38c62e794185",
-    ".viberigor/rules/project.md": "sha256:741021f1380b68e315268b5f872143be900bf258563bd8a651093cb9768052fa",
+    ".viberigor/rules/project.md": "sha256:361761dcb3f5c6c540e5a81a7cb9fecf31d18dff590a4f514d0ca7ca0fafd7f8",
     ".viberigor/rules/scopes/store-history.md": "sha256:b0405b8922720295babb273a14f1afc300c1697c900d9ac49aed055d7c60c82f",
     ".viberigor/rules/scopes/custom-component.md": "sha256:3b789841283b698a25cab8909385b769f40957eb98bc33d560315c95964e7915",
     ".viberigor/rules/scopes/utils.md": "sha256:5004480ceedd28df1f929774056de314bc141692190150a60af95885470d44e0",
@@ -39,5 +39,5 @@
     "agents.md#viberigor": "sha256:d9738ac870e32674d16163db04074e0a71a0279dc849fb35ffa8510f36aea712",
     "CLAUDE.md#viberigor": "sha256:d9738ac870e32674d16163db04074e0a71a0279dc849fb35ffa8510f36aea712"
   },
-  "version": "0.1.1"
+  "version": "0.3.0"
 }
