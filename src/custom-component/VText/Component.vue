@@ -18,11 +18,14 @@
             @mousedown="handleMousedown"
             @blur="handleBlur"
             @input="handleInput"
-            v-html="element.propValue"
+            v-html="sanitizedPropValue"
         ></div>
     </div>
     <div v-else class="v-text preview">
-        <div :style="{ verticalAlign: element.style.verticalAlign, padding:element.style.padding + 'px' }" v-html="element.propValue"></div>
+        <div
+            :style="{ verticalAlign: element.style.verticalAlign, padding:element.style.padding + 'px' }"
+            v-html="sanitizedPropValue"
+        ></div>
     </div>
 </template>
 
@@ -32,6 +35,7 @@ import { storeToRefs } from 'pinia'
 import { useMainStore } from '@/store'
 import { keycodes } from '@/utils/shortcutKey.js'
 import sendRequest from '@/utils/request'
+import { sanitizeHtml } from '@/utils/sanitizeHtml.js'
 import { useOnEvent } from '../common/useOnEvent'
 import eventBus from '@/utils/eventBus'
 
@@ -66,6 +70,9 @@ const ctrlKey = 17
 const isCtrlDown = ref(false)
 const cancelRequest = ref(null)
 
+// 渲染前净化：存量数据与编辑内容统一走单一信任边界
+const sanitizedPropValue = computed(() => sanitizeHtml(props.element.propValue))
+
 // 使用 OnEvent 组合式函数
 useOnEvent(props)
 
@@ -76,7 +83,7 @@ const onComponentClick = () => {
 }
 
 const handleInput = (e) => {
-    emit('input', props.element, e.target.innerHTML)
+    emit('input', props.element, sanitizeHtml(e.target.innerHTML))
 }
 
 const handleKeydown = (e) => {
@@ -113,14 +120,13 @@ const clearStyle = (e) => {
         document.execCommand('insertText', false, textContent)
     }
 
-    emit('input', props.element, e.target.innerHTML)
+    emit('input', props.element, sanitizeHtml(e.target.innerHTML))
 }
 
 const handleBlur = (e) => {
-    props.element.propValue = e.target.innerHTML || '&nbsp;'
-    const html = e.target.innerHTML
+    const html = sanitizeHtml(e.target.innerHTML)
     if (html !== '') {
-        props.element.propValue = e.target.innerHTML
+        props.element.propValue = html
     } else {
         props.element.propValue = ''
         nextTick(() => {
