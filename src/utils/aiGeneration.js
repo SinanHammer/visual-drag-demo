@@ -50,22 +50,31 @@ ${canvasInfo.hasMapComponent ? '- 当前已有地图组件，新组件应避免�
 }
 
 /**
- * 规范化 AI 返回的组件数据
+ * 规范化 AI 返回的组件数据；不修改传入对象，返回全新对象
  */
 export const normalizeComponent = (component) => {
-    component.id = generateID()
-    component.animations = component.animations || []
-    component.events = component.events || {}
-    if (Array.isArray(component.events)) {
-        component.events = {}
-    }
-    component.groupStyle = component.groupStyle || {}
-    component.isLock = component.isLock === undefined ? false : component.isLock
-    component.isHide = false
-    component.collapseName = component.collapseName || 'style'
+    const events = Array.isArray(component.events) || !component.events
+        ? {}
+        : component.events
 
-    if (!component.linkage || Object.keys(component.linkage).length === 0) {
-        component.linkage = {
+    const normalized = {
+        ...component,
+        id: generateID(),
+        animations: component.animations || [],
+        events,
+        groupStyle: component.groupStyle || {},
+        isLock: component.isLock === undefined ? false : component.isLock,
+        isHide: false,
+        collapseName: component.collapseName || 'style',
+        style: {
+            rotate: 0,
+            opacity: 1,
+            ...component.style,
+        },
+    }
+
+    if (!normalized.linkage || Object.keys(normalized.linkage).length === 0) {
+        normalized.linkage = {
             duration: 0,
             data: [{
                 id: '',
@@ -76,13 +85,7 @@ export const normalizeComponent = (component) => {
         }
     }
 
-    component.style = {
-        rotate: 0,
-        opacity: 1,
-        ...component.style,
-    }
-
-    return component
+    return normalized
 }
 
 /**

@@ -11,6 +11,7 @@
         "test:unit": "vitest run",
         "test:geometry": "node scripts/geometry-smoke.mjs",
         "test:ai-validation": "node scripts/ai-validation-smoke.mjs",
+        "test:backend-hardening": "node scripts/backend-hardening-smoke.mjs",
         "test:persistence": "node scripts/persistence-smoke.mjs",
         "test:retry": "node scripts/api-retry-smoke.mjs",
         "test:gis-source": "node scripts/gis-source-smoke.mjs",

@@ -118,6 +118,16 @@ describe('aiGeneration', () => {
             expect(comp.isLock).toBe(true)
             expect(comp.style.rotate).toBe(45)
         })
+
+        it('不可变：不修改传入对象、不就地改写引用字段', () => {
+            const input = { component: 'v-text', style: { width: 100 } }
+            const before = JSON.stringify(input)
+            const comp = normalizeComponent(input)
+            expect(JSON.stringify(input)).toBe(before)
+            expect(input).not.toBe(comp)
+            expect(input.id).toBeUndefined()
+            expect(Object.keys(input)).toEqual(['component', 'style'])
+        })
     })
 
     describe('fetchGeneratedComponents', () => {
@@ -159,6 +169,10 @@ describe('aiGeneration', () => {
             const onRetry = vi.fn(attempt => events.push(`retry-${attempt}`))
 
             const promise = fetchGeneratedComponents('p', { onRetry })
+            // 先冲刷微任务让第 1 次 fetch 完成进入退避等待；
+            // 在退避时钟推进之前锁定时序：onRetry 必须先于 sleep 触发
+            await vi.advanceTimersByTimeAsync(0)
+            expect(events).toEqual(['fetch-1', 'retry-1'])
             await vi.advanceTimersByTimeAsync(1000)
             const data = await promise
 
