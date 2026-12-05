@@ -57,7 +57,34 @@ dev server（localhost:8080）+ ai-backend（:3001，真实 deepseek 配置）+ 
 
 ## 规格一致性
 
-vr-spec-verify 于阶段 5 执行（本文件在阶段 4 交付时先记录实现侧证据，一致性核对结果在阶段 5 补记）。
+vr-spec-verify 于阶段 5 执行（2026-12-05，核对基线 8b12490 工作区）。
+
+| 维度 | 状态 |
+|---|---|
+| Completeness | 12/12 任务完成（tasks.md 全部 [x]，逐项与代码/脚本/配置核对）；2 个 delta spec 共 6 条 ADDED 需求全部在代码中找到实现；无 REMOVED/RENAMED 需求 |
+| Correctness | 6/6 需求实现与意图一致；9/16 场景有自动化测试覆盖（sanitizeHtml.spec 5 例 + backend-hardening smoke 16 断言 + aiGeneration 不可变/时序断言），其余 7 场景由 QA 走查或实现核对佐证（见 WARNING） |
+| Coherence | design 9 项决策全部遵循（manualChunks 函数式、check-bundle 独立脚本、sanitizeHtml 单一信任边界、ComponentList :class 改造、dompurify+jsdom 依赖、后端手写限制、错误二分、.env 出库方式、normalizeComponent 不可变）；代码模式与项目一致 |
+
+### CRITICAL
+
+无。
+
+### WARNING
+
+- 场景未自动化覆盖（实现核对与 QA 佐证）：
+  - text-sanitization「编辑写回被净化」「存量数据渲染安全」2 场景：VText 为组件级逻辑无单测挂载，QA 走查三条净化路径实测佐证（handleInput:86 / clearStyle:123 / handleBlur:127 均先 sanitizeHtml 再写回）。
+  - ai-backend-service「窗口后恢复」场景：smoke 未测窗口过期后放行；实现为固定窗口重置（server.js:20-22），逻辑直观。
+  - ai-backend-service「key 未配置返回具体文案」场景：smoke 未测该路径；实现存在（server.js:269-274），缺 prompt 400 已覆盖同类的自有错误分支。
+  - ai-backend-service「响应与日志不含密钥」：smoke 仅断言响应体不含 dummy key；服务端日志侧由实现核对（server.js:335 仅打印「已配置」，全文件无 apiKey 值输出）佐证。
+  建议：后续如引入组件挂载测试或 e2e 时补齐前两条；后端三条属低风险分支，可维持现状。
+
+### SUGGESTION
+
+- design.md 决策 7 的通用文案写作「生成失败，请稍后重试（详情见服务端日志）」，实现与 proposal 为「生成失败，请稍后重试」。语义一致，仅为文档措辞差异，无需改代码；可选：将 design.md 措辞对齐。
+
+### Assessment
+
+No critical issues. 4 warning（均为场景自动化覆盖缺口，有 QA 走查或实现核对佐证，不阻塞）、1 suggestion（文档措辞对齐）。
 
 ## 验收条件
 
@@ -74,7 +101,36 @@ vr-spec-verify 于阶段 5 执行（本文件在阶段 4 交付时先记录实�
 
 ## 审查
 
-阶段 6 代码审查（独立子 agent）待执行。
+阶段 6 代码审查（独立子 agent，2026-12-05，范围 0dcb06f..8b12490）。
+
+审查者独立复跑验证佐证：test:unit 134 通过 / 1 todo；lint:check 0 error / 82 warning（与 84→82 对账一致）；check-bundle 对当前代码产物通过（dist 09:52 晚于最后提交 09:51）。
+
+**核对为正确的关键点**：限流不信任 X-Forwarded-For（req.ip 取 socket 地址）；413/429 中间件顺序正确；固定窗口重置正确；v-html 全仓仅 VText×2 + ComponentList×1 且全部经 sanitizeHtml，写回三处先净化；smoke 超时断言与实现核算相符（≈3.4s < 8s）；fake timers 时序断言与不可变断言均非恒真；.env 出库验证通过；manualChunks 分包实测正确。
+
+### CRITICAL
+
+无。
+
+### WARNING
+
+用户裁定（2026-12-05）：#1 #3 修复，#2 #4 接受。
+
+1. **JSON 解析错误走 Express 默认 handler 泄露 stack**（server.js:35-43）——**已修复（TDD）**：smoke 新增场景 6（畸形 JSON → 400 JSON、不泄露 stack，红 3 断言失败复现泄露）；server.js 错误中间件补 `entity.parse.failed` → 400「请求体格式错误，请检查 JSON」+ 终态兜底 handler（未预期错误 → 通用 JSON 500，全量进服务端日志）。smoke 20/20 全绿。
+2. **限流 Map 永不清扫过期条目**（server.js:14-24）——**接受**：本地工具级风险低。
+3. **iconfont fallback 丢失 font-size:20px**（ComponentList.vue:25 + 195-197）——**已修复**：scoped 样式改 `&.iconfont { font-size: 20px }` 匹配同元素类。lint warning 对账：修复引入 server.js 兜底 handler `next` 未使用 warning 1 条（4 参签名必需），以 eslint-disable 行内注释处理，最终 82 warning / 0 error 与修复前持平。
+4. **自有错误识别用 startsWith 硬编码文案清单**（server.js:299-300）——**接受**：无泄露风险（反向不成立），文案改动退化方向安全。
+
+### SUGGESTION
+
+1. check-bundle.mjs:5 — dist 不存在时 ENOENT 原始堆栈，建议 try/catch 给友好提示。
+2. vite.config.js:15 — 子串匹配使 vue-vendor 吞掉 vue-echarts/vue-demi；仅分组精度问题，可改 `/` 边界匹配。
+3. backend-hardening-smoke.mjs — 端口 3901-3905/3910 硬编码，被占用时错误信息不指向端口冲突；可选启动前探测。
+4. server.js:160-175（存量非本次引入）— withRetry 无条件重试所有错误，isRetryableError 是死代码；可留 issues。
+5. aiGeneration.js:63-65 — 不可变仅指顶层不写入，events/linkage/animations 为浅拷贝共享引用；输入即 JSON.parse 产物实际无害，注释可注明语义。
+
+### Assessment
+
+可交付。无 CRITICAL，安全目标主体达成且有真实测试佐证；WARNING #1（stack 泄露缺口）建议修复后交付，#2 #3 #4 可修复或明确接受。
 
 ## 交付
 

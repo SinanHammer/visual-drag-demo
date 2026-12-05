@@ -31,7 +31,7 @@ app.use('/api/generate', (req, res, next) => {
     next()
 })
 
-// 请求体超限（express.json limit）返回 JSON 413，覆盖默认的 HTML 错误页
+// 请求体超限（express.json limit）返回 JSON 413；畸形 JSON 返回 400，覆盖默认的 HTML 错误页
 app.use((err, req, res, next) => {
     if (err && err.type === 'entity.too.large') {
         return res.status(413).json({
@@ -39,7 +39,22 @@ app.use((err, req, res, next) => {
             error: '请求体过大（上限 1MB）',
         })
     }
+    if (err && err.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            success: false,
+            error: '请求体格式错误，请检查 JSON',
+        })
+    }
     next(err)
+})
+
+// 终态兜底：未预期错误返回通用 JSON 500，不落默认 handler 泄露 stack
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars -- Express 错误中间件须为 4 参签名
+    console.error('❌ 未处理内部错误:', err)
+    res.status(500).json({
+        success: false,
+        error: '内部服务错误，请稍后重试',
+    })
 })
 
 const config = {

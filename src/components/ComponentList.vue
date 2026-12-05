@@ -192,7 +192,8 @@ const handleDragStart = (e) => {
             height: 100%;
         }
 
-        :deep(.iconfont) {
+        // iconfont fallback 类直接落在 .card-icon 上（:class 绑定），需匹配同元素而非后代
+        &.iconfont {
             font-size: 20px;
         }
     }

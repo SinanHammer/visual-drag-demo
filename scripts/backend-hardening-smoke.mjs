@@ -163,7 +163,25 @@ async function scenarioTimeout() {
     }
 }
 
-const scenarios = [scenario413, scenario429, scenario400, scenarioGenericError, scenarioTimeout]
+// 场景 6：畸形 JSON 请求体 → 400 JSON，不落默认 handler 泄露 stack
+async function scenarioMalformedJson() {
+    console.log('\n场景 6：畸形 JSON 请求体（stack 泄露防护）')
+    const port = 3906
+    const child = startServer(port, { AI_PROVIDER: 'openai', AI_BASE_URL: 'http://127.0.0.1:9' })
+    try {
+        await waitForServer(port)
+        const res = await post(port, '{invalid json')
+        const text = await res.text()
+        check('返回 400', res.status === 400, `实际 ${res.status}`)
+        check('响应为 JSON', (res.headers.get('content-type') || '').includes('application/json'), res.headers.get('content-type'))
+        check('文案具体（请求体格式错误）', text.includes('请求体格式'), text.slice(0, 200))
+        check('不泄露 stack 与解析错误原文', !text.includes('Unexpected token') && !text.includes('at '), text.slice(0, 200))
+    } finally {
+        stopServer(child)
+    }
+}
+
+const scenarios = [scenario413, scenario429, scenario400, scenarioGenericError, scenarioTimeout, scenarioMalformedJson]
 for (const s of scenarios) {
     try {
         await s()
