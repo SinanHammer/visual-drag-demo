@@ -32,6 +32,13 @@
 <!-- Existing capabilities whose REQUIREMENTS change. Use the exact existing path under .viberigor/specs/. Leave empty if none. -->
 - `<existing-capability-path>`: <what requirement is changing>
 
+## Source
+
+<!-- Only when written from a requirements document; delete this section otherwise. -->
+- **Document**: <!-- path under source/, and which file is authoritative when a converted .md sits beside the original -->
+- **Date or version**:
+- **Added by clarification**: <!-- what the document left out that the questions settled -->
+
 ## Impact
 
 <!-- Affected code, APIs, dependencies, systems. -->

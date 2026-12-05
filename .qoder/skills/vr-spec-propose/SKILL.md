@@ -1,6 +1,6 @@
 ---
 name: vr-spec-propose
-description: Create or continue a change under .viberigor/changes/ with its planning artifacts - proposal, delta specs, design and tasks. Use when a requirement needs a written proposal, when the specs or the task list for a change must be drafted or revised, or when the user asks to propose or plan a change.
+description: Create or continue a change under .viberigor/changes/ with its planning artifacts - proposal, delta specs, design and tasks. Use when a requirement needs a written proposal, when an existing requirements document must be turned into a proposal, when the specs or the task list for a change must be drafted or revised, or when the user asks to propose or plan a change.
 license: MIT
 ---
 
@@ -29,6 +29,8 @@ File formats and rules are in [change-format.md](references/change-format.md); r
 
    Ask before creating anything when an ambiguity would change scope, observable behavior, compatibility or acceptance criteria. For minor details, make a reasonable assumption and record it in the artifact.
 
+   **When the user provides a requirements document**, it is the input: do not re-ask what it already settles. Read it in full, list what it leaves out or leaves vague against the proposal's required sections, and list where it contradicts the main specs, the architecture docs or the code's actual behavior. Ask only about those gaps and conflicts. Once the change directory exists, copy the document into its `source/` directory as described in the format reference; if it contains customer data, secrets or anything else that should not enter the repository, stop and ask the user before copying.
+
 2. **Find or create the change directory**
 
    Look in `.viberigor/changes/` (ignore `archive/`). If a change with this name exists, continue it; do not create a second one. Otherwise create `.viberigor/changes/<change-name>/` with `change.yaml` as described in the format reference. Do not create other directories ahead of time; `.viberigor/specs/` and `.viberigor/changes/archive/` appear when a sync or an archive first writes into them.
@@ -53,6 +55,7 @@ File formats and rules are in [change-format.md](references/change-format.md); r
 - Classification, Existing Behavior To Preserve and Acceptance Criteria are filled in; each acceptance criterion can be checked by a test, a command or an observable result.
 - Capabilities is the contract with the specs: every capability listed gets a spec file. Reuse an existing capability's exact path rather than adding a near-duplicate. List a capability as modified only when its requirements change, not just its implementation.
 - No capability at all means the change alters no behavior: set `skip_specs: true` in `change.yaml`.
+- Written from a requirements document: fill in Source with the document's path under `source/`, its date or version, and what the clarifying questions added. Existing Behavior To Preserve is checked against the architecture docs and the code, not copied from the document. Without a document, delete the Source section.
 - One to two pages. How it is built belongs in `design.md`.
 
 **specs**

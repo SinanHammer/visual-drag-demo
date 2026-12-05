@@ -15,6 +15,7 @@ Changes and specs live inside the project's `.viberigor/` directory, next to the
     │   ├── design.md
     │   ├── tasks.md
     │   ├── specs/<capability-path>/spec.md    delta specs
+    │   ├── source/                optional: the requirements document as received
     │   ├── verification.md        added during implementation
     │   └── knowledge.md           added before archiving
     └── archive/YYYY-MM-DD-<change-name>/
@@ -23,6 +24,10 @@ Changes and specs live inside the project's `.viberigor/` directory, next to the
 - `<change-name>` is kebab-case and names the change ("add-order-export").
 - `<capability-path>` is the spec directory relative to `specs/` ("user-auth" or "identity/user-auth"). Keep an existing capability's exact path; follow the project's existing organization for new ones.
 - Directories are created when something is first written into them; do not create empty ones.
+
+## source/
+
+Present only when the change started from a requirements document. Copy the document in with its original file name. When it is a format an agent cannot read directly (Word, PDF), put a converted `<original-name>.md` beside it; the proposal's Source section says which file is authoritative. A later version from the requester goes in as another file with the version in its name; the earlier ones stay. Files here are a record of what was received: never edit them, and never treat them as the requirement once the proposal is confirmed.
 
 ## change.yaml
 

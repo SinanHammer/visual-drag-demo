@@ -5,14 +5,14 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 8（stage3-perf-security，停在阶段 1 门禁待用户确认）；执行段 6/7 已完成
+- 活跃执行段：执行段 9（升级 0.3.0 → 0.5.0，改动待用户检查提交）；执行段 6/7/8 已完成
 - 分支：`main`
-- 当前阶段与步骤：stage3-perf-security 阶段 1 门禁待用户确认 proposal（范围与验收）
-- 当前需求及其目录：stage3-perf-security；`.viberigor/changes/stage3-perf-security/`
-- 本任务起点提交与最近一次提交：起点 3ee871a（升级批次提交后干净工作区）
-- 阻塞与所需输入：用户待办——轮换 LLM API key（.env 已出库后执行）、真实浏览器确认 AI 对话框取消动画
-- 下一动作：门禁确认后进入阶段 2 design
-- 最后更新时间：2026-12-04
+- 当前阶段与步骤：stage3-perf-security 已全部完成并归档（变更关闭）；无进行中的需求
+- 当前需求及其目录：无活跃需求；stage3-perf-security 已归档至 `.viberigor/changes/archive/2026-12-05-stage3-perf-security/`
+- 本任务起点提交与最近一次提交：stage3 起点 3ee871a；最近提交 6ab1dec（README 重写）
+- 阻塞与所需输入：升级改动未提交（升级不做本地提交），待用户检查后自行提交
+- 下一动作：用户提交升级改动；之后回到任务流程阶段 1 接下一个任务
+- 最后更新时间：2026-12-05
 
 ## 安装结果
 
@@ -281,3 +281,21 @@
 | S8-6 | 代码审查 | 独立子 agent 审查 0dcb06f..8b12490 并独立复跑验证（134 单测/0 error/门禁通过）；无 CRITICAL，4 WARNING（JSON 解析错误泄露 stack、限流 Map 不清扫、iconfont fallback 丢 20px、startsWith 文案清单弱耦合）+ 5 SUGGESTION；安全关键点核对正确（限流不信任 XFF、中间件顺序、净化覆盖全仓 v-html） | 独立子 agent | 已完成 | verification.md 审查节 | 门禁：用户裁定 #1 #3 修复、#2 #4 接受，进阶段 7 |
 | S8-7 | 审查修复 | TDD 修复 #1：smoke 场景 6 红复现 stack 泄露 → server.js 补 entity.parse.failed 400 + 终态兜底 500，smoke 20/20；修复 #3：ComponentList scoped 改 &.iconfont 匹配同元素；回归：lint 82 warning/0 error（新增 warning 经 eslint-disable 处理持平）、test:unit 134 passed、build+check:bundle 通过 | 主执行者 | 已完成 | 提交 163e6da | 阶段 7：vr-spec-sync 合并主规格 → vr-spec-archive 归档 |
 | S8-8 | 交付 | vr-spec-sync：text-sanitization（2 需求/6 场景）与 ai-backend-service（4 需求/7 场景）均新建主规格，自检通过；vr-spec-archive：补 knowledge.md 后归档至 .viberigor/changes/archive/2026-12-05-stage3-perf-security（13/13 任务完成，产物齐全）；收官汇报 | vr-spec-sync；vr-spec-archive | 已完成 | .viberigor/specs/text-sanitization/spec.md；.viberigor/specs/ai-backend-service/spec.md；archive/2026-12-05-stage3-perf-security/ | 变更关闭；推送/PR/合并与 issues 提交留用户决定；用户人工待办：轮换 LLM API key、真实浏览器确认 AI 对话框取消动画 |
+
+## 执行段 9（升级：Skills 0.3.0 → 0.5.0）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：升级
+- 起止版本号：0.3.0 → 0.5.0（installed 0.5.0 / recorded 0.3.0 / step minor）
+- 开始时间：2026-12-05
+- 结束时间：2026-12-05
+- 进行中的任务：无（stage3-perf-security 已在 S8-8 归档关闭；0.4.0 迁移事项仅针对新项目，本历史项目跳过）
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S9-1 | 升级准备 | verify（全部 ok）/ version（step minor）；核对工作区（.viberigor 与入口干净）；执行段 8 确认已关闭 | vr-onboard | 已完成 | version 输出 step=minor | 流程更新 |
+| S9-2 | 0.5.0 迁移（PR 模板） | 项目无自有 PR 模板（.github/.gitlab 均无），复制 pr-template.md 到 `.viberigor/workflow/templates/` | vr-onboard | 已完成 | templates/pr-template.md 新建 | 流程更新 |
+| S9-3 | 流程更新 | engineering.md 按 0.5.0 重写（0.4.0 需求来源节、0.5.0 阶段 6 PR 描述与提交约定、历史项目删减首版/roadmap 相关句段）；"项目命令与文档位置"保留原有实值并新增 PR 模板行；README.md 模板索引补 PR 描述；5 个既有模板 diff 为 SAME 未重写；engine.md diff 仅项目化差异未重写 | vr-workflow-setup | 已完成 | engineering.md、README.md 重写；pr-template.md 登记 | 收尾 |
+| S9-4 | 规则核对 | vr-rule-system 验收：4 scopes + 2 topics 链接完好、引用无环；规则正文 9 章节与新版 project-rules-template 完全对齐，无缺口无多余 | vr-onboard | 已完成 | 核对输出全 ok | 收尾 |
+| S9-5 | 收尾 | record 3 项（engineering.md、README.md、pr-template.md）、stamp 写入 0.5.0、verify 全绿（18 项 ok）、version step=none；执行记录当前摘要已纠正（原摘要停留在 stage3 阶段 1 门禁的过期状态） | vr-onboard | 已完成 | manifest version=0.5.0 | 用户检查后自行提交 |
