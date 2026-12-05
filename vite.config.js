@@ -5,7 +5,33 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
+// manualChunks：按依赖 id 匹配传递依赖，把大体量第三方库拆出主 chunk。
+// 见 .viberigor/changes/stage3-perf-security/design.md 决策 1。
+const vendorGroups = {
+    'element-plus': ['element-plus', '@element-plus'],
+    'vue-vendor': ['vue', 'vue-router', 'pinia'],
+    echarts: ['echarts', 'vue-echarts', 'zrender'],
+    ace: ['ace-builds'],
+}
+
+function manualChunks(id) {
+    if (!id.includes('node_modules')) return undefined
+    for (const [name, pkgs] of Object.entries(vendorGroups)) {
+        if (pkgs.some((pkg) => id.includes(`node_modules/${pkg}`))) {
+            return name
+        }
+    }
+    return undefined
+}
+
 export default defineConfig({
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks,
+            },
+        },
+    },
     plugins: [
         vue(),
         AutoImport({

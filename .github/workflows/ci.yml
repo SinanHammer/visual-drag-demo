@@ -19,3 +19,4 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:geometry && npm run test:mouse-delta && npm run test:persistence && npm run test:retry && npm run test:gis-source && npm run test:ai-validation
       - run: npm run build
+      - run: npm run check:bundle
