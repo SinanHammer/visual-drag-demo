@@ -21,7 +21,8 @@
 1. 网格线
 
 ## 在线 DEMO
-* [预览入口（Github）不翻墙可能速度慢](https://woai3c.github.io/visual-drag-demo)
+* [预览入口（Github）不翻墙可能速度慢](https://sinanhammer.github.io/visual-drag-demo/)
+* AI 辅助生成功能依赖独立后端（`ai-backend/`），在线 DEMO 为纯静态部署，该功能不可用；本地使用请参照下文「开发」章节启动前后端。
 
 ## 文档
 * [可视化拖拽组件库一些技术要点原理分析](https://github.com/woai3c/Front-end-articles/issues/19)
