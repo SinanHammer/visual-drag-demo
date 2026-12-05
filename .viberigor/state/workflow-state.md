@@ -275,3 +275,4 @@
 | S8-0 | 前置调研 | 独立子 agent 查明现状：主 chunk 1028.86kB(gzip 340.61)、element-plus 全量、VText v-html CRITICAL 链路、ai-backend 无限制、.env 已推 origin/main | Explore 子 agent | 已完成 | 调研报告（见 grilling 会话记录与 proposal 现状引用） | 阶段 1 |
 | S8-1 | 需求与分级 | proposal.md 落稿（L2 定级、8 条验收、text-sanitization 与 ai-backend-service 两个新能力）；升级批次已提交 3ee871a、工作区干净 | vr-spec-propose | 已完成 | change.yaml；proposal.md | 门禁：用户确认范围与验收 |
 | S8-2 | 设计 | design.md 落稿（9 项决策：manualChunks 函数式分组、独立门禁脚本、sanitizeHtml 共享工具收敛净化、iconfont 改 :class 绑定、dompurify+jsdom 两依赖、后端手写限制、错误二分治理、.env 出库、normalizeComponent 不可变 + 时序断言加强）；Open Questions 无 | vr-spec-propose | 已完成 | design.md | 阶段 3：specs delta + tasks.md |
+| S8-3 | 规格与任务 | 两份 delta specs 落稿（text-sanitization：2 需求 6 场景；ai-backend-service：4 需求 7 场景）+ tasks.md 落稿（5 组 12 任务，依赖排序，含 TDD 与浏览器走查） | vr-spec-propose | 已完成 | specs/text-sanitization/spec.md；specs/ai-backend-service/spec.md；tasks.md | 阶段 4：开发实施（TDD），从任务组 1 开始 |
