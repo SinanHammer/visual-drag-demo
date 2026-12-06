@@ -4,14 +4,14 @@
 
 ## 当前摘要
 
-- 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 10（ui-dark-theme-ai-panel，阶段 1-7 全部完成，执行段关闭）；执行段 9 已完成（升级已提交 1c2775b）
+- 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（`agents.md`）、Claude Code（`CLAUDE.md`）、CodeBuddy（共用 `agents.md` 入口）
+- 活跃执行段：无（执行段 11 局部接入已完成并关闭；执行段 10 已关闭）
 - 分支：`main`
-- 当前阶段与步骤：ui-dark-theme-ai-panel 阶段 7 交付完成（主规格同步 + 归档 + 交付节），无进行中的编写；阶段 7 产物待提交
-- 当前需求及其目录：ui-dark-theme-ai-panel；已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
-- 本任务起点提交与最近一次提交：起点 1c2775b；工作区未提交改动：本变更全部代码/文档 + NovaCanvas 改名（package.json/index.html/README）
-- 阻塞与所需输入：无；推送/PR/合并需用户当次同意；S3（FOUC）、S4（重复快照）与 issues #3/#4/#5/#6 待用户裁定
-- 下一动作：提交阶段 7 产物（本地提交，不推送）；之后按用户决定处理 issues 与推送/PR
+- 当前阶段与步骤：执行段 11 四步全部完成；无进行中的编写
+- 当前需求及其目录：无（工程体系更新）；上一需求 ui-dark-theme-ai-panel 已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
+- 本任务起点提交与最近一次提交：起点 881a0df；工作区改动为 `.viberigor/manifest.json`、`.viberigor/state/workflow-state.md` 与未跟踪的 `.codebuddy/`（用户同意带着继续）
+- 阻塞与所需输入：无；用户级 `brainstorming`、`grilling` 与 vr-* 去前缀同名，建议停用或卸载（由用户决定）；本次产物是否提交由用户决定
+- 下一动作：按用户决定提交本次接入产物；之后回到任务流程阶段 1 接下一个任务
 - 最后更新时间：2026-12-06
 
 ## 安装结果
@@ -58,6 +58,8 @@
 | vr-workflow-setup | 已安装 | 已实测 | 本次接入按它配置工作流 |
 
 安装方式：Skills CLI 从 `.claude/skills` 迁移/重装到 `.qoder/skills`（提交 372dbff，skills-lock.json 已更新），完整性与 `skills-lock.json` 哈希一致。之后在流程里第一次实际用到某个 Skill 时，把“待验证”改为已实测。
+
+2026-12-06 追加 CodeBuddy 时的安装核对：`.codebuddy/skills/` 下 39 个 `vr-*` 目录，项目版 Engine 对照表中的 36 个全部存在、目录名与 `SKILL.md` 的 `name` 一致，`vr-spec-propose`（templates/references）、`vr-workflow-setup`（references/assets）、`vr-onboard`（references/assets/scripts）子目录完整；`.codebuddy` 与 `.qoder` 的 workflow-setup references/assets、onboard references 逐文件相同。环境 Git 2.46.2 / Node v22.23.3 / npm 10.9.9。用户级技能目录另有 `brainstorming`、`grilling` 与体系内 Skill 去前缀同名，仅提示、不修改。CodeBuddy 会话提供浏览器 CDP 工具，待实测。
 
 ## 执行段 1（接入）
 
@@ -333,4 +335,29 @@
 - 产物：正式规格 `.viberigor/specs/editor-theme/`（新建）与 `.viberigor/specs/ai-generation/`（合并）；需求目录归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`；`knowledge.md` 与 `verification.md` 交付节齐全；附加改动为项目更名 NovaCanvas。
 - 验证：单测 155 passed / 1 todo、lint 0 error / 81 warning、lint:style / build / check:bundle / smoke×7 通过、浏览器双主题与 AI 完整路径走查通过；规格一致性 9/9 需求、代码审查无 CRITICAL；阶段 7 规格自检脚本通过。
 - 未解决：S3（首帧白闪 FOUC）与 S4（AI 入库重复快照，issues #4 同源）留用户裁定；issues #3/#4/#5/#6 待处理且未提交到问题跟踪系统；推送、PR、合并待用户当次同意。
-- 提交：本执行段的全部改动（含阶段 7 产物）随本次本地提交带走；起点提交 1c2775b。
+- 提交：881a0df（42 文件；起点提交 1c2775b）；pre-commit 通过：lint 0 error / 81 warning、单测 155 passed / 1 todo。
+
+## 执行段 11（局部接入：仅更新工作流 + 追加 CodeBuddy 入口）
+
+- 类型：接入（局部范围：仅更新工作流 + 追加 Agent）
+- 范围：用户 2026-12-06 决定——仅更新工作流（安装核对 → 配置工作流 → 更新入口），并追加 `codebuddy` 为第三个 target（entry 为 `agents.md`，与 qoder 共用入口）；不改规则正文；不升级版本号（installed = recorded = 0.5.0，step = none）
+- 工作区约定：带着已有改动继续（执行记录提交号回填、未跟踪的 `.codebuddy/`）
+- 开始时间：2026-12-06
+- 结束时间：2026-12-06（执行段关闭）
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S11-1 | 安装核对 | 环境 Git / Node ≥22 / npm；Engine 表 36 个 Skill 在 `.codebuddy/skills/` 全部存在、目录名与 `SKILL.md` 的 `name` 一致、带子目录的 Skill 完整；用户级同名只提示不修改 | vr-onboard | 已完成 | Git 2.46.2 / Node v22.23.3 / npm 10.9.9；36/36 名称一致、0 缺失、0 子目录缺口；另装 vr-onboard/vr-rule-system/vr-workflow-setup；用户级 `brainstorming`、`grilling` 同名提示 | S11-2 |
+| S11-2 | 配置工作流 | 按 `vr-workflow-setup` 0.5.0 逐项核对，无需改动正文：`.viberigor/workflow/engineering.md` 单一一级标题「工程流程」、无「配置到项目时」残留、无 prd/roadmap/首版相关的新项目专属段落；项目版 `engine.md` 无「本仓库 / UPSTREAM」残留；模板 6 个（验证/经验/架构/基线/概况/PR 描述）与历史项目规则一致；18 处路径引用全部指向真实文件（唯一例外是 `<需求名>` 占位符）。`.codebuddy` 与 `.qoder` 的 references/assets 逐文件相同，`verify` 全 ok，无 CHANGED 需合并 | vr-workflow-setup | 已完成 | 核对脚本输出；受管文件未改动 | S11-3 |
+| S11-3 | 更新入口 | manifest targets 追加 `{"agent":"codebuddy","entry":"agents.md"}`（CodeBuddy 当前把 `agents.md` 作为项目指令入口，与 qoder 共用）；`agents.md` 与 `CLAUDE.md` 的 `<!-- viberigor:begin/end -->` 各一对、区块内容逐字相同且哈希与 manifest 一致，无需改写；本次没有写入任何受管文件正文，故无 `record` 键 | vr-onboard | 已完成 | `.viberigor/manifest.json` targets 三项；入口区块唯一性核对 | S11-4 |
+| S11-4 | 验收 | 协议逐项验收通过：`manifest.mjs verify` 18 项全 ok；`version` installed=recorded=0.5.0、step=none；`agents.md` 与 `CLAUDE.md` 的 begin/end 各 1 处；manifest 三个 target 入口文件均存在、paths 无缺失、受管文件 18 个；工作流/Engine/README 引用除 `<需求名>` 占位符外均指向真实文件 | vr-onboard | 已完成 | 验收命令输出见事件历史；执行段关闭 | 汇报并询问是否提交 |
+
+## 执行段 11 交付小结
+
+- 改动范围：`.viberigor/manifest.json` 的 targets 追加 codebuddy（entry `agents.md`）；`.viberigor/state/workflow-state.md` 登记执行段 11 与安装核对结果；`eslint.config.js` 忽略列表加入 `.codebuddy/**`。工作流正文、项目版 Engine、模板、规则与两个入口的受管区块均未改动（核对后确认已是 0.5.0 产物）。
+- 安装核对：Git 2.46.2 / Node v22.23.3 / npm 10.9.9；`.codebuddy/skills/` 36/36 Engine 表 Skill 齐全、名称一致、子目录完整，另装 onboard/rule-system/workflow-setup；用户级 `brainstorming`、`grilling` 同名提示（未处理）。
+- 提交阻塞与处理：首次提交触发 pre-commit，ESLint 扫描新增 `.codebuddy/skills/` 下的脚本报 138 error（与既有 `.qoder/**`、`.claude/**` 同类）；按仓库既有做法在 `eslint.config.js` 的 ignores 加入 `.codebuddy/**`，复跑 `npm run lint:check` 恢复 0 error / 81 warning（与基线一致），提交未产生半成品。
+- 未解决：浏览器工具待在 CodeBuddy 中实测（本会话提供 Browser CDP 工具）；用户级同名 Skill 是否停用由用户决定；本次接入产生的文件是否提交由用户决定。
+- 下次从哪里开始：提交本次产物后回到任务流程阶段 1；上一任务的待裁定项（S3 FOUC、S4 重复快照、issues #3–#6）仍按用户决定处理。
