@@ -5,13 +5,13 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（`agents.md`）、Claude Code（`CLAUDE.md`）、CodeBuddy（共用 `agents.md` 入口）
-- 活跃执行段：无（执行段 11 局部接入已完成并关闭；执行段 10 已关闭）
-- 分支：`main`
-- 当前阶段与步骤：执行段 11 四步全部完成；无进行中的编写
-- 当前需求及其目录：无（工程体系更新）；上一需求 ui-dark-theme-ai-panel 已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
-- 本任务起点提交与最近一次提交：起点 881a0df；工作区改动为 `.viberigor/manifest.json`、`.viberigor/state/workflow-state.md` 与未跟踪的 `.codebuddy/`（用户同意带着继续）
-- 阻塞与所需输入：无；用户级 `brainstorming`、`grilling` 与 vr-* 去前缀同名，建议停用或卸载（由用户决定）；本次产物是否提交由用户决定
-- 下一动作：按用户决定提交本次接入产物；之后回到任务流程阶段 1 接下一个任务
+- 活跃执行段：无（执行段 12 遗留裁定修复已完成并关闭；执行段 11、10 已关闭）
+- 分支：`main`（与 `origin/main` 同在 `3b34ce5`；PR #6 已 squash 合并，feature 分支本地与远端均已删除）
+- 当前阶段与步骤：执行段 12 四轮 `/vr-grilling` 决策共识后执行完毕；合并与清理已完成；无进行中的编写
+- 当前需求及其目录：无（L0/L1 遗留修复）；上一需求 ui-dark-theme-ai-panel 已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
+- 本任务起点提交与最近一次提交：起点 12f2001；远端与本地 main 最近提交 3b34ce5（squash）；工作区仅本执行记录回填
+- 阻塞与所需输入：无；PR #6 CI `verify` pass、MERGED；合并触发 Pages 自动部署（用户已同意）；用户级 `brainstorming`、`grilling` 同名 Skill 保留现状
+- 下一动作：回到任务流程阶段 1 接下一个任务
 - 最后更新时间：2026-12-06
 
 ## 安装结果
@@ -359,5 +359,28 @@
 - 改动范围：`.viberigor/manifest.json` 的 targets 追加 codebuddy（entry `agents.md`）；`.viberigor/state/workflow-state.md` 登记执行段 11 与安装核对结果；`eslint.config.js` 忽略列表加入 `.codebuddy/**`。工作流正文、项目版 Engine、模板、规则与两个入口的受管区块均未改动（核对后确认已是 0.5.0 产物）。
 - 安装核对：Git 2.46.2 / Node v22.23.3 / npm 10.9.9；`.codebuddy/skills/` 36/36 Engine 表 Skill 齐全、名称一致、子目录完整，另装 onboard/rule-system/workflow-setup；用户级 `brainstorming`、`grilling` 同名提示（未处理）。
 - 提交阻塞与处理：首次提交触发 pre-commit，ESLint 扫描新增 `.codebuddy/skills/` 下的脚本报 138 error（与既有 `.qoder/**`、`.claude/**` 同类）；按仓库既有做法在 `eslint.config.js` 的 ignores 加入 `.codebuddy/**`，复跑 `npm run lint:check` 恢复 0 error / 81 warning（与基线一致），提交未产生半成品。
-- 未解决：浏览器工具待在 CodeBuddy 中实测（本会话提供 Browser CDP 工具）；用户级同名 Skill 是否停用由用户决定；本次接入产生的文件是否提交由用户决定。
-- 下次从哪里开始：提交本次产物后回到任务流程阶段 1；上一任务的待裁定项（S3 FOUC、S4 重复快照、issues #3–#6）仍按用户决定处理。
+- 未解决：浏览器工具待在 CodeBuddy 中实测（本会话提供 Browser CDP 工具）；用户级同名 Skill 是否停用由用户决定。
+- 提交：12f2001（108 文件；用户选择全部一起提交，含 `.codebuddy/` 105 个 Skill 文件；pre-commit 修复后通过，未推送）。
+- 下次从哪里开始：回到任务流程阶段 1 接下一个任务；上一任务的待裁定项（S3 FOUC、S4 重复快照、issues #3–#6）仍按用户决定处理。
+
+## 执行段 12：遗留待裁定项修复（L0/L1）
+
+- 开始时间：2026-12-06
+- 结束时间：2026-12-06（执行段关闭）
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S12-1 | 决策 | 四轮 `/vr-grilling` 设计树追问，覆盖 S3/S4/issues #3–#6/推送 PR 全部分支；用户逐轮确认，最终复述共识并获「确认」 | vr-grilling | 已完成 | 对话记录：四轮问答 + 完整共识清单 | S12-2 |
+| S12-2 | 代码修复 | TDD：先写两条撤销栈深度断言（RED：增加 2 条），再删 `useAIGenerator.js` 两处 + `Home.vue` 一处多余 `recordSnapshot()`（GREEN：增加 1 条）；`index.html` head 加首帧同步主题脚本（try/catch，损坏值回退深色，与 `Home.vue`/`canvasState.js` 对齐） | vr-test-driven-development | 已完成 | `npm run test:unit` 157 passed / 1 todo；`lint:check` 0 error / 81 warning；`lint:style` 退出码 0；浏览器实测 dark/theme-light/回退三路径 | S12-3 |
+| S12-3 | 提交与 issue | 本地提交 `4451dda`（4 文件）；`gh` 用 Jin-sjh 提交 3 个 issue（本地 #3→远端 #3、#5→#4、#6→#5，均 open + bug），REST 逐条回读验证；`.viberigor/issues.md` 迁移为 `I-001`～`I-006` 规范格式并回写状态，提交 `81abde2` | vr-git-workflow-and-versioning；vr-issue-capture | 已完成 | `gh api` 回读三条 issue；两次 pre-commit 全绿；临时正文文件已删 | S12-4 |
+| S12-4 | 推送与 PR | 推 `feature/fouc-and-snapshot-fix` 到 origin；按 pr-template 开 PR #6 到 main（关联 Issue：无）；未推 main、未合并、未部署 | vr-git-workflow-and-versioning | 已完成 | `gh pr view 6`：OPEN，base=main，head=feature/fouc-and-snapshot-fix | 关闭 |
+
+## 执行段 12 交付小结
+
+- 改动范围：`index.html`、`src/composables/useAIGenerator.js`、`src/views/Home.vue`、`src/composables/__tests__/useAIGenerator.spec.js`、`.viberigor/issues.md`；本执行记录回填留工作区。
+- 提交：分支上 `4451dda`（代码修复）、`81abde2`（清单迁移回写）经 PR #6（https://github.com/SinanHammer/visual-drag-demo/pull/6）squash 合并为远端 `main` 的 `3b34ce5`；本地 main 已 reset 对齐 `origin/main`，feature 分支本地与远端均已删除。
+- 公开 issue：远端 #3 图标空白（低）、#4 AI 重叠重试失败（中）、#5 框选命中恒 false（高），均 `bug` 标签且仍 open；#4 本地条目不新建 issue，随代码修复标已修复。
+- 未解决：无阻塞项；合并触发 Pages 自动部署（用户同意，不检查线上）；用户级同名 Skill 保留现状；S3 浏览器验证用本地 5173 端口，dev server 已停。
+- 下次从哪里开始：回到任务流程阶段 1 接下一个任务。
