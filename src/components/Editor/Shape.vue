@@ -433,14 +433,14 @@ onMounted(() => {
 }
 
 .active {
-    outline: 1px solid #70c0ff;
+    outline: 1px solid var(--ed-accent);
     user-select: none;
 }
 
 .shape-point {
     position: absolute;
     background: #fff;
-    border: 1px solid #59c7f9;
+    border: 1px solid var(--ed-accent);
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -454,7 +454,7 @@ onMounted(() => {
     left: 50%;
     transform: translateX(-50%);
     cursor: grab;
-    color: #59c7f9;
+    color: var(--ed-accent);
     font-size: 20px;
     font-weight: 600;
 

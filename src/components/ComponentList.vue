@@ -104,7 +104,7 @@ const handleDragStart = (e) => {
     }
 
     &::-webkit-scrollbar-thumb {
-        background: #ddd;
+        background: var(--ed-border);
         border-radius: 2px;
     }
 }
@@ -121,7 +121,7 @@ const handleDragStart = (e) => {
         user-select: none;
 
         &:hover {
-            background: rgb(0, 0, 0, 0.02);
+            background: var(--ed-bg-elevated);
         }
 
         .group-title {
@@ -133,7 +133,7 @@ const handleDragStart = (e) => {
 
         .group-arrow {
             font-size: 10px;
-            color: #c0c4cc;
+            color: var(--ed-text-3);
             transition: transform 0.2s;
 
             &.collapsed {
@@ -168,7 +168,7 @@ const handleDragStart = (e) => {
     &:hover {
         border-color: var(--card-hover-border, #409eff);
         box-shadow: var(--card-hover-shadow, 0 2px 8px rgb(64, 158, 255, 0.15));
-        background: #fff;
+        background: var(--ed-bg-elevated);
         transform: translateY(-1px);
     }
 
@@ -184,7 +184,7 @@ const handleDragStart = (e) => {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #606266;
+        color: var(--ed-text-2);
         pointer-events: none;
 
         :deep(svg) {
@@ -200,7 +200,7 @@ const handleDragStart = (e) => {
 
     .card-label {
         font-size: 11px;
-        color: #606266;
+        color: var(--ed-text-2);
         line-height: 1;
         text-align: center;
         pointer-events: none;

@@ -29,7 +29,7 @@ defineProps({
 
 <style lang="scss" scoped>
 .area {
-    border: 1px solid #70c0ff;
+    border: 1px solid var(--ed-accent);
     position: absolute;
 }
 </style>

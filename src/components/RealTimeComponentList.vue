@@ -163,8 +163,8 @@ const setCurComponent = (index) => {
         padding: 0 10px;
         font-size: 12px;
         font-weight: bold;
-        color: #333;
-        border-bottom: 1px solid #eee;
+        color: var(--ed-text-1);
+        border-bottom: 1px solid var(--ed-border);
         flex-shrink: 0;
     }
 
@@ -177,7 +177,7 @@ const setCurComponent = (index) => {
     .list {
         height: 34px;
         cursor: grab;
-        color: #333;
+        color: var(--ed-text-1);
         display: flex;
         align-items: center;
         font-size: 12px;
@@ -191,7 +191,7 @@ const setCurComponent = (index) => {
         }
 
         &:hover {
-            background-color: rgb(200, 200, 200, .2);
+            background-color: var(--ed-bg-elevated);
 
             .icon-container {
                 display: flex;
@@ -233,15 +233,15 @@ const setCurComponent = (index) => {
                 border-radius: 2px;
 
                 &:hover {
-                    background-color: rgb(0, 0, 0, 0.08);
+                    background-color: var(--ed-accent-weak);
                 }
             }
         }
     }
 
     .actived {
-        background: #ecf5ff;
-        color: #409eff;
+        background: var(--actived-bg-color);
+        color: var(--actived-text-color);
     }
 
     .drop-indicator {
@@ -249,7 +249,7 @@ const setCurComponent = (index) => {
         left: 0;
         right: 0;
         height: 2px;
-        background: #409eff;
+        background: var(--actived-text-color);
         pointer-events: none;
         z-index: 10;
     }

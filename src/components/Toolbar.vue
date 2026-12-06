@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div :class="isDarkMode ? 'dark toolbar' : 'toolbar'">
+        <div class="toolbar">
             <!-- AI 生成 -->
             <AIGenerator />
 
@@ -179,9 +179,12 @@ onMounted(() => {
     eventBus.on('clearCanvas', clearCanvas)
 
     scale.value = canvasStyleData.value.scale
-    const savedMode = JSON.parse(localStorage.getItem('isDarkMode'))
-    if (savedMode) {
-        handleToggleDarkMode(savedMode)
+    const savedMode = localStorage.getItem('isDarkMode')
+    if (savedMode !== null) {
+        handleToggleDarkMode(JSON.parse(savedMode))
+    } else {
+        // 无历史偏好时跟随深色默认，保持开关显示一致
+        switchValue.value = isDarkMode.value
     }
 })
 
@@ -463,7 +466,7 @@ const handleDistributeV = () => {
     }
 
     &::-webkit-scrollbar-thumb {
-        background: #ddd;
+        background: var(--ed-border);
         border-radius: 2px;
     }
 
@@ -496,7 +499,7 @@ const handleDistributeV = () => {
             padding: 2px 6px;
             border: 1px solid var(--border-color);
             border-radius: 3px;
-            color: #606266;
+            color: var(--ed-text-2);
             font-size: 12px;
             text-align: center;
 
@@ -506,7 +509,7 @@ const handleDistributeV = () => {
         }
 
         span {
-            color: #909399;
+            color: var(--ed-text-3);
         }
     }
 

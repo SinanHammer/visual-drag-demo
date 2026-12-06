@@ -116,8 +116,8 @@ const closeEditor = () => {
     height: calc(100% - 80px);
     width: 550px;
     top: 63px;
-    background-color: #fff;
-    border: 1px solid #ddd;
+    background-color: var(--ed-bg-elevated);
+    border: 1px solid var(--ed-border);
     z-index: 100;
     padding: 10px;
 

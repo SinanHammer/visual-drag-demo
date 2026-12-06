@@ -42,7 +42,7 @@ const isIncludesColor = (str) => {
         margin-bottom: 0;
         height: 44px;
         padding: 0 16px;
-        border-bottom: 1px solid #ebeef5;
+        border-bottom: 1px solid var(--ed-border);
         font-size: 14px;
         font-weight: 600;
         color: var(--text-color);

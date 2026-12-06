@@ -5,14 +5,14 @@
 ## 当前摘要
 
 - 项目类型（新项目／历史项目）与目标 Agent：历史项目；Qoder（入口 `agents.md`）与 Claude Code（入口 `CLAUDE.md`）
-- 活跃执行段：执行段 9（升级 0.3.0 → 0.5.0，改动待用户检查提交）；执行段 6/7/8 已完成
+- 活跃执行段：执行段 10（ui-dark-theme-ai-panel，阶段 1-7 全部完成，执行段关闭）；执行段 9 已完成（升级已提交 1c2775b）
 - 分支：`main`
-- 当前阶段与步骤：stage3-perf-security 已全部完成并归档（变更关闭）；无进行中的需求
-- 当前需求及其目录：无活跃需求；stage3-perf-security 已归档至 `.viberigor/changes/archive/2026-12-05-stage3-perf-security/`
-- 本任务起点提交与最近一次提交：stage3 起点 3ee871a；最近提交 6ab1dec（README 重写）
-- 阻塞与所需输入：升级改动未提交（升级不做本地提交），待用户检查后自行提交
-- 下一动作：用户提交升级改动；之后回到任务流程阶段 1 接下一个任务
-- 最后更新时间：2026-12-05
+- 当前阶段与步骤：ui-dark-theme-ai-panel 阶段 7 交付完成（主规格同步 + 归档 + 交付节），无进行中的编写；阶段 7 产物待提交
+- 当前需求及其目录：ui-dark-theme-ai-panel；已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
+- 本任务起点提交与最近一次提交：起点 1c2775b；工作区未提交改动：本变更全部代码/文档 + NovaCanvas 改名（package.json/index.html/README）
+- 阻塞与所需输入：无；推送/PR/合并需用户当次同意；S3（FOUC）、S4（重复快照）与 issues #3/#4/#5/#6 待用户裁定
+- 下一动作：提交阶段 7 产物（本地提交，不推送）；之后按用户决定处理 issues 与推送/PR
+- 最后更新时间：2026-12-06
 
 ## 安装结果
 
@@ -299,3 +299,38 @@
 | S9-3 | 流程更新 | engineering.md 按 0.5.0 重写（0.4.0 需求来源节、0.5.0 阶段 6 PR 描述与提交约定、历史项目删减首版/roadmap 相关句段）；"项目命令与文档位置"保留原有实值并新增 PR 模板行；README.md 模板索引补 PR 描述；5 个既有模板 diff 为 SAME 未重写；engine.md diff 仅项目化差异未重写 | vr-workflow-setup | 已完成 | engineering.md、README.md 重写；pr-template.md 登记 | 收尾 |
 | S9-4 | 规则核对 | vr-rule-system 验收：4 scopes + 2 topics 链接完好、引用无环；规则正文 9 章节与新版 project-rules-template 完全对齐，无缺口无多余 | vr-onboard | 已完成 | 核对输出全 ok | 收尾 |
 | S9-5 | 收尾 | record 3 项（engineering.md、README.md、pr-template.md）、stamp 写入 0.5.0、verify 全绿（18 项 ok）、version step=none；执行记录当前摘要已纠正（原摘要停留在 stage3 阶段 1 门禁的过期状态） | vr-onboard | 已完成 | manifest version=0.5.0 | 用户检查后自行提交 |
+
+## 执行段 10（任务：深色科技感主题 + AI 对话面板，L2）
+
+- 类型（接入／升级／前置阶段／首版建设／任务）：任务（UI/UX 改造）
+- 变更名与目录：ui-dark-theme-ai-panel；已归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`
+- 开始时间：2026-12-05
+- 结束时间：2026-12-06
+- 阶段状态：阶段 1-7 全部完成，执行段关闭
+- 范围（用户确认的共享理解）：深色科技感主题为默认（亮色同步精修、切换保留）、三层令牌 + 旧变量兼容层、element-plus 官方 dark css-vars 打通并移除弹层 hack、主题只作用外壳画布不动、AI 弹窗改右侧对话面板（消息流/阶段可视化/打字机/历史保留/清空语义/取消语义/AIPreview 二级弹窗常驻面板）；utils/aiGeneration.js 零改动、后端零改动、无流式；accent 青色系（builder 可微调）；零新增运行时依赖。
+- 附加小改动（用户指示，独立于本变更）：项目更名 NovaCanvas（星核画布）——package.json name → nova-canvas、index.html 标题、README 一级标题；仓库地址与外链未动。
+
+### 步骤表
+
+| 步骤 ID | 阶段 | 动作与完成条件 | 所用 Skill | 状态 | 产物与验证证据 | 下一动作 |
+|---|---|---|---|---|---|---|
+| S10-1 | 需求与分级 | brainstorm 澄清方向（三选一，用户选 A + AI 面板）→ proposal.md 落稿（L2 定级、7 条验收、editor-theme 新能力 + ai-generation 修改） | vr-brainstorming | 已完成 | proposal.md；用户确认"没问题，继续" | 阶段 2 |
+| S10-2 | 设计 | design.md 落稿（6 决策：令牌三层、色板/质感、el 官方暗色打通、主题作用边界、AI 面板形态与状态归属、兼容回退）；独立 builder check（general-purpose agent）：5 项问题全部为 builder 可定级，裁定已写入 D5/D3（composable 表现层可扩展、取消不引 AbortController、AIPreview 二级弹窗、html 类同步收敛在 toggleDarkMode、按实际 2.13.6 实施） | vr-brainstorming | 已完成 | design.md；评审问题全部消化 | 阶段 3 |
+| S10-3 | 规格与任务 | editor-theme delta spec（5 需求）+ ai-generation delta spec（3 MODIFIED + 1 ADDED）+ tasks.md（4 组 12 任务）落稿 | vr-spec-propose | 已完成 | specs/editor-theme/spec.md；specs/ai-generation/spec.md；tasks.md | 阶段 4：开发实施（TDD），从任务组 1 开始 |
+| S10-4 | 开发实施（任务组 1：主题令牌与切换） | TDD：themeMode.spec 3 例先红后绿（默认深色/亮暗切换持久化/画布底色特征）；theme.scss 三层令牌 + 旧变量兼容层 + el 变量对齐（color-mix 派生 hover 色）；global.scss :root 变量块移除、dark.scss 删除（内容被 theme.scss 取代）；main.js 引官方 dark css-vars + theme.scss；canvasState isDarkMode 初始 true；Home.vue watch 同步 html.dark/theme-light；Toolbar 开关无偏好时同步深色默认。验证：themeMode 3/3、全量 137 passed / 1 todo、lint 0 error / 82 warning（持平）、lint:style 通过；浏览器走查：深色默认渲染 ✓、切亮色+刷新恢复 ✓、暗色下取色器弹层正常（hack 移除无回归）✓、console 无错误 ✓。待办记录：组件卡片 hover 白底属任务 2.2 范围 | 主执行者（TDD） | 已完成 | theme.scss（新增）、themeMode.spec.js（新增）；dark.scss 删除 | 任务组 2：外壳换肤迁移（2.1 三栏起） |
+| S10-5 | 开发实施（任务组 2：外壳换肤迁移） | 2.1 Home.vue：样式段本就全走 var() 兼容层自动跟随，清理模板死类绑定 `home dark`（dark.scss 已删无依赖）；2.2 ComponentList（滚动条/hover 底/箭头/卡片 hover 白底→elevated/图标文字）、RealTimeComponentList（层列表 hover/选中态/drop 指示线→accent）、CanvasAttr（标题分隔线）、Toolbar（滚动条/画布输入框/标签灰字）硬编码颜色全部接入语义 token；2.3 ContextMenu（面板/边框/阴影/hover accent-weak）、Shape 选中框与控制点/旋转图标、MarkLine、Area 改 --ed-accent；AceEditor 容器、AnimationList 卡片接入 token；Modal 遮罩与 Editor 画布底（画布内容不受主题影响）保持不变；AIGenerator/AIPreview 硬编码留任务组 3 一并处理。验证：lint:style 通过、lint 0 error / 82 warning 持平、test:unit 137 passed / 1 todo；浏览器结构化走查：html.dark 下 home/toolbar/left/卡片背景均 #171b21、accent #22d3ee、切亮色 html.theme-light 背景 #fff、双向切换 localStorage 持久化正确、console 零错误；视觉截图待用户打开 Browser 面板后补充 | 主执行者 | 已完成 | ComponentList/RealTimeComponentList/CanvasAttr/Toolbar/ContextMenu/Shape/MarkLine/Area/AceEditor/AnimationList/Home 共 11 文件 | 任务组 3：AI 对话面板（3.1 TDD 起） |
+| S10-6 | 开发实施（任务组 3.1：composable 状态扩展 TDD） | 先红后绿：新建 src/composables/__tests__/useAIGenerator.spec.js（15 例，element-plus/schema/validator/aiGeneration 全 mock + 真 pinia store），红 15 → 绿 15。useAIGenerator.js 扩展：panelOpen 面板开关（dialogVisible 改为同一 ref 的兼容别名，3.2 重写 AIGenerator.vue 后移除）、messages 消息流（user 追加 + AI pending 占位，成功写 status/components/componentStates/摘要文本，失败写 failed + 错误文本）、phase computed（stage+progress+progressStatus 派生 analyzing/generating/validating/done/failed/idle，映射表用例逐分支断言）、openDialog 只开面板不重置（历史保留）、clearMessages 只清消息流回输入阶段、handleCancel 生成中取消=关面板后台完成结果仍入消息流、confirmInsert/confirmInsertDetailed 插入后面板常驻（仅关预览弹窗）；生成开始重置 progressStatus。git diff 佐证：src/utils/aiGeneration.js 零改动。验证：spec 15/15、全量 test:unit 152 passed / 1 todo、lint 0 error / 82 warning 持平 | 主执行者（TDD） | 已完成 | useAIGenerator.spec.js（新增）、useAIGenerator.js（扩展） | 3.2：AiPanel 子组件与编排接线 |
+| S10-7 | 开发实施（任务组 3.2：面板子组件与编排接线） | AIGenerator.vue 重写为编排层（~100 行 <300）：Teleport body + fixed 右侧滑出 380px 面板（z-index 1500、--ed-bg-panel、transition translateX）+ 入口按钮（.opened accent 高亮）+ 四子组件（AiPanel/PanelHeader 清空·关闭、MessageList 消息流+空态示例+自动滚底、MessageItem 打字机摘要+chips+预览/插入按钮、StatusIndicator 阶段条+重试计数、InputBar textarea+Ctrl+Enter+v-model）+ AIPreview 二级弹窗面板常驻。过程中修复 3 个真 bug（各有测试佐证）：①InputBar v-model prop 名不符契约（userInput→modelValue/update:modelValue）；②AI 消息原始对象入 reactive 数组后改引用丢响应性（reactive() 包裹 + watchEffect 响应性用例）；③MessageItem 打字机不随 pending→success 触发（watch status）。补 inserted 防重复插入（TDD）。useAIGenerator.js 清理：删 dialogVisible 别名与旧预览状态（previewScale/hasValidationErrors/regenerate 等），新增 openMessagePreview/insertMessageComponents/previewSourceMessage。AIPreview.vue 换肤接 token（画布预览区保留原样）。验证：单测 155 passed / 1 todo（新增 useAIGenerator 18 例）；lint:check 0 error / 81 warning（基线 82，−1）；lint:style 通过；浏览器结构化走查全过：真实 deepseek 生成→阶段条→卡片 chips→打字机→AIPreview 预览确认插入 2 组件→关/重开历史保留（panelOpen Vue 状态验证，DOM 残留为后台标签 transitionend 伪影）→清空回空态示例→亮色面板 #fff/边框 #e2e6ec、暗色 #171b21→console 无业务错误 | 主执行者 | 已完成 | AIGenerator.vue（重写）、AiPanel/×5（新增）、AIPreview.vue（换肤） | 3.3：Toolbar 入口与弹窗移除 |
+| S10-8 | 开发实施（任务组 3.3：Toolbar 入口与弹窗移除） | 入口接线在 3.2 已随 AIGenerator.vue 重写完成（入口按钮触发 togglePanel、.opened accent 高亮、Toolbar 仅嵌 <AIGenerator /> 无需改动）；旧弹窗路径移除核对：全仓 dialogVisible/openDialog 仅剩 VChart/Attr.vue 自有本地弹窗状态（无关），spec 残留用例标题 openDialog 改 openPanel。验证：浏览器走查——入口点击开/关/再开 opened class 随状态正确翻转（false→true→false→true）、任何读取时点 .ai-panel 元素数 ≤1（无双面板）、console 0 error；关闭后 DOM 残留诊断为后台标签 rAF 不派发致 Vue 过渡 nextFrame 停滞（元素卡 enter-from/leave-from 且 translateX(380px) 屏外不可见，tab 可见即完成），非代码缺陷；全量单测 155 passed / 1 todo 无回归 | 主执行者 | 已完成 | spec 用例标题更正 | 任务组 4：4.1 全量验证 |
+| S10-9 | 集成验证与走查（任务组 4） | 4.1 全量验证：test:unit 155 passed/1 todo（基线 134→155）、lint:check 0 error/81 warning（82→81）、lint:style 通过、build 30.20s 通过、check:bundle 通过（主 chunk 门禁持续满足）、smoke×7 全 OK。4.2 双主题走查（结构化走查 + Vue/pinia 状态验证）：深色默认（外壳 #171b21/accent #22d3ee）、画布白底不受主题影响、右键菜单/弹层暗色正常、亮色切换+刷新恢复+localStorage 持久化、拖拽（合成 DragEvent 走真实链路）/属性配置/撤销重做/锁定解锁/预览全过；AI 面板：成功完整路径（3.2 佐证）、失败态红字无操作按钮（实际触发 deepseek 500 语义校验拒绝，校验与重试按设计工作）、历史保留/清空/入口开关；console 0 error/0 warn。发现存量缺陷 issues #6：getSelectArea 局部解构遮蔽 width/height ref 致框选命中恒 NaN false，框选→组合/拆分/分布基线即坏（与本变更无关，浏览器实测+逐行复刻定位根因）；AI 重叠致 500 已在 issues #5 在案。结果全部落稿 verification.md | 主执行者 | 已完成 | verification.md（4.1+4.2）；issues.md #6 新增 | 门禁：用户确认进阶段 5 规格一致性 |
+| S10-10 | 规格一致性检查（阶段 5） | vr-spec-verify：12/12 任务、9/9 需求（editor-theme 5 ADDED + ai-generation 3 MODIFIED + 1 ADDED）全部定位到实现（逐条 file:line 映射）；契约复核 git 确认 aiGeneration.js/后端/dependencies 零改动。无 CRITICAL；3 WARNING：①D3 html 类同步实现在 Home.vue watch 而非设计的 toggleDarkMode action（行为等价且更集中，建议修订 design 措辞）；②delta spec「loadingText 行为不被破坏」与同需求的 phase 阶段条条款自相矛盾，实现移除 loadingText 属意图满足（建议修订 spec 措辞）；③打字机/自动滚底 2 场景无自动化测试（QA 走查佐证）；1 SUGGESTION：逐组件 addComponent+末尾 recordSnapshot 与 issues #4 快照类问题同源。报告落稿 verification.md「规格一致性」节 | vr-spec-verify | 已完成 | verification.md 规格一致性节 | 阶段 6：代码审查（独立子 agent） |
+| S10-11 | 代码审查与修复（阶段 6） | 独立 fresh-context 子 agent 审查工作区全部变更：契约保全全过（aiGeneration.js/后端/dependencies 零改动、无 SSE、dark.scss 无残留引用、无 v-html、风格合规）；无 CRITICAL，3 WARNING + 4 SUGGESTION。经用户确认修复：①W1 打字机防重播失效——animatedIds 提升模块级 script 块（v-if 重挂载不重播）；②W3 Toolbar.vue:3 删除无效 `dark` 类绑定（isDarkMode 仍被开关使用保留）；③S1 useAIGenerator.js 800ms 收尾 setTimeout 存句柄可取消（generate 开头 + clearMessages 清除并立即复位 loading/progress）；④S2 theme.scss 补定义 --ed-duration-fast: 0.15s。W2（.home 类删除与 D3/spec 措辞矛盾）与阶段 5 的 2 条措辞问题留阶段 7 spec-sync 一并修订；S3 FOUC/S4 快照（存量）留用户裁定。回归：test:unit 155 passed / 1 todo、lint 0 error / 81 warning（持平） | 独立子 agent + 主执行者 | 已完成 | verification.md 审查节；MessageItem.vue / Toolbar.vue / useAIGenerator.js / theme.scss | 阶段 7：交付（spec-sync + 归档 + 交付节） |
+| S10-12 | 交付与归档（阶段 7） | vr-spec-sync：新建 `.viberigor/specs/editor-theme/spec.md`（5 ADDED，Purpose 原样带入），ai-generation 主规格合并 3 MODIFIED + 1 ADDED（新增「消息流渲染」）；阶段 5/6 的 3 处措辞修订落到 design D3/D5 与两份 delta：主题类同步改为 Home.vue watch、`.home` 不再绑定 dark 类、progress 保留而 loadingText 由 phase 阶段条承载；按实现移除失效的「重新生成」场景（regenerate 已删），保留「预览阶段取消」。自检：无 delta 头、7 需求均含 SHALL/MUST 与场景、ai-generation 前 3 个未触及需求与 HEAD 逐字一致、delta 场景全覆盖。vr-spec-archive：产物齐全（proposal/tasks/specs/verification/knowledge）、12/12 任务完成，目标目录原不存在；Git Bash `mv` 报 Permission denied，改用 PowerShell `Move-Item` 成功。verification.md 补「交付」节，记录 PR/合并/发布状态与 issues 去向 | vr-spec-sync；vr-spec-archive | 已完成 | `.viberigor/specs/editor-theme/spec.md`；`.viberigor/specs/ai-generation/spec.md`；归档目录 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`（含 knowledge.md）；verification.md 交付节 | 执行段关闭；提交阶段 7 产物 |
+
+## 执行段 10 交付小结
+
+- 交付范围：深色科技感主题为默认（亮色保留、三层令牌 + 旧变量兼容、element-plus 官方暗色打通）、AI 弹窗改右侧对话面板（消息流/阶段条/打字机/历史保留/清空与取消语义），零新增运行时依赖；`aiGeneration.js`、后端与对外契约不变。
+- 产物：正式规格 `.viberigor/specs/editor-theme/`（新建）与 `.viberigor/specs/ai-generation/`（合并）；需求目录归档至 `.viberigor/changes/archive/2026-12-06-ui-dark-theme-ai-panel/`；`knowledge.md` 与 `verification.md` 交付节齐全；附加改动为项目更名 NovaCanvas。
+- 验证：单测 155 passed / 1 todo、lint 0 error / 81 warning、lint:style / build / check:bundle / smoke×7 通过、浏览器双主题与 AI 完整路径走查通过；规格一致性 9/9 需求、代码审查无 CRITICAL；阶段 7 规格自检脚本通过。
+- 未解决：S3（首帧白闪 FOUC）与 S4（AI 入库重复快照，issues #4 同源）留用户裁定；issues #3/#4/#5/#6 待处理且未提交到问题跟踪系统；推送、PR、合并待用户当次同意。
+- 提交：本执行段的全部改动（含阶段 7 产物）随本次本地提交带走；起点提交 1c2775b。

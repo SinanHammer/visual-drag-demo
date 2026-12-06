@@ -1,5 +1,5 @@
 <template>
-    <div :class="!isDarkMode? 'home' : 'home dark'">
+    <div class="home">
         <Toolbar />
 
         <main>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import Editor from '@/components/Editor/index.vue'
 import ComponentList from '@/components/ComponentList.vue'
@@ -75,6 +75,12 @@ const { componentData, curComponent, isClickComponent, canvasStyleData, editor, 
 
 const activeName = ref('attr')
 const leftList = ref(true)
+
+// 主题类挂载在 html 上：驱动 element-plus 官方暗色变量与亮色覆盖
+watch(isDarkMode, (val) => {
+    document.documentElement.classList.toggle('dark', val)
+    document.documentElement.classList.toggle('theme-light', !val)
+}, { immediate: true })
 
 const restore = () => {
     const savedDocument = localStorage.getItem('canvasDocument')
