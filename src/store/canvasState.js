@@ -18,7 +18,7 @@ export function useCanvasState({ componentData, curComponent, isClickComponent }
 
     const rightList = ref(true)
 
-    const isDarkMode = ref(false)
+    const isDarkMode = ref(true)
 
     const lastScale = ref(100)
 

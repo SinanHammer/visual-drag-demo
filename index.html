@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>可视化拖拽编辑器</title>
+    <title>NovaCanvas · 星核画布</title>
+    <script>
+      // 在首帧绘制前同步落主题类，避免深色默认下的白闪（FOUC）
+      ;(function () {
+        var dark = true
+        try {
+          var saved = localStorage.getItem('isDarkMode')
+          if (saved !== null) dark = JSON.parse(saved)
+        } catch (e) {
+          dark = true
+        }
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.classList.toggle('theme-light', !dark)
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

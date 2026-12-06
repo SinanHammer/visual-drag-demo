@@ -160,14 +160,14 @@ const handleRunAnimation = async (animate) => {
         .animate > div {
             width: 100px;
             height: 60px;
-            background: #f5f8fb;
+            background: var(--ed-bg-elevated);
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 12px;
             margin-bottom: 10px;
             font-size: 12px;
-            color: #333;
+            color: var(--ed-text-1);
             border-radius: 3px;
             user-select: none;
             cursor: pointer;

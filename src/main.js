@@ -4,6 +4,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 
 import App from './App.vue'
@@ -12,8 +13,8 @@ import { registerComponents } from '@/custom-component'
 import '@/assets/iconfont/iconfont.css'
 import '@/styles/animate.scss'
 import '@/styles/reset.css'
+import '@/styles/theme.scss'
 import '@/styles/global.scss'
-import '@/styles/dark.scss'
 
 const app = createApp(App)
 

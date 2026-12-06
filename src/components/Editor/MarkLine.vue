@@ -251,7 +251,7 @@ onMounted(() => {
 }
 
 .line {
-    background: #59c7f9;
+    background: var(--ed-accent);
     position: absolute;
     z-index: 1000;
 }

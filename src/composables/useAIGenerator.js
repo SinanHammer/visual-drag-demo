@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useMainStore } from '@/store'
 import { validateComponent, validateAndClamp } from '@/schemas/component.schema'
@@ -11,20 +11,31 @@ import {
 } from '@/utils/aiGeneration'
 
 /**
- * AI 辅助生成的编排层：对话框状态、生成流程、预览与确认入库
+ * AI 辅助生成的编排层：面板状态、消息流、生成流程、预览与确认入库
  * 纯逻辑见 @/utils/aiGeneration
- * @returns AI 对话框的全部响应式状态与操作方法
+ * @returns AI 对话面板的全部响应式状态与操作方法
  */
 export function useAIGenerator() {
     const store = useMainStore()
 
-    const dialogVisible = ref(false)
+    // 面板开关
+    const panelOpen = ref(false)
+    // 消息流：{ id, role: 'user' | 'ai', status: 'pending' | 'success' | 'failed', text, components, componentStates, inserted }
+    const messages = ref([])
+    let messageSeq = 0
     const userInput = ref('')
     const loading = ref(false)
     const progress = ref(0)
     const progressStatus = ref(undefined)
-    const loadingText = ref('')
     const retryCount = ref(0)
+    // 进度条收尾定时器：可取消，避免新对话/清空后残留回写状态
+    let progressTimer = null
+    const clearProgressTimer = () => {
+        if (progressTimer) {
+            clearTimeout(progressTimer)
+            progressTimer = null
+        }
+    }
 
     // 阶段控制: 'input' | 'preview'
     const stage = ref('input')
@@ -33,45 +44,40 @@ export function useAIGenerator() {
     const showDetailedPreview = ref(false)
     const isConfirming = ref(false)
 
-    // 预览画布缩放（适配 dialog 宽度）
-    const PREVIEW_MAX_WIDTH = 620
-    const previewScale = computed(() => {
-        const canvas = store.canvasStyleData
-        return Math.min(1, PREVIEW_MAX_WIDTH / canvas.width)
-    })
-    const previewCanvasWidth = computed(() => store.canvasStyleData.width * previewScale.value)
-    const previewCanvasHeight = computed(() => store.canvasStyleData.height * previewScale.value)
-
-    const hasValidationErrors = computed(() => {
-        return componentStates.value.some(state => !state.isValid)
+    // 阶段条 phase：由 stage + progress + progressStatus 派生
+    // analyzing(分析中) → generating(生成中) → validating(校验中) → done(完成) / failed(失败)
+    const phase = computed(() => {
+        if (progressStatus.value === 'exception') return 'failed'
+        if (stage.value === 'preview' && progress.value === 100) return 'done'
+        if (!loading.value) return 'idle'
+        if (progress.value < 40) return 'analyzing'
+        if (progress.value < 60) return 'generating'
+        return 'validating'
     })
 
-    const validationErrors = computed(() => {
-        return componentStates.value
-        .map((state, index) => ({ index, ...state }))
-        .filter(item => item.errors && item.errors.length > 0)
-    })
-
-    const getPreviewItemStyle = (comp) => {
-        const s = previewScale.value
-        return {
-            left: (comp.style.left || 0) * s + 'px',
-            top: (comp.style.top || 0) * s + 'px',
-            width: (comp.style.width || 100) * s + 'px',
-            height: (comp.style.height || 60) * s + 'px',
-        }
+    // 打开面板：保留历史消息，新一轮对话追加
+    const openPanel = () => {
+        panelOpen.value = true
     }
 
-    const openDialog = () => {
-        dialogVisible.value = true
-        userInput.value = ''
+    const togglePanel = () => {
+        panelOpen.value = !panelOpen.value
+    }
+
+    const closePanel = () => {
+        panelOpen.value = false
+    }
+
+    // 清空：只清消息流并回到输入阶段，面板保持打开
+    const clearMessages = () => {
+        clearProgressTimer()
         loading.value = false
         progress.value = 0
         progressStatus.value = undefined
+        messages.value = []
         stage.value = 'input'
         previewComponents.value = []
         componentStates.value = []
-        retryCount.value = 0
     }
 
     const handleCancel = () => {
@@ -80,8 +86,33 @@ export function useAIGenerator() {
             previewComponents.value = []
             componentStates.value = []
         } else {
-            dialogVisible.value = false
+            panelOpen.value = false
         }
+    }
+
+    // 消息卡片：打开详细预览（AIPreview 二级弹窗，面板常驻）
+    const previewSourceMessage = ref(null)
+    const openMessagePreview = (message) => {
+        previewSourceMessage.value = message
+        previewComponents.value = message.components || []
+        componentStates.value = message.componentStates || []
+        showDetailedPreview.value = true
+    }
+
+    // 消息卡片：直接插入画布（addComponent 内部已记录快照）
+    const insertMessageComponents = (message) => {
+        const components = message.components || []
+        if (!components.length) return
+
+        components.forEach((component) => {
+            store.addComponent({
+                component,
+                index: store.componentData.length,
+            })
+        })
+
+        message.inserted = true
+        ElMessage.success(`已添加 ${components.length} 个组件到画布`)
     }
 
     const generate = async () => {
@@ -90,9 +121,27 @@ export function useAIGenerator() {
             return
         }
 
+        messages.value.push({
+            id: ++messageSeq,
+            role: 'user',
+            status: 'success',
+            text: userInput.value.trim(),
+        })
+        // reactive 包裹：入列后直接改引用需保持响应性（深层代理的变更触发）
+        const aiMessage = reactive({
+            id: ++messageSeq,
+            role: 'ai',
+            status: 'pending',
+            text: '',
+            components: [],
+            componentStates: [],
+        })
+        messages.value.push(aiMessage)
+
         loading.value = true
+        clearProgressTimer()
         progress.value = 20
-        loadingText.value = '正在调用 AI 服务...'
+        progressStatus.value = undefined
         retryCount.value = 0
 
         try {
@@ -100,17 +149,14 @@ export function useAIGenerator() {
             const enhancedPrompt = buildEnhancedPrompt(userInput.value, canvasInfo)
 
             progress.value = 40
-            loadingText.value = 'AI 正在生成配置...'
 
             const rawComponents = await fetchGeneratedComponents(enhancedPrompt, {
                 onRetry: (attempt) => {
                     retryCount.value = attempt
-                    loadingText.value = `第 ${attempt} 次重试...`
                 },
             })
 
             progress.value = 60
-            loadingText.value = '正在校验数据...'
 
             const canvas = store.canvasStyleData
             const validComponents = []
@@ -136,9 +182,8 @@ export function useAIGenerator() {
             }
 
             progress.value = 75
-            loadingText.value = '验证组件配置...'
 
-            // ✨ 验证组件与现有组件的冲突
+            // 验证组件与现有组件的冲突
             const validationResults = validateComponentsAgainstExisting(
                 validComponents,
                 store.componentData,
@@ -161,40 +206,23 @@ export function useAIGenerator() {
             stage.value = 'preview'
             progress.value = 100
             progressStatus.value = 'success'
-            loadingText.value = invalidComponents.length > 0 ? '生成完成，请处理问题' : '生成完成，请确认预览'
+            aiMessage.status = 'success'
+            aiMessage.text = `已生成 ${validComponents.length} 个组件，可在卡片中预览或插入画布`
+            aiMessage.components = validComponents
+            aiMessage.componentStates = validationResults
         } catch (error) {
             console.error('AI 生成失败:', error)
             progressStatus.value = 'exception'
+            aiMessage.status = 'failed'
+            aiMessage.text = '生成失败：' + error.message
             ElMessage.error('生成失败：' + error.message)
         } finally {
-            setTimeout(() => {
+            progressTimer = setTimeout(() => {
+                progressTimer = null
                 loading.value = false
                 progress.value = 0
             }, 800)
         }
-    }
-
-    const regenerate = () => {
-        stage.value = 'input'
-        previewComponents.value = []
-        componentStates.value = []
-        generate()
-    }
-
-    const confirmInsert = () => {
-        previewComponents.value.forEach((component) => {
-            store.addComponent({
-                component,
-                index: store.componentData.length,
-            })
-        })
-
-        store.recordSnapshot()
-
-        ElMessage.success(`已添加 ${previewComponents.value.length} 个组件到画布`)
-        previewComponents.value = []
-        componentStates.value = []
-        dialogVisible.value = false
     }
 
     const confirmInsertDetailed = async () => {
@@ -207,13 +235,14 @@ export function useAIGenerator() {
                 })
             })
 
-            store.recordSnapshot()
-
             ElMessage.success(`已添加 ${previewComponents.value.length} 个组件到画布`)
+            if (previewSourceMessage.value) {
+                previewSourceMessage.value.inserted = true
+                previewSourceMessage.value = null
+            }
             previewComponents.value = []
             componentStates.value = []
             showDetailedPreview.value = false
-            dialogVisible.value = false
         } finally {
             isConfirming.value = false
         }
@@ -221,29 +250,27 @@ export function useAIGenerator() {
 
     return {
         store,
-        dialogVisible,
+        panelOpen,
+        messages,
+        phase,
         userInput,
         loading,
         progress,
         progressStatus,
-        loadingText,
         retryCount,
         stage,
         previewComponents,
         componentStates,
         showDetailedPreview,
         isConfirming,
-        previewScale,
-        previewCanvasWidth,
-        previewCanvasHeight,
-        hasValidationErrors,
-        validationErrors,
-        getPreviewItemStyle,
-        openDialog,
+        openPanel,
+        togglePanel,
+        closePanel,
+        clearMessages,
+        openMessagePreview,
+        insertMessageComponents,
         handleCancel,
         generate,
-        regenerate,
-        confirmInsert,
         confirmInsertDetailed,
     }
 }

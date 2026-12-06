@@ -163,14 +163,14 @@ const getComponentStyle = (component) => {
         width: `${style.width || 200}px`,
         height: `${style.height || 150}px`,
         position: 'absolute',
-        border: '1px solid #409eff',
-        backgroundColor: 'rgba(64, 158, 255, 0.1)',
+        border: '1px solid var(--ed-accent)',
+        backgroundColor: 'var(--ed-accent-weak)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: '4px',
         fontSize: '12px',
-        color: '#333',
+        color: 'var(--ed-text-1)',
         transition: 'all 0.3s ease',
     }
 }
@@ -229,30 +229,30 @@ const handleVisibleChange = (nextVisible) => {
 
 .preview-section {
     padding: 16px;
-    border: 1px solid #ebeef5;
-    border-radius: 4px;
-    background: #fff;
+    border: 1px solid var(--ed-border);
+    border-radius: var(--ed-radius-control);
+    background: var(--ed-bg-elevated);
 
     .section-title {
         margin: 0 0 12px;
         font-size: 14px;
         font-weight: 600;
-        color: #303133;
+        color: var(--ed-text-1);
 
         &.error {
-            color: #f56c6c;
+            color: var(--ed-danger);
         }
     }
 }
 
 .error-section {
-    background: #fef0f0;
-    border-color: #fde2e4;
+    background: rgb(245, 108, 108, 0.08);
+    border-color: rgb(245, 108, 108, 0.35);
 }
 
 .success-section {
-    background: #f0f9ff;
-    border-color: #b3e5fc;
+    background: var(--ed-accent-weak);
+    border-color: var(--ed-accent);
 }
 
 .preview-canvas {
@@ -262,20 +262,20 @@ const handleVisibleChange = (nextVisible) => {
 
 .preview-component {
     transition: all 0.3s ease;
-    box-shadow: inset 0 0 0 1px rgb(64, 158, 255, 0.3);
+    box-shadow: inset 0 0 0 1px var(--ed-accent-weak);
 
     &:hover {
-        box-shadow: inset 0 0 0 2px #409eff, 0 2px 8px rgb(0, 0, 0, 0.15);
+        box-shadow: inset 0 0 0 2px var(--ed-accent), 0 2px 8px rgb(0, 0, 0, 0.15);
         z-index: 10;
     }
 
     &.invalid {
-        border-color: #f56c6c !important;
+        border-color: var(--ed-danger) !important;
         background-color: rgb(245, 108, 108, 0.1) !important;
-        box-shadow: inset 0 0 0 1px #f56c6c;
+        box-shadow: inset 0 0 0 1px var(--ed-danger);
 
         &:hover {
-            box-shadow: inset 0 0 0 2px #f56c6c, 0 2px 8px rgb(245, 108, 108, 0.3);
+            box-shadow: inset 0 0 0 2px var(--ed-danger), 0 2px 8px rgb(245, 108, 108, 0.3);
         }
     }
 
@@ -315,18 +315,18 @@ const handleVisibleChange = (nextVisible) => {
 
 .component-item {
     padding: 12px;
-    border: 1px solid #dcdfe6;
-    border-radius: 4px;
-    background: #f5f7fa;
+    border: 1px solid var(--ed-border);
+    border-radius: var(--ed-radius-control);
+    background: var(--ed-bg-panel);
     font-size: 12px;
 
     &.invalid {
-        border-color: #f56c6c;
-        background: #fef0f0;
+        border-color: var(--ed-danger);
+        background: rgb(245, 108, 108, 0.08);
     }
 
     &:hover {
-        background: #fff;
+        background: var(--ed-bg-elevated);
     }
 }
 
@@ -342,8 +342,8 @@ const handleVisibleChange = (nextVisible) => {
         justify-content: center;
         width: 24px;
         height: 24px;
-        background: #409eff;
-        color: white;
+        background: var(--ed-accent);
+        color: var(--ed-bg-base);
         border-radius: 50%;
         font-size: 11px;
         font-weight: 600;
@@ -352,15 +352,15 @@ const handleVisibleChange = (nextVisible) => {
 
     .component-type {
         padding: 2px 8px;
-        background: #ecf5ff;
-        color: #409eff;
+        background: var(--ed-accent-weak);
+        color: var(--ed-accent);
         border-radius: 3px;
         font-weight: 500;
     }
 
     .component-name {
         flex: 1;
-        color: #303133;
+        color: var(--ed-text-1);
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -374,13 +374,13 @@ const handleVisibleChange = (nextVisible) => {
         font-weight: 600;
 
         &.success {
-            background: #f0f9ff;
-            color: #67c23a;
+            background: rgb(103, 194, 58, 0.12);
+            color: var(--ed-success);
         }
 
         &.error {
-            background: #fef0f0;
-            color: #f56c6c;
+            background: rgb(245, 108, 108, 0.12);
+            color: var(--ed-danger);
         }
     }
 }
@@ -389,12 +389,12 @@ const handleVisibleChange = (nextVisible) => {
     margin: 8px 0;
     padding: 8px;
     background: rgb(245, 108, 108, 0.05);
-    border-left: 2px solid #f56c6c;
+    border-left: 2px solid var(--ed-danger);
     border-radius: 2px;
 }
 
 .error-item {
-    color: #f56c6c;
+    color: var(--ed-danger);
     font-size: 12px;
     line-height: 1.5;
 
@@ -404,10 +404,10 @@ const handleVisibleChange = (nextVisible) => {
 }
 
 .component-position {
-    color: #606266;
+    color: var(--ed-text-2);
     font-size: 11px;
     margin-top: 6px;
-    font-family: monospace;
+    font-family: var(--ed-font-mono);
 }
 
 .error-summary {
@@ -421,14 +421,14 @@ const handleVisibleChange = (nextVisible) => {
     strong {
         display: block;
         margin-bottom: 4px;
-        color: #303133;
+        color: var(--ed-text-1);
     }
 }
 
 .error-list {
     margin: 4px 0;
     padding-left: 20px;
-    color: #f56c6c;
+    color: var(--ed-danger);
     font-size: 12px;
 
     li {

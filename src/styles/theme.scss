@@ -1,0 +1,102 @@
+// NovaCanvas 主题令牌：基础 token → 语义 token → 旧变量兼容层
+// 深色为默认（:root），亮色经 html.theme-light 覆盖语义 token；
+// element-plus 关键变量在 html.dark / html.theme-light 下对齐语义 token（官方 dark css-vars 由 html.dark 启用）。
+
+:root {
+    // 基础 token
+    --ed-radius-control: 4px;
+    --ed-radius-panel: 6px;
+    --ed-radius-dialog: 8px;
+    --ed-shadow-panel: 0 2px 12px rgb(0, 0, 0, 0.3);
+    --ed-shadow-overlay: 0 8px 24px rgb(0, 0, 0, 0.4);
+    --ed-font-ui: 'Helvetica Neue', helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', arial, sans-serif;
+    --ed-font-mono: ui-monospace, 'Cascadia Code', consolas, 'Courier New', monospace;
+    --ed-duration-fast: 0.15s;
+
+    // 语义 token（深色默认）
+    --ed-bg-base: #0f1216;
+    --ed-bg-panel: #171b21;
+    --ed-bg-elevated: #1f252d;
+    --ed-border: #2a313b;
+    --ed-text-1: #e6e9ed;
+    --ed-text-2: #9aa4b0;
+    --ed-text-3: #5c6672;
+    --ed-accent: #22d3ee;
+    --ed-accent-hover: #67e8f9;
+    --ed-accent-weak: rgb(34, 211, 238, 0.12);
+    --ed-success: #67c23a;
+    --ed-warning: #e6a23c;
+    --ed-danger: #f56c6c;
+
+    // 旧变量兼容层（引用语义 token，随主题自动切换）
+    --main-bg-color: var(--ed-bg-panel);
+    --secondary-bg-color: var(--ed-bg-base);
+    --button-text-color: var(--ed-text-1);
+    --button-active-bg-color: var(--ed-accent-weak);
+    --button-active-text-color: var(--ed-accent);
+    --text-color: var(--ed-text-2);
+    --border-color: var(--ed-border);
+    --toolbar-border-color: var(--ed-border);
+    --placeholder-text-color: var(--ed-text-1);
+    --placeholder-bg-color: var(--ed-bg-elevated);
+    --actived-text-color: var(--ed-accent);
+    --actived-bg-color: var(--ed-accent-weak);
+    --ace-bg-color: var(--ed-bg-elevated);
+    --disable-text-color: var(--ed-text-3);
+    --disable-border-color: var(--ed-border);
+    --dropdown-border-color: var(--ed-border);
+    --panel-shadow: var(--ed-shadow-panel);
+    --card-border-radius: var(--ed-radius-control);
+    --card-hover-shadow: 0 0 0 1px var(--ed-accent-weak);
+    --card-hover-border: var(--ed-accent);
+    --section-header-color: var(--ed-text-3);
+    --section-header-font: 12px;
+    --component-card-bg: var(--ed-bg-panel);
+    --component-card-border: var(--ed-border);
+    --toolbar-separator-color: var(--ed-border);
+    --title-accent-color: var(--ed-accent);
+}
+
+// 亮色语义 token（旧变量与 el 变量引用语义 token，自动跟随）
+html.theme-light {
+    --ed-bg-base: #f3f5f8;
+    --ed-bg-panel: #fff;
+    --ed-bg-elevated: #f7f9fb;
+    --ed-border: #e2e6ec;
+    --ed-text-1: #1f2733;
+    --ed-text-2: #5b6472;
+    --ed-text-3: #98a1ac;
+    --ed-accent: #0e9db8;
+    --ed-accent-hover: #12b3d0;
+    --ed-accent-weak: rgb(14, 157, 184, 0.1);
+    --ed-shadow-panel: 0 2px 12px rgb(31, 45, 61, 0.06);
+    --ed-shadow-overlay: 0 8px 24px rgb(31, 45, 61, 0.12);
+}
+
+// element-plus 关键变量对齐语义 token（需在官方 dark css-vars 之后加载以取得覆盖权）
+html.dark,
+html.theme-light {
+    --el-color-primary: var(--ed-accent);
+    --el-color-primary-light-3: color-mix(in srgb, var(--ed-accent) 70%, var(--ed-bg-panel));
+    --el-color-primary-light-5: color-mix(in srgb, var(--ed-accent) 50%, var(--ed-bg-panel));
+    --el-color-primary-light-7: color-mix(in srgb, var(--ed-accent) 30%, var(--ed-bg-panel));
+    --el-color-primary-light-8: color-mix(in srgb, var(--ed-accent) 20%, var(--ed-bg-panel));
+    --el-color-primary-light-9: color-mix(in srgb, var(--ed-accent) 10%, var(--ed-bg-panel));
+    --el-color-primary-dark-2: var(--ed-accent-hover);
+    --el-bg-color: var(--ed-bg-panel);
+    --el-bg-color-overlay: var(--ed-bg-elevated);
+    --el-bg-color-page: var(--ed-bg-base);
+    --el-border-color: var(--ed-border);
+    --el-border-color-light: var(--ed-border);
+    --el-border-color-lighter: var(--ed-border);
+    --el-border-color-extra-light: var(--ed-border);
+    --el-fill-color: var(--ed-bg-base);
+    --el-fill-color-light: var(--ed-bg-elevated);
+    --el-fill-color-lighter: var(--ed-bg-elevated);
+    --el-fill-color-blank: var(--ed-bg-panel);
+    --el-text-color-primary: var(--ed-text-1);
+    --el-text-color-regular: var(--ed-text-2);
+    --el-text-color-secondary: var(--ed-text-3);
+    --el-text-color-placeholder: var(--ed-text-3);
+    --el-text-color-disabled: var(--ed-text-3);
+}

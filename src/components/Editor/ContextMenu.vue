@@ -79,10 +79,10 @@ const bottomComponent = () => {
     z-index: 1000;
 
     ul {
-        border: 1px solid #e4e7ed;
-        border-radius: 4px;
-        background-color: #fff;
-        box-shadow: 0 2px 12px 0 rgb(0, 0, 0, .1);
+        border: 1px solid var(--ed-border);
+        border-radius: var(--ed-radius-control);
+        background-color: var(--ed-bg-elevated);
+        box-shadow: var(--ed-shadow-overlay);
         box-sizing: border-box;
         margin: 5px 0;
         padding: 6px 0;
@@ -94,14 +94,15 @@ const bottomComponent = () => {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            color: #606266;
+            color: var(--ed-text-2);
             height: 34px;
             line-height: 34px;
             box-sizing: border-box;
             cursor: pointer;
 
             &:hover {
-                background-color: #f5f7fa;
+                background-color: var(--ed-accent-weak);
+                color: var(--ed-text-1);
             }
         }
     }

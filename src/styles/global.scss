@@ -1,34 +1,3 @@
-:root {
-    --main-bg-color: #fff;
-    --secondary-bg-color: #f5f5f5;
-    --button-text-color: #606266;
-    --button-active-bg-color: #ecf5ff;
-    --button-active-text-color: #409eff;
-    --text-color: #606266;
-    --border-color: #dcdfe6;
-    --toolbar-border-color: #dcdfe6;
-    --placeholder-text-color: #333;
-    --placeholder-bg-color: #fff;
-    --actived-text-color: #409eff;
-    --actived-bg-color: #ecf5ff;
-    --ace-bg-color: #e4e7ed;
-    --disable-text-color: #c0c4cc;
-    --disable-border-color: #ebeef5;
-    --dropdown-border-color: #e4e7ed;
-
-    // 新增企业级设计令牌
-    --panel-shadow: 0 2px 12px rgb(0, 0, 0, 0.06);
-    --card-border-radius: 6px;
-    --card-hover-shadow: 0 2px 8px rgb(64, 158, 255, 0.15);
-    --card-hover-border: #409eff;
-    --section-header-color: #909399;
-    --section-header-font: 12px;
-    --component-card-bg: #fafbfc;
-    --component-card-border: #e8eaed;
-    --toolbar-separator-color: #dcdfe6;
-    --title-accent-color: #409eff;
-}
-
 .home {
     overflow: hidden;
 

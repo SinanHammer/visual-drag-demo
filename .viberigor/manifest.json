@@ -7,6 +7,10 @@
     {
       "agent": "claude-code",
       "entry": "CLAUDE.md"
+    },
+    {
+      "agent": "codebuddy",
+      "entry": "agents.md"
     }
   ],
   "paths": {
