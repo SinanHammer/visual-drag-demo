@@ -140,7 +140,6 @@ const handleDrop = (e) => {
         changeComponentSizeWithScale(component)
 
         store.addComponent({ component })
-        store.recordSnapshot()
     }
 }
 

@@ -99,7 +99,7 @@ export function useAIGenerator() {
         showDetailedPreview.value = true
     }
 
-    // 消息卡片：直接插入画布（与确认入库一致：入 store + 快照）
+    // 消息卡片：直接插入画布（addComponent 内部已记录快照）
     const insertMessageComponents = (message) => {
         const components = message.components || []
         if (!components.length) return
@@ -111,7 +111,6 @@ export function useAIGenerator() {
             })
         })
 
-        store.recordSnapshot()
         message.inserted = true
         ElMessage.success(`已添加 ${components.length} 个组件到画布`)
     }
@@ -235,8 +234,6 @@ export function useAIGenerator() {
                     index: store.componentData.length,
                 })
             })
-
-            store.recordSnapshot()
 
             ElMessage.success(`已添加 ${previewComponents.value.length} 个组件到画布`)
             if (previewSourceMessage.value) {

@@ -305,4 +305,23 @@ describe('清空与插入入库', () => {
         expect(gen.panelOpen.value).toBe(true)
         expect(gen.showDetailedPreview.value).toBe(false)
     })
+
+    it('insertMessageComponents：N 个组件入库只在撤销栈增加一条快照', async () => {
+        await prepareSuccess()
+        const before = store.undoStack.length
+
+        gen.insertMessageComponents(gen.messages.value[1])
+
+        expect(store.undoStack).toHaveLength(before + 1)
+    })
+
+    it('confirmInsertDetailed：N 个组件入库只在撤销栈增加一条快照', async () => {
+        await prepareSuccess()
+        gen.showDetailedPreview.value = true
+        const before = store.undoStack.length
+
+        await gen.confirmInsertDetailed()
+
+        expect(store.undoStack).toHaveLength(before + 1)
+    })
 })
